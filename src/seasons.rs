@@ -42,6 +42,7 @@ pub struct Holiday {
     pub greeting: Option<String>,
     pub hero_word: Option<String>,
     pub tint: Option<String>,
+    pub flyby: Option<String>,
     pub designs: Vec<String>,
 }
 
@@ -133,6 +134,11 @@ impl Seasons {
             if let Some(e) = &h.effect {
                 effect_ok(e, &owner)?;
             }
+            if let Some(f) = &h.flyby {
+                if f != "sleigh" {
+                    return Err(format!("{owner}: flyby \"{f}\" should be \"sleigh\""));
+                }
+            }
             month_day(&h.start).map_err(|e| format!("{owner}: start {e}"))?;
             month_day(&h.end).map_err(|e| format!("{owner}: end {e}"))?;
         }
@@ -182,7 +188,7 @@ impl Seasons {
             .iter()
             .map(|h| {
                 format!(
-                    "{{\"id\":{},\"name\":{},\"start\":{},\"end\":{},\"effect\":{},\"accent\":{},\"greeting\":{},\"hero_word\":{},\"tint\":{},\"designs\":{}}}",
+                    "{{\"id\":{},\"name\":{},\"start\":{},\"end\":{},\"effect\":{},\"accent\":{},\"greeting\":{},\"hero_word\":{},\"tint\":{},\"flyby\":{},\"designs\":{}}}",
                     str(&h.id),
                     str(&h.name),
                     str(&h.start),
@@ -192,6 +198,7 @@ impl Seasons {
                     opt(&h.greeting),
                     opt(&h.hero_word),
                     opt(&h.tint),
+                    opt(&h.flyby),
                     list(&h.designs)
                 )
             })
