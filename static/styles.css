@@ -339,3 +339,14 @@ address { font-style: normal; font-family: var(--serif); font-size: 1.6rem; line
 [data-season] .scroll-cue span { background: var(--season); }
 @media (prefers-reduced-motion: reduce) { .sg-mark, [data-season] .hero h1 em { animation: none; } }
 @media (max-width: 760px) { .season-greeting { font-size: .62rem; letter-spacing: .16em; padding: .45rem .9rem; } }
+
+/* Christmas flyby (static/flyby.js) */
+.flyby { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .6s; will-change: transform; filter: drop-shadow(0 0 10px rgba(236, 215, 166, .45)); }
+.flyby-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.flyby .fb-lb { opacity: 0; }
+.flyby .fb-la, .flyby .fb-lb { animation: gallop .5s steps(1, end) infinite; animation-delay: var(--d, 0s); }
+.flyby .fb-lb { animation-name: gallop-b; }
+@keyframes gallop { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes gallop-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+.flyby-dust { position: absolute; z-index: 0; width: var(--sz); height: var(--sz); border-radius: 50%; pointer-events: none; background: #fff3c4; box-shadow: 0 0 8px 2px rgba(236, 215, 166, .8); animation: dust 1.6s ease-out forwards; }
+@keyframes dust { to { opacity: 0; transform: translate(var(--dx), 40px) scale(.3); } }

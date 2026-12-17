@@ -79,7 +79,8 @@ designs = ["icy-chrome", "winter-snowflakes", "peppermint-snow", "midnight-spark
 # ---------------------------------------------------------------- Holidays
 # `start` and `end` are month-day, inclusive. A range may wrap the new year
 # (start = "12-28", end = "01-02"). Everything but the designs is optional
-# and falls back to the season's.
+# and falls back to the season's. `flyby = "sleigh"` sends Santa's sleigh
+# across the top photo now and then.
 
 [[holiday]]
 id = "valentines"
@@ -115,6 +116,7 @@ accent = "#d4363f"
 greeting = "Happy Holidays from The One Nail Bar"
 hero_word = "holiday glamour."
 tint = "#c8102e"
+flyby = "sleigh"
 designs = ["holiday-mix", "christmas-lights", "peppermint-snow", "plaid-sparkle"]
 
 

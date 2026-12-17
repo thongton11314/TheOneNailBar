@@ -186,6 +186,10 @@ if (theme) {
   }
   const fx = document.getElementById('hero-fx');
   if (fx && theme.effect) heroEffect(fx, theme.effect);
+  const hero = document.querySelector('.hero');
+  if (hero && theme.holiday?.flyby === 'sleigh') {
+    import('./flyby.js').then((m) => { window.flyby = m.startFlyby(hero); }).catch(() => {});
+  }
 }
 
 // ---- 3D display: Nails, Lashes and Waxing, loaded when close to the screen ----
