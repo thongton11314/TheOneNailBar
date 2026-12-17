@@ -1,0 +1,14 @@
+{
+  "name": "theonenailbar-hand3d",
+  "private": true,
+  "description": "Source for the 3D hand on the home page. Bundled into static/hand3d.js.",
+  "scripts": {
+    "build": "esbuild hand3d.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../static/hand3d.js"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

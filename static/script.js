@@ -36,3 +36,34 @@ document.getElementById('year').textContent = new Date().getFullYear();
 const rows = document.querySelectorAll('.hours tbody tr');
 const dayIndex = (new Date().getDay() + 6) % 7; // JS: 0 = Sunday
 if (rows[dayIndex]) rows[dayIndex].classList.add('today');
+
+// 3D hand: load only when its section is close to the screen.
+const stage = document.getElementById('hand-stage');
+if (stage) {
+  const picker = document.querySelectorAll('.design-picker button');
+  const caption = document.getElementById('design-caption');
+  let hand = null;
+  let pending = picker[0]?.dataset.design;
+
+  picker.forEach((btn) => btn.addEventListener('click', () => {
+    picker.forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
+    caption.textContent = btn.dataset.name;
+    pending = btn.dataset.design;
+    if (hand) hand.setDesign(pending);
+  }));
+
+  const loadHand = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return;
+    loadHand.disconnect();
+    try {
+      const { mountHand } = await import('./hand3d.js');
+      hand = mountHand(document.getElementById('hand3d'), {
+        onReady: () => stage.classList.add('hand-ready'),
+      });
+      if (hand && pending) hand.setDesign(pending);
+    } catch (err) {
+      console.warn('3D hand unavailable, showing still version', err);
+    }
+  }, { rootMargin: '300px' });
+  loadHand.observe(stage);
+}

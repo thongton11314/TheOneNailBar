@@ -12,7 +12,7 @@ city_line = "Aubrey, TX 76227"
 booking_url = "https://lk.macmarketing.us/theonenailbaraubrey-booking"
 maps_url = "https://maps.app.goo.gl/AmzdXw3QiQVCTDkJ8"
 maps_embed_query = "26565 E University Dr Suite 500, Aubrey, TX 76227"
-site_url = "https://theonenailbaraubrey.com"
+site_url = "https://thongton11314.github.io/TheOneNailBar"
 facebook = "https://www.facebook.com/TheOneNailBar/"
 instagram = "https://www.instagram.com/theonenailbar.aubrey"
 yelp = "https://yelp.com/biz/the-one-nail-bar-aubrey"
@@ -88,6 +88,28 @@ label = "60 minutes"
 name = "Velvet Touch Pedicure"
 price = "87"
 text = "A calming lavender jelly soak, fresh-orange scrub, hot stones, paraffin and an aromatic candle oil massage."
+
+# Finishes for the 3D hand on the home page. `id` must match a design in web/hand3d.js.
+[[nail_designs]]
+id = "champagne"
+name = "Champagne chrome"
+swatch = "linear-gradient(135deg, #f5e6bf, #b8924f 55%, #8d6b35)"
+[[nail_designs]]
+id = "rouge"
+name = "Rouge noir red"
+swatch = "linear-gradient(135deg, #c42640, #7a0b1c)"
+[[nail_designs]]
+id = "blush"
+name = "Blush nude"
+swatch = "linear-gradient(135deg, #f6d2cc, #d99d96)"
+[[nail_designs]]
+id = "noir"
+name = "Midnight gloss"
+swatch = "linear-gradient(135deg, #3a3634, #050505)"
+[[nail_designs]]
+id = "pearl"
+name = "Pearl glaze"
+swatch = "linear-gradient(135deg, #ffffff, #efe4f3 40%, #e6f0ee 70%, #f4ede4)"
 
 # Menu. A price ending in "+" means "starting at".
 [[menu]]

@@ -20,6 +20,7 @@ struct Content {
     drinks: Vec<Drink>,
     policy: Policy,
     gallery: Vec<Photo>,
+    nail_designs: Vec<NailDesign>,
 }
 
 #[derive(Deserialize)]
@@ -92,6 +93,13 @@ struct Drink {
 #[derive(Deserialize)]
 struct Policy {
     items: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct NailDesign {
+    id: String,
+    name: String,
+    swatch: String,
 }
 
 #[derive(Deserialize)]
@@ -285,6 +293,10 @@ fn build(out_dir: &Path) -> Result<(), String> {
             })
         })
         .collect::<Result<Vec<_>, String>>()?;
+
+    if c.nail_designs.is_empty() {
+        return Err("content/salon.toml: add at least one [[nail_designs]] entry".into());
+    }
 
     let page = IndexPage {
         menu,

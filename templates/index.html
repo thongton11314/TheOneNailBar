@@ -68,13 +68,22 @@
             {%- endfor %}
           </ul>
         </div>
-        <div class="nail-stage reveal" role="img" aria-label="A rotating champagne-gold nail, our signature chrome finish">
-          <div class="nail-orbit"></div>
-          <div class="nail-3d">
-            <div class="nail-face front"></div>
-            <div class="nail-face back"></div>
+        <div class="hand-showcase reveal">
+          <div class="nail-stage" id="hand-stage" role="img" aria-label="A rotating 3D hand showing our signature nail finishes">
+            <div class="nail-orbit"></div>
+            <div class="nail-3d" aria-hidden="true">
+              <div class="nail-face front"></div>
+              <div class="nail-face back"></div>
+            </div>
+            <div class="hand-canvas" id="hand3d"></div>
           </div>
-          <p class="nail-caption">Signature champagne chrome</p>
+          <p class="nail-caption" id="design-caption" aria-live="polite">{{ c.nail_designs[0].name }}</p>
+          <div class="design-picker" role="radiogroup" aria-label="Try a nail finish">
+            {%- for d in c.nail_designs %}
+            <button type="button" role="radio" aria-checked="{% if loop.first %}true{% else %}false{% endif %}" data-design="{{ d.id }}" data-name="{{ d.name }}" style="--swatch: {{ d.swatch }}" aria-label="{{ d.name }}"></button>
+            {%- endfor %}
+          </div>
+          <p class="hand-hint">Tap a finish &middot; drag to turn</p>
         </div>
       </div>
     </section>
