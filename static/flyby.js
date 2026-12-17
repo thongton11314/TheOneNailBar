@@ -1,6 +1,6 @@
-// Christmas flyby: Santa's sleigh and reindeer cross the top photo now and
-// then, leaving a trail of gold dust. Turned on per holiday in
-// content/seasons.toml with `flyby = "sleigh"`. Loaded only when needed.
+// Flybys: a gold piece crosses the top photo now and then, leaving a trail
+// of gold dust. Santa's sleigh for Christmas, a witch on her broom for
+// Halloween. Set with `flyby = "..."` in content/seasons.toml.
 
 const GOLD = `
   <linearGradient id="fb-gold" x1="0" y1="0" x2="1" y2="1">
@@ -54,7 +54,7 @@ const SANTA = `
     <path d="M12,60 C18,58 26,62 30,70" stroke="#fff6dc" stroke-width="1.5" fill="none" opacity=".6"/>
   </g>`;
 
-function art() {
+function sleighArt() {
   const pairs = [175, 285, 395, 505];
   let deer = '';
   pairs.forEach((x, i) => {
@@ -70,11 +70,52 @@ function art() {
   </svg>`;
 }
 
-export function startFlyby(hero, { every = 22, first = 2.5 } = {}) {
+function bat(x, y, s, delay) {
+  return `<g transform="translate(${x},${y}) scale(${s})"><g class="fb-bat" style="--d:${delay}s">
+    <path d="M0,0 C-6,-8 -14,-8 -22,-4 C-18,-2 -16,2 -16,4 C-12,2 -8,2 -6,4 C-4,2 -2,2 0,4 C2,2 4,2 6,4 C8,2 12,2 16,4 C16,2 18,-2 22,-4 C14,-8 6,-8 0,0 Z"/>
+    <circle cx="0" cy="1" r="3"/><path d="M-2,-1 L-3,-5 L-0.5,-2 Z M2,-1 L3,-5 L0.5,-2 Z"/></g></g>`;
+}
+
+function witchArt() {
+  return `<svg viewBox="-16 -14 236 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>${GOLD}</defs>
+    <g fill="url(#fb-gold)">
+      <path d="M20,78 L205,70" stroke="url(#fb-gold)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M32,78 L-4,60 L-12,70 L-10,84 L-2,96 L32,83 Z" fill="url(#fb-gold-dim)"/>
+      <path d="M30,79 L-6,66 M30,80 L-8,76 M31,81 L-6,86 M31,82 L0,93" stroke="#6f5530" stroke-width="1.2" fill="none"/>
+      <path d="M30,75 L36,74 L37,85 L31,86 Z" fill="#6f5530"/>
+      <path d="M88,44 C70,40 52,50 30,40 C42,52 38,60 26,64 C46,68 62,62 76,58 Z" fill="url(#fb-gold-dim)"/>
+      <path d="M72,76 C68,60 78,44 93,42 C105,42 111,55 109,75 Z"/>
+      <path d="M102,72 L120,86 L130,84" stroke="url(#fb-gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M100,52 L126,70" stroke="url(#fb-gold)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M93,32 C84,40 76,40 68,48 C79,46 88,44 95,39 Z" fill="url(#fb-gold-dim)"/>
+      <circle cx="101" cy="34" r="8"/>
+      <path d="M108,34 L113,37 L108,38 Z"/>
+      <ellipse cx="100" cy="27" rx="17" ry="3.2"/>
+      <path d="M89,27 C93,12 98,2 80,-8 C96,-2 106,12 111,27 Z"/>
+      <path d="M90,25 L110,25" stroke="#6f5530" stroke-width="2"/>
+      <g fill="url(#fb-gold-dim)">
+        <ellipse cx="52" cy="67" rx="9" ry="7"/><circle cx="59" cy="58" r="5"/>
+        <path d="M56,55 L55,49 L59,54 Z M60,54 L63,49 L63,55 Z"/>
+        <path d="M44,68 C36,66 34,56 40,54" stroke="url(#fb-gold-dim)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </g>
+    </g>
+    <g fill="url(#fb-gold-dim)">${bat(150, 10, 1, 0)}${bat(178, 30, 0.75, -0.2)}${bat(130, -2, 0.6, -0.35)}</g>
+  </svg>`;
+}
+
+const ART = {
+  sleigh: { svg: sleighArt, ratio: 140 / 640, max: 640, share: 0.55, dust: 0.78 },
+  witch: { svg: witchArt, ratio: 112 / 236, max: 320, share: 0.3, dust: 0.72 },
+};
+
+export function startFlyby(hero, { kind = 'sleigh', every = 22, first = 2.5 } = {}) {
+  const look = ART[kind];
+  if (!look) return null;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const wrap = document.createElement('div');
   wrap.className = 'flyby';
-  wrap.innerHTML = `<div class="flyby-art">${art()}</div>`;
+  wrap.innerHTML = `<div class="flyby-art">${look.svg()}</div>`;
   hero.append(wrap);
   const artEl = wrap.firstElementChild;
   let dir = 1;
@@ -98,8 +139,8 @@ export function startFlyby(hero, { every = 22, first = 2.5 } = {}) {
     running = true;
     const hw = hero.clientWidth;
     const hh = hero.clientHeight;
-    const w = Math.min(640, Math.max(300, hw * 0.55));
-    const h = (w * 140) / 640;
+    const w = Math.min(look.max, Math.max(look.max * 0.5, hw * look.share));
+    const h = w * look.ratio;
     wrap.style.width = `${w}px`;
     artEl.style.transform = dir > 0 ? '' : 'scaleX(-1)';
     const baseY = hh * (0.1 + Math.random() * 0.12);
@@ -125,7 +166,7 @@ export function startFlyby(hero, { every = 22, first = 2.5 } = {}) {
         lastDust = now;
         // Dust leaves from behind the sleigh.
         const sx = dir > 0 ? x + w * 0.02 : x + w * 0.98;
-        dust(sx, y + h * 0.78);
+        dust(sx, y + h * look.dust);
       }
       requestAnimationFrame(step);
     }
