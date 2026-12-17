@@ -5,20 +5,10 @@
 // bottom. Vertical pixels cover about 2.4x more nail than horizontal ones, so
 // round motifs are drawn through `motif()`, which squashes them back.
 //
-// A design lists one pattern per nail, in the order: index, middle, ring,
-// pinky, thumb. Patterns can take an argument after a colon, like "bulb:red".
-// Design ids must match `[[nail_designs]]` in content/salon.toml.
-
-export const DESIGNS = {
-  'holiday-mix': ['candy', 'plaid:green', 'snowflake', 'french:green', 'peppermint'],
-  'christmas-lights': ['bulb:#d81f2c', 'bulb:#1e9e45', 'bulb:#1f4fd1', 'bulb:#f2c318', 'bulb:#d81f2c'],
-  'peppermint-snow': ['peppermint', 'snowflake', 'candy', 'snowflake', 'peppermint'],
-  'plaid-sparkle': ['plaid:red', 'rhinestones', 'plaid:green', 'french:green', 'rhinestones'],
-  'mint-gold': ['mint', 'mint', 'mint', 'mint', 'mint'],
-  'dia-de-muertos': ['vine', 'skull', 'vine', 'blackfrench', 'skull'],
-  halloween: ['ghostface', 'web:#c8f000', 'slime', 'web:#f6a77f', 'spooky-glitter'],
-  'blossom-gold': ['blossom', 'crackle', 'studs', 'blossom', 'crackle'],
-};
+// Patterns are combined into designs in content/seasons.toml, one pattern per
+// nail in the order: index, middle, ring, pinky, thumb. A pattern can take
+// arguments after a colon, separated by commas, like "ombre:#ff7a59,#ffd36e".
+// To add a new look, write a pattern here and use its name in seasons.toml.
 
 const W = 512;
 const H = 256;
@@ -128,6 +118,55 @@ function web(g, color) {
   }
 }
 
+
+function args(arg, defaults) {
+  const list = arg ? arg.split(',') : [];
+  return defaults.map((d, i) => (list[i] && list[i].trim()) || d);
+}
+
+/** Heart with its point toward the cuticle, centred on (0, 0). */
+function heartPath(g, s) {
+  g.beginPath();
+  g.moveTo(0, s * 0.75);
+  g.bezierCurveTo(-s * 1.25, 0, -s * 0.6, -s * 0.95, 0, -s * 0.35);
+  g.bezierCurveTo(s * 0.6, -s * 0.95, s * 1.25, 0, 0, s * 0.75);
+  g.closePath();
+}
+
+function flowerShape(g, s, petal, centre = '#f2c94c') {
+  for (let k = 0; k < 5; k++) {
+    g.save();
+    g.rotate((k * Math.PI * 2) / 5);
+    g.fillStyle = petal;
+    g.beginPath();
+    g.ellipse(0, -s * 0.55, s * 0.32, s * 0.55, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.08)';
+    g.lineWidth = 2;
+    g.stroke();
+    g.restore();
+  }
+  g.fillStyle = centre;
+  g.beginPath();
+  g.arc(0, 0, s * 0.22, 0, Math.PI * 2);
+  g.fill();
+}
+
+function mapleLeaf(g, s) {
+  g.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const a = (i / 120) * Math.PI * 2; // 0 = up
+    const lobes = 0.62 + 0.38 * Math.abs(Math.cos(a * 2.5));
+    const teeth = 1 + 0.07 * Math.cos(a * 15);
+    const rad = s * lobes * teeth * (Math.abs(Math.sin(a / 2)) > 0.97 ? 0.35 : 1);
+    const x = Math.sin(a) * rad;
+    const y = -Math.cos(a) * rad;
+    if (i === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.closePath();
+}
+
 const PATTERNS = {
   candy(g) {
     fill(g, '#fbf7f2');
@@ -167,9 +206,12 @@ const PATTERNS = {
   },
 
   plaid(g, r, color = 'green') {
-    const ink = color === 'red' ? '#b3122b' : '#1d5a36';
-    const thin = color === 'red' ? '#e9a1a8' : '#8fbf8f';
-    fill(g, '#f6e9df');
+    const [ink, thin, base] = {
+      red: ['#b3122b', '#e9a1a8', '#f6e9df'],
+      green: ['#1d5a36', '#8fbf8f', '#f6e9df'],
+      fall: ['#7a3417', '#e0a04a', '#f1dfc6'],
+    }[color] ?? ['#1d5a36', '#8fbf8f', '#f6e9df'];
+    fill(g, base);
     g.globalAlpha = 0.9;
     g.fillStyle = ink;
     for (const x of [60, 196]) g.fillRect(x, 0, 18, H);
@@ -182,8 +224,8 @@ const PATTERNS = {
     for (const x of [86, 128]) g.fillRect(x, 0, 3, H);
   },
 
-  snowflake(g) {
-    fill(g, '#c8102e');
+  snowflake(g, r, bg = '#c8102e') {
+    fill(g, bg);
     const grd = g.createLinearGradient(0, 0, 0, H);
     grd.addColorStop(0, 'rgba(255,255,255,.08)');
     grd.addColorStop(1, 'rgba(0,0,0,.12)');
@@ -197,12 +239,13 @@ const PATTERNS = {
   french(g, r, color = 'green') {
     fill(g, NUDE);
     tipPath(g, 85);
-    g.fillStyle = color === 'red' ? '#9e1022' : '#0f4a2c';
+    g.fillStyle = color.startsWith('#') ? color : color === 'red' ? '#9e1022' : '#0f4a2c';
     g.fill();
     g.save();
     tipPath(g, 85);
     g.clip();
-    glitter(g, r, ['#e9cf8a', '#fff3c4', '#c9a24f', '#2f8f5b'], 900, 0, 130, 2.4);
+    const flecks = color.startsWith('#') ? ['rgba(255,255,255,.55)', '#fff3c4', color] : ['#e9cf8a', '#fff3c4', '#c9a24f', '#2f8f5b'];
+    glitter(g, r, flecks, 900, 0, 130, 2.4);
     g.restore();
   },
 
@@ -506,6 +549,233 @@ const PATTERNS = {
         g.fill();
       });
     }
+  },
+  // ---- Everyday patterns, coloured by their arguments ----
+
+  solid(g, r, color = '#c9a66b') {
+    fill(g, color);
+  },
+
+  shimmer(g, r, color = '#f4c6d4') {
+    fill(g, color);
+    glitter(g, r, ['rgba(255,255,255,.55)', 'rgba(255,255,255,.3)', 'rgba(255,236,190,.5)'], 1300, 0, H, 1.3);
+  },
+
+  sparkle(g, r, color = '#d4af37') {
+    fill(g, color);
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(0, 0, W, H);
+    glitter(g, r, [color, '#ffffff', '#fff1c4', 'rgba(255,255,255,.6)'], 2200, 0, H, 2.3);
+  },
+
+  chrome(g, r, color = '#bfc8d6') {
+    const grd = g.createLinearGradient(0, 0, 256, 0);
+    grd.addColorStop(0, 'rgba(0,0,0,1)');
+    grd.addColorStop(0.18, color);
+    grd.addColorStop(0.42, '#ffffff');
+    grd.addColorStop(0.55, color);
+    grd.addColorStop(0.85, color);
+    grd.addColorStop(1, 'rgba(0,0,0,1)');
+    fill(g, color);
+    g.globalAlpha = 0.85;
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    g.globalAlpha = 1;
+    const v = g.createLinearGradient(0, 0, 0, H);
+    v.addColorStop(0, 'rgba(255,255,255,.25)');
+    v.addColorStop(0.5, 'rgba(255,255,255,0)');
+    v.addColorStop(1, 'rgba(0,0,0,.25)');
+    g.fillStyle = v;
+    g.fillRect(0, 0, W, H);
+  },
+
+  ombre(g, r, arg) {
+    const [base, tip] = args(arg, ['#f1cbb8', '#e85d75']);
+    const grd = g.createLinearGradient(0, H, 0, 0);
+    grd.addColorStop(0.05, base);
+    grd.addColorStop(0.95, tip);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    glitter(g, r, ['rgba(255,255,255,.6)', 'rgba(255,240,200,.5)'], 500, 0, 90, 1.5);
+  },
+
+  dots(g, r, arg) {
+    const [bg, dot] = args(arg, ['#fbf7f2', '#e85d75']);
+    fill(g, bg);
+    g.fillStyle = dot;
+    for (let row = 0; row < 7; row++) {
+      for (let col = 0; col < 5; col++) {
+        motif(g, 26 + col * 52 + (row % 2) * 26, 18 + row * 38, () => {
+          g.beginPath();
+          g.arc(0, 0, 11, 0, Math.PI * 2);
+          g.fill();
+        });
+      }
+    }
+  },
+
+  flower(g, r, arg) {
+    const [bg, petal, centre] = args(arg, ['#f7d6e0', '#ffffff', '#f2c94c']);
+    fill(g, bg);
+    motif(g, CX, 135, () => flowerShape(g, 78, petal, centre));
+    motif(g, 40, 30, () => flowerShape(g, 26, petal, centre));
+    motif(g, 214, 228, () => flowerShape(g, 22, petal, centre));
+  },
+
+  cherry(g, r) {
+    fill(g, '#f8e1e7');
+    g.strokeStyle = '#5b3a29';
+    g.lineCap = 'round';
+    g.lineWidth = 6;
+    g.beginPath();
+    g.moveTo(-10, 230);
+    g.bezierCurveTo(70, 190, 120, 140, 250, 60);
+    g.stroke();
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(120, 150);
+    g.quadraticCurveTo(150, 110, 140, 60);
+    g.stroke();
+    const blooms = [[60, 200, 30], [140, 60, 34], [190, 100, 28], [230, 55, 22], [100, 160, 22]];
+    for (const [x, y, s] of blooms) motif(g, x, y, () => flowerShape(g, s, '#f4a7bd', '#c2185b'));
+    glitter(g, r, ['rgba(255,255,255,.7)'], 160, 0, H, 1.4);
+  },
+
+  heart(g, r, arg) {
+    const [bg, color] = args(arg, ['#f7d6e0', '#d61f4b']);
+    fill(g, bg);
+    motif(g, CX, 130, () => {
+      heartPath(g, 70);
+      g.fillStyle = color;
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.35)';
+      g.beginPath();
+      g.ellipse(-28, -22, 12, 7, -0.6, 0, Math.PI * 2);
+      g.fill();
+    });
+  },
+
+  hearts(g, r, arg) {
+    const [bg, color] = args(arg, ['#fbf7f2', '#d61f4b']);
+    fill(g, bg);
+    for (let i = 0; i < 14; i++) {
+      const x = 20 + r() * 216;
+      const y = 15 + r() * 225;
+      motif(g, x, y, () => {
+        heartPath(g, 12 + r() * 12);
+        g.fillStyle = color;
+        g.fill();
+      });
+    }
+  },
+
+  leaf(g, r, bg = '#f3e3d3') {
+    fill(g, bg);
+    motif(g, CX, 135, () => {
+      mapleLeaf(g, 92);
+      const grd = g.createLinearGradient(-80, -80, 80, 80);
+      grd.addColorStop(0, '#e3a232');
+      grd.addColorStop(0.5, '#d9622b');
+      grd.addColorStop(1, '#9e2a14');
+      g.fillStyle = grd;
+      g.fill();
+      g.strokeStyle = 'rgba(90,30,10,.55)';
+      g.lineWidth = 3;
+      for (const a of [0, 1.2, -1.2, 2.3, -2.3]) {
+        g.beginPath();
+        g.moveTo(0, 20);
+        g.lineTo(Math.sin(a) * 70, -Math.cos(a) * 70 + 20);
+        g.stroke();
+      }
+      g.beginPath();
+      g.moveTo(0, 20);
+      g.lineTo(0, 100);
+      g.stroke();
+    });
+  },
+
+  tortoise(g, r) {
+    fill(g, '#c98a3c');
+    const spots = ['rgba(92,45,15,.85)', 'rgba(60,25,8,.9)', 'rgba(140,70,20,.7)', 'rgba(230,170,80,.5)'];
+    for (let i = 0; i < 46; i++) {
+      g.fillStyle = spots[Math.floor(r() * spots.length)];
+      motif(g, r() * 256, r() * H, () => {
+        g.beginPath();
+        g.ellipse(0, 0, 10 + r() * 34, 8 + r() * 26, r() * 3, 0, Math.PI * 2);
+        g.fill();
+      });
+    }
+  },
+
+  palm(g, r, bg = '#f6e7d6') {
+    fill(g, bg);
+    g.save();
+    g.translate(70, H + 10);
+    g.rotate(0.32);
+    g.strokeStyle = '#1f6b45';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(0, -290);
+    g.stroke();
+    for (let i = 1; i < 14; i++) {
+      const y = -i * 20;
+      const len = 110 - Math.abs(i - 5) * 7;
+      for (const side of [-1, 1]) {
+        g.fillStyle = i % 2 ? '#2e8b57' : '#1f6b45';
+        g.beginPath();
+        g.ellipse(side * len * 0.5, y - 8, len * 0.5, 7, side * -0.5, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.restore();
+  },
+
+  citrus(g, r, arg) {
+    const [bg, fruit] = args(arg, ['#fff6db', '#f5b700']);
+    fill(g, bg);
+    motif(g, CX, 130, () => {
+      g.fillStyle = fruit;
+      g.beginPath();
+      g.arc(0, 0, 78, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#fffbe9';
+      g.beginPath();
+      g.arc(0, 0, 66, 0, Math.PI * 2);
+      g.fill();
+      for (let k = 0; k < 8; k++) {
+        g.save();
+        g.rotate((k * Math.PI) / 4);
+        g.fillStyle = fruit;
+        g.globalAlpha = 0.75;
+        g.beginPath();
+        g.moveTo(0, -6);
+        g.quadraticCurveTo(26, -40, 0, -60);
+        g.quadraticCurveTo(-26, -40, 0, -6);
+        g.fill();
+        g.restore();
+      }
+    });
+  },
+
+  swirl(g, r, arg) {
+    const [bg, a, b] = args(arg, ['#fbf7f2', '#ff4fa3', '#3ec1ff']);
+    fill(g, bg);
+    g.lineCap = 'round';
+    for (const [color, off] of [[a, 0], [b, 60]]) {
+      g.strokeStyle = color;
+      g.lineWidth = 16;
+      g.beginPath();
+      g.moveTo(-20, 40 + off);
+      g.bezierCurveTo(80, -20 + off, 120, 160 + off, 280, 80 + off);
+      g.stroke();
+    }
+    g.strokeStyle = '#d4af37';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(-20, 190);
+    g.bezierCurveTo(70, 140, 170, 260, 280, 170);
+    g.stroke();
   },
 };
 

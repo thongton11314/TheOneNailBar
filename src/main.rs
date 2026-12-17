@@ -1,9 +1,11 @@
 //! Builds The One Nail Bar website.
 //!
-//! Reads `content/salon.toml`, renders `templates/index.html`, and writes the
+//! Reads `content/salon.toml` and `content/seasons.toml`, renders `templates/index.html`, and writes the
 //! finished site, plus everything in `static/`, to `dist/`.
 //!
 //! Usage: `cargo run --release [-- <output-dir>]`
+
+mod seasons;
 
 use askama::Template;
 use serde::Deserialize;
@@ -20,7 +22,8 @@ struct Content {
     drinks: Vec<Drink>,
     policy: Policy,
     gallery: Vec<Photo>,
-    nail_designs: Vec<NailDesign>,
+    lash_styles: Vec<LashStyle>,
+    waxing: Waxing,
     offer: Option<Offer>,
 }
 
@@ -106,10 +109,15 @@ struct Offer {
 }
 
 #[derive(Deserialize)]
-struct NailDesign {
+struct LashStyle {
     id: String,
     name: String,
-    swatch: String,
+    text: String,
+}
+
+#[derive(Deserialize)]
+struct Waxing {
+    highlights: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -132,6 +140,12 @@ struct PricedCategory<'a> {
     rows: Vec<PriceRow<'a>>,
 }
 
+/// A waxing price shown beside the 3D wax display.
+struct WaxPrice<'a> {
+    name: &'a str,
+    cash: String,
+}
+
 struct HoursRow<'a> {
     day: &'a str,
     display: String,
@@ -146,6 +160,8 @@ struct IndexPage<'a> {
     roman: [&'static str; 8],
     maps_embed_url: String,
     json_ld: String,
+    waxing: Vec<WaxPrice<'a>>,
+    theme_json: String,
 }
 
 /// Parses a price such as "45" or "45+" into (amount, starts_at).
@@ -307,9 +323,40 @@ fn build(out_dir: &Path) -> Result<(), String> {
         })
         .collect::<Result<Vec<_>, String>>()?;
 
-    if c.nail_designs.is_empty() {
-        return Err("content/salon.toml: add at least one [[nail_designs]] entry".into());
+    let raw = fs::read_to_string("content/seasons.toml")
+        .map_err(|e| format!("reading content/seasons.toml: {e}"))?;
+    let theme = seasons::Seasons::parse(&raw)?;
+
+    for l in &c.lash_styles {
+        if !["classic", "hybrid", "volume"].contains(&l.id.as_str()) {
+            return Err(format!(
+                "content/salon.toml: lash style \"{}\" should be classic, hybrid or volume",
+                l.id
+            ));
+        }
     }
+    if c.lash_styles.is_empty() {
+        return Err("content/salon.toml: add at least one [[lash_styles]] entry".into());
+    }
+    let wax_menu = menu
+        .iter()
+        .find(|cat| cat.id == "waxing")
+        .ok_or("content/salon.toml: the menu needs a category with id = \"waxing\"")?;
+    let waxing = c
+        .waxing
+        .highlights
+        .iter()
+        .map(|name| {
+            wax_menu
+                .rows
+                .iter()
+                .find(|row| row.name == name)
+                .map(|row| WaxPrice { name: row.name, cash: row.cash.clone() })
+                .ok_or(format!(
+                    "content/salon.toml: waxing highlight \"{name}\" is not in the waxing menu"
+                ))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
 
     let page = IndexPage {
         menu,
@@ -320,6 +367,8 @@ fn build(out_dir: &Path) -> Result<(), String> {
             url_encode(&c.salon.maps_embed_query)
         ),
         json_ld: build_json_ld(&c),
+        waxing,
+        theme_json: theme.to_json(json_str),
         c: &c,
     };
     let html = page.render().map_err(|e| format!("rendering page: {e}"))?;
@@ -404,7 +453,46 @@ mod tests {
         assert!(dir.join("assets/logo.png").exists());
         assert!(dir.join("sitemap.xml").exists());
         assert!(html.contains("Book this look"));
+        assert!(html.contains("Book lashes") && html.contains("Book waxing"));
+        assert!(html.contains(r#""christmas""#) && html.contains("theme-data"));
         // JSON-LD must be valid enough to contain the business type and price range.
         assert!(html.contains(r#""@type":"NailSalon""#) && html.contains(r#""priceRange":"$$""#));
+    }
+
+    /// Every pattern used in seasons.toml must exist in web/nail-art.js.
+    #[test]
+    fn season_patterns_exist() {
+        let js = fs::read_to_string("web/nail-art.js").unwrap();
+        let body = &js[js.find("const PATTERNS = {").unwrap()..];
+        let known: Vec<String> = body
+            .lines()
+            .filter_map(|l| {
+                let l = l.strip_prefix("  ")?;
+                if l.starts_with(' ') {
+                    return None;
+                }
+                let name = l.split('(').next()?.trim_matches('\'');
+                (l.contains("(g") && !name.is_empty()).then(|| name.to_string())
+            })
+            .collect();
+        assert!(known.contains(&"candy".to_string()) && known.contains(&"spooky-glitter".to_string()));
+        let theme = seasons::Seasons::parse(&fs::read_to_string("content/seasons.toml").unwrap()).unwrap();
+        for d in &theme.design {
+            for f in &d.fingers {
+                let name = f.split(':').next().unwrap();
+                assert!(known.iter().any(|k| k == name), "design {}: unknown pattern {name}", d.id);
+            }
+        }
+    }
+
+    #[test]
+    fn season_file_errors_are_clear() {
+        let base = fs::read_to_string("content/seasons.toml").unwrap();
+        let missing = base.replace("months = [6, 7, 8]", "months = [6, 7]");
+        assert!(seasons::Seasons::parse(&missing).err().unwrap().contains("month 8"));
+        let typo = base.replace("\"maple-leaves\", \"tortoiseshell\"", "\"maple-leaf\", \"tortoiseshell\"");
+        assert!(seasons::Seasons::parse(&typo).err().unwrap().contains("maple-leaf"));
+        let date = base.replace("end = \"11-02\"", "end = \"11-31\"");
+        assert!(seasons::Seasons::parse(&date).err().unwrap().contains("11-31"));
     }
 }

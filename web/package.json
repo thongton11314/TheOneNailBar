@@ -1,9 +1,9 @@
 {
-  "name": "theonenailbar-hand3d",
+  "name": "theonenailbar-studio3d",
   "private": true,
-  "description": "Source for the 3D hand on the home page. Bundled into static/hand3d.js.",
+  "description": "Source for the 3D service display on the home page. Bundled into static/studio3d.js.",
   "scripts": {
-    "build": "esbuild hand3d.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../static/hand3d.js"
+    "build": "esbuild studio.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../static/studio3d.js"
   },
   "dependencies": {
     "three": "0.187.0"

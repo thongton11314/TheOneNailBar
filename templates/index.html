@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{ c.salon.name }} | {{ c.salon.tagline }}</title>
-  <meta name="description" content="{{ c.salon.name }} is a luxury nail salon at {{ c.salon.street }}, {{ c.salon.city_line }}. Spa manicures and pedicures, acrylic, Gel-X, dip, nail art and waxing. Book online or call {{ c.salon.phone_display }}.">
+  <meta name="description" content="{{ c.salon.name }} is a luxury nail salon at {{ c.salon.street }}, {{ c.salon.city_line }}. Spa manicures and pedicures, acrylic, Gel-X, dip, nail art, lashes and waxing. Book online or call {{ c.salon.phone_display }}.">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -86,32 +86,60 @@
             {%- endfor %}
           </ul>
         </div>
-        <div class="hand-showcase reveal">
-          <div class="nail-stage" id="hand-stage" role="img" aria-label="A rotating 3D hand showing nail art from our salon">
+        <div class="hand-showcase studio reveal" data-service="nails">
+          <p class="season-title" id="season-title"></p>
+          <div class="nail-stage" id="hand-stage">
             <div class="nail-orbit"></div>
             <div class="nail-3d" aria-hidden="true">
               <div class="nail-face front"></div>
               <div class="nail-face back"></div>
             </div>
-            <div class="hand-canvas" id="hand3d"></div>
+            <div class="hand-canvas" id="hand3d" role="img" aria-label="A 3D display of our nails, lashes and waxing, with three circles orbiting it"></div>
+            <div class="service-picker" role="tablist" aria-label="Choose a service">
+              <button type="button" role="tab" aria-selected="true" data-service="nails" aria-controls="panel-nails"><span>Nails</span><small class="season-pick" hidden>Season pick</small></button>
+              <button type="button" role="tab" aria-selected="false" data-service="lashes" aria-controls="panel-lashes"><span>Lashes</span><small class="season-pick" hidden>Season pick</small></button>
+              <button type="button" role="tab" aria-selected="false" data-service="waxing" aria-controls="panel-waxing"><span>Waxing</span><small class="season-pick" hidden>Season pick</small></button>
+            </div>
           </div>
-          <div class="finger-picker" role="radiogroup" aria-label="Choose a finger">
-            <button type="button" role="radio" aria-checked="true" data-finger="all">All</button>
-            <button type="button" role="radio" aria-checked="false" data-finger="4">Thumb</button>
-            <button type="button" role="radio" aria-checked="false" data-finger="0">Index</button>
-            <button type="button" role="radio" aria-checked="false" data-finger="1">Middle</button>
-            <button type="button" role="radio" aria-checked="false" data-finger="2">Ring</button>
-            <button type="button" role="radio" aria-checked="false" data-finger="3">Pinky</button>
+
+          <div class="service-panel" id="panel-nails" role="tabpanel" data-panel="nails">
+            <div class="finger-picker" role="radiogroup" aria-label="Choose a finger">
+              <button type="button" role="radio" aria-checked="true" data-finger="all">All</button>
+              <button type="button" role="radio" aria-checked="false" data-finger="4">Thumb</button>
+              <button type="button" role="radio" aria-checked="false" data-finger="0">Index</button>
+              <button type="button" role="radio" aria-checked="false" data-finger="1">Middle</button>
+              <button type="button" role="radio" aria-checked="false" data-finger="2">Ring</button>
+              <button type="button" role="radio" aria-checked="false" data-finger="3">Pinky</button>
+            </div>
+            <p class="nail-caption" id="design-caption" aria-live="polite"></p>
+            <div class="design-picker" role="radiogroup" aria-label="Try a nail design"></div>
+            <p class="hand-hint">Pick a finger, then a design to mix and match</p>
+            <a class="btn btn-gold book-look" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Book this look</a>
+            <p class="book-look-note">Show this design to your technician at your visit.</p>
           </div>
-          <p class="nail-caption" id="design-caption" aria-live="polite">{{ c.nail_designs[0].name }}</p>
-          <div class="design-picker" role="radiogroup" aria-label="Try a nail design">
-            {%- for d in c.nail_designs %}
-            <button type="button" role="radio" aria-checked="{% if loop.first %}true{% else %}false{% endif %}" data-design="{{ d.id }}" data-name="{{ d.name }}" style="--swatch: {{ d.swatch }}" aria-label="{{ d.name }}"></button>
-            {%- endfor %}
+
+          <div class="service-panel" id="panel-lashes" role="tabpanel" data-panel="lashes" hidden>
+            <div class="finger-picker lash-picker" role="radiogroup" aria-label="Choose a lash style">
+              {%- for l in c.lash_styles %}
+              <button type="button" role="radio" aria-checked="{% if loop.first %}true{% else %}false{% endif %}" data-lash="{{ l.id }}" data-text="{{ l.text }}">{{ l.name }}</button>
+              {%- endfor %}
+            </div>
+            <p class="panel-text" id="lash-caption" aria-live="polite">{{ c.lash_styles[0].text }}</p>
+            <a class="btn btn-gold book-look" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Book lashes</a>
+            <p class="book-look-note">Ask us which style suits your natural lashes.</p>
           </div>
-          <p class="hand-hint">Pick a finger, then a design to mix and match</p>
-          <a class="btn btn-gold book-look" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Book this look</a>
-          <p class="book-look-note">Show this design to your technician at your visit.</p>
+
+          <div class="service-panel" id="panel-waxing" role="tabpanel" data-panel="waxing" hidden>
+            <ul class="wax-prices">
+              {%- for w in waxing %}
+              <li><span>{{ w.name }}</span><span>{{ w.cash }}</span></li>
+              {%- endfor %}
+            </ul>
+            <a class="text-link" href="#waxing">See the full waxing menu</a>
+            <a class="btn btn-gold book-look" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Book waxing</a>
+            <p class="book-look-note">Cash prices. A “+” means the price starts there.</p>
+          </div>
+          <script type="application/json" id="theme-data">{{ theme_json|safe }}</script>
         </div>
       </div>
     </section>
