@@ -23,12 +23,15 @@ import {
   MeshPhysicalMaterial,
   PMREMGenerator,
   Points,
+  Raycaster,
   PointsMaterial,
   PerspectiveCamera,
   SRGBColorSpace,
   Scene,
   SphereGeometry,
   TorusGeometry,
+  Vector2,
+  Vector3,
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -166,7 +169,7 @@ function updateSnow(pts, dt) {
   pos.needsUpdate = true;
 }
 
-export function mountHand(container, { onReady } = {}) {
+export function mountHand(container, { onReady, onFocusChange } = {}) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer;
   try {
@@ -202,24 +205,33 @@ export function mountHand(container, { onReady } = {}) {
   scene.add(pivot);
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 50);
-  camera.position.set(0, 0.5, 9);
-  camera.lookAt(0, 0.4, 0);
+  const HOME_POS = new Vector3(0, 0.5, 9);
+  const HOME_TARGET = new Vector3(0, 0.4, 0);
+  const camPos = HOME_POS.clone();
+  const camTarget = HOME_TARGET.clone();
+  camera.position.copy(camPos);
+  camera.lookAt(camTarget);
 
+  // Nail art. `fingerKeys` remembers the pattern on each nail so designs can be mixed.
   const textures = new Map();
-  function setDesign(name) {
+  function applyPattern(i, key) {
+    if (!textures.has(key)) {
+      const tex = new CanvasTexture(nailTexture(key));
+      tex.colorSpace = SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      textures.set(key, tex);
+    }
+    const nail = nails[i];
+    nail.material.map = textures.get(key);
+    nail.material.color.set(0xffffff);
+    nail.material.needsUpdate = true;
+  }
+  /** Apply a design to every nail, or only to nail `finger` (0 index … 3 pinky, 4 thumb). */
+  function setDesign(name, finger = null) {
     const design = DESIGNS[name];
     if (!design) return;
-    nails.forEach((nail, i) => {
-      const key = design[i % design.length];
-      if (!textures.has(key)) {
-        const tex = new CanvasTexture(nailTexture(key));
-        tex.colorSpace = SRGBColorSpace;
-        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        textures.set(key, tex);
-      }
-      nail.material.map = textures.get(key);
-      nail.material.color.set(0xffffff);
-      nail.material.needsUpdate = true;
+    nails.forEach((_, i) => {
+      if (finger === null || finger === i) applyPattern(i, design[i % design.length]);
     });
   }
   setDesign(Object.keys(DESIGNS)[0]);
@@ -234,24 +246,72 @@ export function mountHand(container, { onReady } = {}) {
   new ResizeObserver(resize).observe(container);
   resize();
 
-  // Drag to turn; otherwise it spins slowly on its own.
+  // Focus on one finger: stop spinning, turn its nail to face the camera and zoom in.
+  let focused = null;
+  let focusAngle = 0;
+  const tmp = new Vector3();
+  const normal = new Vector3();
+  function focusFinger(i) {
+    focused = i === null || i === undefined ? null : i;
+    if (focused === null) return;
+    // Work out which spin angle makes this nail face the camera.
+    const saved = pivot.rotation.y;
+    pivot.rotation.y = 0;
+    pivot.updateMatrixWorld(true);
+    normal.set(0, 0, 1).transformDirection(nails[focused].matrixWorld);
+    pivot.rotation.y = saved;
+    focusAngle = -Math.atan2(normal.x, normal.z);
+    // Take the short way round from the current angle.
+    const turn = Math.PI * 2;
+    pivot.rotation.y = ((pivot.rotation.y % turn) + turn) % turn;
+    let diff = focusAngle - pivot.rotation.y;
+    diff = ((diff + Math.PI) % turn + turn) % turn - Math.PI;
+    focusAngle = pivot.rotation.y + diff;
+  }
+
+  // Drag to turn; a quick tap on a nail selects that finger.
   let dragging = false;
   let lastX = 0;
+  let downX = 0;
+  let downY = 0;
   let velocity = 0;
-  let idleSpin = reduceMotion ? 0 : 0.45; // radians per second
+  const idleSpin = reduceMotion ? 0 : 0.45; // radians per second
   const el = renderer.domElement;
   el.style.touchAction = 'pan-y';
-  el.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; el.setPointerCapture(e.pointerId); });
+  const raycaster = new Raycaster();
+  const pointer = new Vector2();
+  el.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lastX = downX = e.clientX;
+    downY = e.clientY;
+    el.setPointerCapture(e.pointerId);
+  });
   el.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     const dx = e.clientX - lastX;
     lastX = e.clientX;
-    pivot.rotation.y += dx * 0.01;
-    velocity = dx * 0.01;
+    if (focused !== null && Math.abs(e.clientX - downX) > 8) {
+      focused = null; // dragging takes back control
+      onFocusChange?.(null);
+    }
+    if (focused === null) {
+      pivot.rotation.y += dx * 0.01;
+      velocity = dx * 0.01;
+    }
   });
-  const endDrag = () => { dragging = false; };
-  el.addEventListener('pointerup', endDrag);
-  el.addEventListener('pointercancel', endDrag);
+  el.addEventListener('pointerup', (e) => {
+    dragging = false;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
+    const rect = el.getBoundingClientRect();
+    pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects(nails, false)[0];
+    const i = hit ? nails.indexOf(hit.object) : null;
+    if (i === focused) return;
+    focusFinger(i);
+    onFocusChange?.(focused);
+  });
+  el.addEventListener('pointercancel', () => { dragging = false; });
 
   // Only render while on screen and the tab is visible.
   let visible = true;
@@ -264,16 +324,31 @@ export function mountHand(container, { onReady } = {}) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     if (!visible || document.hidden) return;
-    if (!dragging) {
-      velocity *= 0.92;
-      pivot.rotation.y += idleSpin * dt + velocity;
+    const ease = 1 - Math.pow(0.002, dt); // smooth, frame-rate independent
+    if (focused !== null) {
+      velocity = 0;
+      pivot.rotation.y += (focusAngle - pivot.rotation.y) * ease;
+      pivot.position.y += (0 - pivot.position.y) * ease;
+      pivot.updateMatrixWorld(true);
+      nails[focused].getWorldPosition(tmp);
+      camTarget.lerp(tmp, ease);
+      camPos.lerp(tmp.clone().add(new Vector3(0, -0.15, 3.4)), ease);
+    } else {
+      if (!dragging) {
+        velocity *= 0.92;
+        pivot.rotation.y += idleSpin * dt + velocity;
+      }
+      pivot.position.y = reduceMotion ? 0 : Math.sin((now - start) / 1000 * 0.8) * 0.06;
+      camTarget.lerp(HOME_TARGET, ease);
+      camPos.lerp(HOME_POS, ease);
     }
-    pivot.position.y = reduceMotion ? 0 : Math.sin((now - start) / 1000 * 0.8) * 0.06;
+    camera.position.copy(camPos);
+    camera.lookAt(camTarget);
     if (!reduceMotion) updateSnow(snow, dt);
     renderer.render(scene, camera);
   });
 
   renderer.render(scene, camera);
   onReady?.();
-  return { setDesign, nails };
+  return { setDesign, focusFinger, nails };
 }

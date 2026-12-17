@@ -44,7 +44,7 @@ Once, in the repository's **Settings → Pages**, set **Source** to **GitHub Act
 
 ## 3D hand
 
-The rotating hand in "The One experience" section is a stand-in model built from simple shapes in `web/hand3d.js` (three.js). It loads only when that section is near the screen, pauses when off screen, and the still CSS nail shows until it is ready (or if the device has no WebGL). Visitors tap a swatch to switch nail art (Christmas looks plus designs from the salon's own work). Designs are listed under `[[nail_designs]]` in `content/salon.toml`; each one sets a pattern per nail in `DESIGNS` in `web/nail-art.js`, where the patterns are drawn on a canvas.
+The rotating hand in "The One experience" section is a stand-in model built from simple shapes in `web/hand3d.js` (three.js). It loads only when that section is near the screen, pauses when off screen, and the still CSS nail shows until it is ready (or if the device has no WebGL). Visitors pick a finger (or tap a nail) to turn and zoom to it, then tap a swatch to put that design on just that finger, or on all fingers with "All". Nail art options are (Christmas looks plus designs from the salon's own work). Designs are listed under `[[nail_designs]]` in `content/salon.toml`; each one sets a pattern per nail in `DESIGNS` in `web/nail-art.js`, where the patterns are drawn on a canvas.
 
 To rebuild the bundle after editing it: `cd web && npm install && npm run build` (writes `static/hand3d.js`). To use a bought or scanned hand model later, load it with three.js's GLTFLoader in place of `buildHand()`.
 
