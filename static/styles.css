@@ -263,3 +263,37 @@ address { font-style: normal; font-family: var(--serif); font-size: 1.6rem; line
   .finger-picker { gap: .3rem; }
   .finger-picker button { padding: .5rem .55rem; font-size: .6rem; letter-spacing: .1em; }
 }
+
+/* Book this look */
+.book-look { margin-top: 1.4rem; }
+.book-look-note { margin: .6rem 0 0; font-size: .8rem; color: var(--pearl-dim); }
+.look { position: relative; display: block; overflow: hidden; }
+.gallery-grid .look:nth-child(4n+2), .gallery-grid .look:nth-child(4n+4) { transform: translateY(2.5rem); }
+.gallery-grid .look img { transform: none !important; }
+.look-cta { position: absolute; left: .6rem; right: .6rem; bottom: .6rem; text-align: center; padding: .55rem .4rem; background: rgba(13, 11, 10, .78); backdrop-filter: blur(6px); border: 1px solid var(--line); color: var(--gold-light); font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; opacity: 0; transform: translateY(8px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+.look:hover .look-cta, .look:focus-visible .look-cta { opacity: 1; transform: none; }
+@media (hover: none) { .look-cta { opacity: 1; transform: none; } }
+
+/* Reviews */
+.reviews { background: radial-gradient(ellipse at center, rgba(201, 166, 107, .08), transparent 60%); }
+.review-actions { justify-content: center; }
+
+/* Gift cards */
+.gifts { background: var(--noir-2); border-block: 1px solid var(--line-soft); }
+.gifts-inner { display: grid; grid-template-columns: 1.2fr .8fr; gap: 4rem; align-items: center; }
+.gifts-inner p { color: var(--pearl-soft); max-width: 520px; }
+.gift-card-art { aspect-ratio: 1.6; border-radius: 16px; background: var(--gold-grad); display: grid; place-items: center; align-content: center; gap: .6rem; box-shadow: 0 40px 80px -30px rgba(201, 166, 107, .45); transform: rotate(-4deg); }
+.gift-card-art img { width: 120px; filter: brightness(.3) sepia(1) saturate(.6); }
+.gift-card-art span { font-size: .7rem; letter-spacing: .4em; text-transform: uppercase; color: var(--noir); }
+
+/* Offer banner */
+.offer-banner { background: var(--gold-grad); color: var(--noir); }
+.offer-inner { display: flex; align-items: center; justify-content: center; gap: 1.2rem; padding: .9rem 0; flex-wrap: wrap; text-align: center; }
+.offer-inner p { margin: 0; }
+.offer-banner .btn { background: var(--noir); color: var(--gold-light) !important; }
+
+@media (max-width: 1000px) {
+  .gallery-grid .look:nth-child(n) { transform: none; }
+  .gifts-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .gift-card-art { max-width: 360px; }
+}

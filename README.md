@@ -30,6 +30,16 @@ python3 -m http.server -d dist 8000   # preview at http://localhost:8000
 - **Change hours:** edit the `[[hours]]` entries (24-hour time).
 - **Gallery:** put a JPG in `static/assets/gallery/` (about 720×900) and add a `[[gallery]]` entry with a short `alt` description.
 
+## Optional sections
+
+- **Gift cards:** set `gift_card_url` in `[salon]` to the salon's real gift card link and a "Give the gift of indulgence" section appears.
+- **Offer banner:** uncomment `[offer]` (title and text) to show a banner under the hero, for example a first-visit offer.
+- **Reviews:** the "Loved in Aubrey" section links to the salon's Google and Yelp pages (`google_reviews_url`, `yelp`). It shows no ratings itself.
+
+## Search engines
+
+The build writes `robots.txt`, `sitemap.xml`, a canonical link, Open Graph tags and schema.org `NailSalon` data (address, hours, phone, price range, map) using `site_url`.
+
 ## Phone features
 
 - A fixed bottom bar with **Call**, **Reserve** and **Directions** on phones.
