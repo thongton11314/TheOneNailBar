@@ -16,8 +16,18 @@ site_url = "https://thongton11314.github.io/TheOneNailBar"
 facebook = "https://www.facebook.com/TheOneNailBar/"
 instagram = "https://www.instagram.com/theonenailbar.aubrey"
 yelp = "https://yelp.com/biz/the-one-nail-bar-aubrey"
+# Opens the salon on Google Maps, where its reviews are.
+google_reviews_url = "https://maps.app.goo.gl/AmzdXw3QiQVCTDkJ8"
+# Uncomment and add the salon's real gift card link to show the gift card section.
+# gift_card_url = "https://..."
+price_range = "$$"
 # Card prices are cash price plus this percentage (matches the salon's current menu).
 card_fee_percent = 1.85
+
+# Optional banner under the hero, for example a first-visit offer. Uncomment to show it.
+# [offer]
+# title = "First visit?"
+# text = "Enjoy 10% off any service."
 
 # Rows run Monday to Sunday. `opens` and `closes` use 24-hour time for search engines.
 [[hours]]

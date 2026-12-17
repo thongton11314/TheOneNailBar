@@ -18,6 +18,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="canonical" href="{{ c.salon.site_url }}/">
+  <meta name="robots" content="index, follow">
+  <meta name="geo.region" content="US-TX">
+  <meta name="geo.placename" content="Aubrey, Texas">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ c.salon.site_url }}/">
+  <meta property="og:site_name" content="{{ c.salon.name }}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">{{ json_ld|safe }}</script>
 </head>
@@ -33,6 +41,7 @@
       <nav id="site-nav" class="site-nav">
         <a href="#services">Services</a>
         <a href="#gallery">Gallery</a>
+        <a href="#reviews">Reviews</a>
         <a href="#about">About</a>
         <a href="#visit">Visit</a>
         <a href="tel:{{ c.salon.phone_tel }}" class="nav-phone">{{ c.salon.phone_display }}</a>
@@ -55,6 +64,15 @@
       </div>
       <a class="scroll-cue" href="#intro" aria-label="Scroll down"><span></span></a>
     </section>
+
+    {%- if let Some(o) = c.offer %}
+    <aside class="offer-banner">
+      <div class="container offer-inner">
+        <p><strong>{{ o.title }}</strong> {{ o.text }}</p>
+        <a class="btn btn-gold btn-small" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Claim it</a>
+      </div>
+    </aside>
+    {%- endif %}
 
     <section id="intro" class="intro section">
       <div class="container intro-inner">
@@ -92,6 +110,8 @@
             {%- endfor %}
           </div>
           <p class="hand-hint">Pick a finger, then a design to mix and match</p>
+          <a class="btn btn-gold book-look" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Book this look</a>
+          <p class="book-look-note">Show this design to your technician at your visit.</p>
         </div>
       </div>
     </section>
@@ -180,7 +200,10 @@
         <h2 class="section-title center reveal">Couture, by hand</h2>
         <div class="gallery-grid">
           {%- for p in c.gallery %}
-          <img src="assets/gallery/{{ p.file }}" alt="{{ p.alt }}" loading="lazy" width="720" height="900">
+          <a class="look" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">
+            <img src="assets/gallery/{{ p.file }}" alt="{{ p.alt }}" loading="lazy" width="720" height="900">
+            <span class="look-cta">Book this look</span>
+          </a>
           {%- endfor %}
         </div>
         <p class="center gallery-cta">
@@ -188,6 +211,35 @@
         </p>
       </div>
     </section>
+
+    <section id="reviews" class="section reviews">
+      <div class="container center reveal">
+        <p class="eyebrow center">Kind words</p>
+        <h2 class="section-title center">Loved in Aubrey</h2>
+        <p class="section-sub center">See what our clients say, and tell us about your visit. Every review helps a neighbor find us.</p>
+        <div class="hero-actions review-actions">
+          <a class="btn btn-line" href="{{ c.salon.google_reviews_url }}" target="_blank" rel="noopener">Reviews on Google</a>
+          <a class="btn btn-line" href="{{ c.salon.yelp }}" target="_blank" rel="noopener">Reviews on Yelp</a>
+        </div>
+      </div>
+    </section>
+
+    {%- if let Some(url) = c.salon.gift_card_url %}
+    <section id="gifts" class="section gifts">
+      <div class="container gifts-inner reveal">
+        <div>
+          <p class="eyebrow">Gift cards</p>
+          <h2 class="section-title">Give the gift of <em>indulgence.</em></h2>
+          <p>Our gift card is the easiest present of the season: a signature pedicure, a fresh set, or a whole afternoon of pampering.</p>
+          <a class="btn btn-gold" href="{{ url }}" target="_blank" rel="noopener">Buy a gift card</a>
+        </div>
+        <div class="gift-card-art" aria-hidden="true">
+          <img src="assets/logo.png" alt="" width="120" height="97">
+          <span>Gift card</span>
+        </div>
+      </div>
+    </section>
+    {%- endif %}
 
     <section id="about" class="section section-dark">
       <div class="container about-inner">

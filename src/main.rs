@@ -21,6 +21,7 @@ struct Content {
     policy: Policy,
     gallery: Vec<Photo>,
     nail_designs: Vec<NailDesign>,
+    offer: Option<Offer>,
 }
 
 #[derive(Deserialize)]
@@ -40,6 +41,9 @@ struct Salon {
     instagram: String,
     yelp: String,
     card_fee_percent: f64,
+    google_reviews_url: String,
+    gift_card_url: Option<String>,
+    price_range: String,
 }
 
 #[derive(Deserialize)]
@@ -93,6 +97,12 @@ struct Drink {
 #[derive(Deserialize)]
 struct Policy {
     items: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct Offer {
+    title: String,
+    text: String,
 }
 
 #[derive(Deserialize)]
@@ -224,10 +234,13 @@ fn build_json_ld(c: &Content) -> String {
         })
         .collect();
     format!(
-        r#"{{"@context":"https://schema.org","@type":"NailSalon","name":{},"url":{},"image":{},"telephone":{},"email":{},"address":{{"@type":"PostalAddress","streetAddress":{},"addressLocality":{},"addressRegion":{},"postalCode":{},"addressCountry":"US"}},"openingHoursSpecification":[{}],"sameAs":[{},{},{}]}}"#,
+        r#"{{"@context":"https://schema.org","@type":"NailSalon","name":{},"url":{},"image":{},"logo":{},"priceRange":{},"hasMap":{},"areaServed":"Aubrey, TX","telephone":{},"email":{},"address":{{"@type":"PostalAddress","streetAddress":{},"addressLocality":{},"addressRegion":{},"postalCode":{},"addressCountry":"US"}},"openingHoursSpecification":[{}],"sameAs":[{},{},{}]}}"#,
         json_str(&s.name),
         json_str(&s.site_url),
         json_str(&format!("{}/assets/salon-interior.jpg", s.site_url)),
+        json_str(&format!("{}/assets/logo.png", s.site_url)),
+        json_str(&s.price_range),
+        json_str(&s.maps_url),
         json_str(&s.phone_tel),
         json_str(&s.email),
         json_str(street),
@@ -316,6 +329,18 @@ fn build(out_dir: &Path) -> Result<(), String> {
     }
     copy_dir(Path::new("static"), out_dir).map_err(|e| format!("copying static/: {e}"))?;
     fs::write(out_dir.join("index.html"), html).map_err(|e| format!("writing index.html: {e}"))?;
+    // Search engine files.
+    let base = c.salon.site_url.trim_end_matches('/');
+    fs::write(
+        out_dir.join("robots.txt"),
+        format!("User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n"),
+    )
+    .map_err(|e| format!("writing robots.txt: {e}"))?;
+    fs::write(
+        out_dir.join("sitemap.xml"),
+        format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>{base}/</loc></url>\n</urlset>\n"),
+    )
+    .map_err(|e| format!("writing sitemap.xml: {e}"))?;
     // Lets GitHub Pages serve files and folders as-is.
     fs::write(out_dir.join(".nojekyll"), "").map_err(|e| format!("writing .nojekyll: {e}"))?;
 
@@ -377,5 +402,9 @@ mod tests {
         assert!(html.contains("Heaven Touch Pedicure"));
         assert!(html.contains("$106.94"));
         assert!(dir.join("assets/logo.png").exists());
+        assert!(dir.join("sitemap.xml").exists());
+        assert!(html.contains("Book this look"));
+        // JSON-LD must be valid enough to contain the business type and price range.
+        assert!(html.contains(r#""@type":"NailSalon""#) && html.contains(r#""priceRange":"$$""#));
     }
 }
