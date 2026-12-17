@@ -1,0 +1,281 @@
+# Everything the website shows comes from this file.
+# Edit it, then run `cargo run --release` to rebuild the site into `dist/`.
+
+[salon]
+name = "The One Nail Bar"
+tagline = "Luxury nail salon in Aubrey, TX 76227"
+phone_display = "(940) 202-8615"
+phone_tel = "+19402028615"
+email = "theonenailbarp@gmail.com"
+street = "26565 E University Dr, Suite 500"
+city_line = "Aubrey, TX 76227"
+booking_url = "https://lk.macmarketing.us/theonenailbaraubrey-booking"
+maps_url = "https://maps.app.goo.gl/AmzdXw3QiQVCTDkJ8"
+maps_embed_query = "26565 E University Dr Suite 500, Aubrey, TX 76227"
+site_url = "https://thongton11314.github.io/TheOneNailBar"
+facebook = "https://www.facebook.com/TheOneNailBar/"
+instagram = "https://www.instagram.com/theonenailbar.aubrey"
+yelp = "https://yelp.com/biz/the-one-nail-bar-aubrey"
+# Card prices are cash price plus this percentage (matches the salon's current menu).
+card_fee_percent = 1.85
+
+# Rows run Monday to Sunday. `opens` and `closes` use 24-hour time for search engines.
+[[hours]]
+day = "Monday"
+opens = "09:30"
+closes = "19:30"
+[[hours]]
+day = "Tuesday"
+opens = "09:30"
+closes = "19:30"
+[[hours]]
+day = "Wednesday"
+opens = "09:30"
+closes = "19:30"
+[[hours]]
+day = "Thursday"
+opens = "09:30"
+closes = "19:30"
+[[hours]]
+day = "Friday"
+opens = "09:30"
+closes = "19:30"
+[[hours]]
+day = "Saturday"
+opens = "09:00"
+closes = "19:00"
+[[hours]]
+day = "Sunday"
+opens = "11:00"
+closes = "18:00"
+
+[[stats]]
+value = "20+"
+label = "Luxury chairs"
+[[stats]]
+value = "20+"
+label = "Experienced technicians"
+[[stats]]
+value = "75"
+label = "Minute signature ritual"
+
+[[ritual]]
+title = "Arrive & unwind"
+text = "A warm welcome, a drink from our bar and a seat in our massage chairs."
+[[ritual]]
+title = "The soak"
+text = "Milky honey, lavender jelly or mineral sea salt to soften and restore."
+[[ritual]]
+title = "The artistry"
+text = "Precision shaping, flawless cuticle work and couture design."
+[[ritual]]
+title = "The finish"
+text = "Hot stones, paraffin and an extended massage before you step out polished."
+
+[[signature]]
+label = "75 minutes"
+name = "Heaven Touch Pedicure"
+price = "105"
+text = "Milky honey soak, fresh-orange exfoliation, paraffin, hot stones and a foot steamer with essential oils, finished with a cup of milk and a dry ice show."
+[[signature]]
+label = "Spa manicure"
+name = "Heaven Touch Manicure"
+price = "57"
+badge = "Most loved"
+text = "Paraffin and hot towel wrap, a rich mask with collagen gloves, and an extended hand and shoulder massage for silky, youthful hands."
+[[signature]]
+label = "60 minutes"
+name = "Velvet Touch Pedicure"
+price = "87"
+text = "A calming lavender jelly soak, fresh-orange scrub, hot stones, paraffin and an aromatic candle oil massage."
+
+# Finishes for the 3D hand on the home page. `id` must match a design in web/hand3d.js.
+[[nail_designs]]
+id = "champagne"
+name = "Champagne chrome"
+swatch = "linear-gradient(135deg, #f5e6bf, #b8924f 55%, #8d6b35)"
+[[nail_designs]]
+id = "rouge"
+name = "Rouge noir red"
+swatch = "linear-gradient(135deg, #c42640, #7a0b1c)"
+[[nail_designs]]
+id = "blush"
+name = "Blush nude"
+swatch = "linear-gradient(135deg, #f6d2cc, #d99d96)"
+[[nail_designs]]
+id = "noir"
+name = "Midnight gloss"
+swatch = "linear-gradient(135deg, #3a3634, #050505)"
+[[nail_designs]]
+id = "pearl"
+name = "Pearl glaze"
+swatch = "linear-gradient(135deg, #ffffff, #efe4f3 40%, #e6f0ee 70%, #f4ede4)"
+
+# Menu. A price ending in "+" means "starting at".
+[[menu]]
+id = "manicure"
+name = "Manicure"
+items = [
+  { name = "Heaven Touch Manicure", price = "57", text = "Our most indulgent manicure: nail and cuticle care, paraffin and hot towel wrap, a rich mask with collagen gloves, and an extended hand and shoulder massage." },
+  { name = "Velvet Touch Manicure", price = "47", text = "Warm soak, shaping and cuticle care, paraffin and hot towel wrap, a hydrating mask, extended hand massage and a relaxing shoulder massage." },
+  { name = "Ocean Breeze Manicure", price = "37", text = "Detailed nail and cuticle care with a warm paraffin treatment, nourishing mask, hot towel wrap and a longer hand massage. Ideal for dry hands." },
+  { name = "Garden Glow Manicure", price = "25", text = "Hand soak, trim, cuticle care and shaping, a light hand massage and regular polish. Simple, clean, essential." },
+  { name = "Add gel polish", price = "20" },
+]
+
+[[menu]]
+id = "pedicure"
+name = "Pedicure"
+items = [
+  { name = "Heaven Touch Pedicure · 75 min", price = "105", text = "The ultimate spa pedicure: milky honey soak, fresh-orange exfoliation, mask with hot towel wrap, paraffin, hot stone massage and a foot steamer with essential oils. Served with a cup of milk and a dry ice show." },
+  { name = "Velvet Touch Pedicure · 60 min", price = "87", text = "Calming lavender jelly soak, nail care, callus removal, fresh-orange exfoliation, mask, paraffin, hot stones and an aromatic candle oil massage." },
+  { name = "Winter Romance (seasonal) · 50 min", price = "72", text = "Our limited-time seasonal pedicure." },
+  { name = "Ocean Breeze Pedicure · 40 min", price = "55", text = "Natural sea salt soak, nail care, callus removal, exfoliation, foot massage, hot towel wrap, hot stones and paraffin." },
+  { name = "Garden Glow Pedicure · 30 min", price = "37", text = "Warm soak, nail care, callus smoothing, exfoliation and light hydration. Clean and refreshed in a short visit." },
+]
+
+[[menu]]
+id = "acrylic"
+name = "Acrylic"
+items = [
+  { name = "Full set", price = "45+" },
+  { name = "Full set with gel", price = "65+" },
+  { name = "Fill", price = "40+" },
+  { name = "Fill with gel", price = "55+" },
+  { name = "Solar pink & white", price = "65+" },
+  { name = "Refill pink & white", price = "60+" },
+  { name = "Color full set", price = "55+" },
+  { name = "Color refill (same)", price = "45+" },
+  { name = "Ombré full set", price = "65+" },
+  { name = "Toe full set with gel", price = "65+" },
+]
+
+[[menu]]
+id = "gel-x"
+name = "Gel-X & Builder Gel"
+items = [
+  { name = "Gel-X short", price = "70" },
+  { name = "Gel-X medium", price = "75" },
+  { name = "Gel-X long", price = "80" },
+  { name = "Gel-X refill", price = "65+" },
+  { name = "Builder gel full set", price = "70" },
+  { name = "Builder gel fill-in", price = "65+" },
+]
+
+[[menu]]
+id = "dip"
+name = "Dip Powder"
+items = [
+  { name = "Dip", price = "45" },
+  { name = "Dip ombré", price = "65" },
+  { name = "Dip regular French", price = "57" },
+]
+
+[[menu]]
+id = "waxing"
+name = "Waxing & Brows"
+items = [
+  { name = "Eyebrow tinting", price = "25" },
+  { name = "Eyebrows", price = "12" },
+  { name = "Lips", price = "10" },
+  { name = "Chin", price = "12" },
+  { name = "Sideburns", price = "12" },
+  { name = "Full face", price = "40" },
+  { name = "Underarms", price = "30+" },
+  { name = "Half arms", price = "30+" },
+  { name = "Full arms", price = "45+" },
+  { name = "Half legs", price = "45+" },
+  { name = "Full legs", price = "65+" },
+  { name = "Stomach", price = "35+" },
+  { name = "Back", price = "55+" },
+  { name = "Chest", price = "50+" },
+  { name = "Bikini", price = "55+" },
+  { name = "Brazilian", price = "65+" },
+]
+
+[[menu]]
+id = "kids"
+name = "Kids (under 10)"
+items = [
+  { name = "Pedicure", price = "25" },
+  { name = "Princess pedicure", price = "50" },
+  { name = "Manicure", price = "15" },
+  { name = "Toe polish", price = "12" },
+  { name = "Nail polish", price = "8" },
+]
+
+[[menu]]
+id = "extras"
+name = "Add-ons & Polish"
+items = [
+  { name = "Hand polish", price = "15" },
+  { name = "Toe polish", price = "20" },
+  { name = "Hand gel polish", price = "25" },
+  { name = "Toe gel polish", price = "30" },
+  { name = "Add regular French", price = "5" },
+  { name = "Gel deep French", price = "30" },
+  { name = "Soak-off (Gel-X / acrylic)", price = "15" },
+  { name = "Dip soak-off with service", price = "10" },
+]
+
+[[drinks]]
+name = "Pain Killer"
+text = "coconut cream, pineapple, orange and dark rum with nutmeg"
+[[drinks]]
+name = "Bahama Mama"
+text = "rum, coconut, pineapple and orange with a splash of grenadine"
+[[drinks]]
+name = "Blue Hawaiian"
+text = "rum, blue curaçao, pineapple and coconut cream"
+[[drinks]]
+name = "Strawberry Margarita"
+text = "tequila, triple sec, lime and fresh strawberries"
+
+[policy]
+items = [
+  "All services are guaranteed. If you are not satisfied, we will redo the service the same day.",
+  "No refunds are issued.",
+  "If a nail breaks because of a technician error within 8 days, contact us for a free repair appointment.",
+  "Please tell your technician about any medical conditions before your service (for example diabetes or blood thinners).",
+  "We are not responsible for reactions or irritation from waxing for clients using medication or acne creams.",
+  "Please ask for prices on any additional services.",
+  "We reserve the right to refuse service to anyone.",
+]
+
+# Gallery photos live in static/assets/gallery/.
+[[gallery]]
+file = "nails-01.jpg"
+alt = "Autumn nail art with gold swirls and leaves"
+[[gallery]]
+file = "nails-02.jpg"
+alt = "Nude nails with sparkling rhinestone tips"
+[[gallery]]
+file = "nails-03.jpg"
+alt = "Stiletto nails with red drip design"
+[[gallery]]
+file = "nails-04.jpg"
+alt = "Red and black ombré nails with white web art"
+[[gallery]]
+file = "nails-05.jpg"
+alt = "Sugar skull nail art in bold colors"
+[[gallery]]
+file = "nails-06.jpg"
+alt = "Neon green and black Halloween nail art"
+[[gallery]]
+file = "nails-07.jpg"
+alt = "Almond nails with blue chrome and white French tips"
+[[gallery]]
+file = "nails-08.jpg"
+alt = "Jewel-tone cat-eye nails in red, green and blue"
+[[gallery]]
+file = "nails-09.jpg"
+alt = "Mint ombré nails with gold French outline"
+[[gallery]]
+file = "nails-10.jpg"
+alt = "Neutral nails with sweater texture and flower accent"
+[[gallery]]
+file = "nails-11.jpg"
+alt = "Holiday plaid and candy cane nail art"
+[[gallery]]
+file = "nails-12.jpg"
+alt = "Red and white holiday nails with snowflakes"

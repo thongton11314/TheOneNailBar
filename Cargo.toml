@@ -1,0 +1,11 @@
+[package]
+name = "theonenailbar"
+version = "0.1.0"
+edition = "2021"
+description = "Static site generator for The One Nail Bar website"
+publish = false
+
+[dependencies]
+askama = "0.12"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
