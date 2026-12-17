@@ -16,7 +16,13 @@
 #
 # Effects:   snow, petals, leaves, sparkles, hearts, embers (or "none")
 # Featured:  nails, lashes or waxing. That circle gets a "Season pick" tag.
-# Accent:    any CSS colour. Used for the collection title and small details.
+# Accent:    any CSS colour. Used for the greeting, the headline shimmer, thin
+#            lines across the page and the collection title.
+# Tint:      colour washed over the top photo (optional, defaults to accent).
+# Greeting:  short line above the headline, like "Happy Holidays".
+# Hero word: ends the headline "The art of ...", like "winter glow."
+#
+# The season's effect also falls across the top photo, not just the 3D display.
 
 
 # ---------------------------------------------------------------- Seasons
@@ -28,6 +34,9 @@ months = [3, 4, 5]
 effect = "petals"
 accent = "#f0a6bf"
 featured = "lashes"
+greeting = "Spring is in bloom"
+hero_word = "blooming."
+tint = "#f3a6c0"
 designs = ["cherry-blossom", "pastel-french", "daisy-dots", "lavender-chrome", "blossom-gold", "mint-gold"]
 
 [[season]]
@@ -37,6 +46,9 @@ months = [6, 7, 8]
 effect = "sparkles"
 accent = "#ffb347"
 featured = "waxing"
+greeting = "Hello, summer glow"
+hero_word = "sun-kissed glow."
+tint = "#ffb347"
 designs = ["sunset-ombre", "tropical-palm", "citrus-pop", "ocean-chrome", "neon-swirl"]
 
 [[season]]
@@ -46,6 +58,9 @@ months = [9, 10, 11]
 effect = "leaves"
 accent = "#d9822b"
 featured = "nails"
+greeting = "Hello, fall"
+hero_word = "golden hour."
+tint = "#d9622b"
 designs = ["maple-leaves", "tortoiseshell", "autumn-plaid", "burgundy-chrome", "pumpkin-french"]
 
 [[season]]
@@ -55,12 +70,16 @@ months = [12, 1, 2]
 effect = "snow"
 accent = "#a9cbe8"
 featured = "nails"
+greeting = "Cozy winter rituals"
+hero_word = "winter glow."
+tint = "#9cc4e8"
 designs = ["icy-chrome", "winter-snowflakes", "peppermint-snow", "midnight-sparkle", "mint-gold"]
 
 
 # ---------------------------------------------------------------- Holidays
 # `start` and `end` are month-day, inclusive. A range may wrap the new year
-# (start = "12-28", end = "01-02"). `effect` and `accent` are optional.
+# (start = "12-28", end = "01-02"). Everything but the designs is optional
+# and falls back to the season's.
 
 [[holiday]]
 id = "valentines"
@@ -69,6 +88,9 @@ start = "02-01"
 end = "02-14"
 effect = "hearts"
 accent = "#ff6b8f"
+greeting = "Happy Valentine's Day"
+hero_word = "romance."
+tint = "#e0456f"
 designs = ["love-letters", "red-chrome", "pink-hearts"]
 
 [[holiday]]
@@ -78,6 +100,9 @@ start = "10-01"
 end = "11-02"
 effect = "embers"
 accent = "#ff8a00"
+greeting = "Happy Halloween"
+hero_word = "enchantment."
+tint = "#ff7a00"
 designs = ["halloween", "dia-de-muertos"]
 
 [[holiday]]
@@ -87,6 +112,9 @@ start = "12-01"
 end = "12-26"
 effect = "snow"
 accent = "#d4363f"
+greeting = "Happy Holidays from The One Nail Bar"
+hero_word = "holiday glamour."
+tint = "#c8102e"
 designs = ["holiday-mix", "christmas-lights", "peppermint-snow", "plaid-sparkle"]
 
 
