@@ -7,10 +7,16 @@ use serde::Deserialize;
 use std::collections::HashSet;
 
 pub const EFFECTS: [&str; 7] = ["snow", "petals", "leaves", "sparkles", "hearts", "embers", "none"];
+pub const SURPRISES: [&str; 7] = ["butterfly", "fireflies", "leaf", "snowflake", "cupid", "bats", "none"];
+pub const FLYBYS: [&str; 3] = ["sleigh", "witch", "none"];
+pub const GIFTS: [&str; 8] = ["box", "envelope", "pumpkin", "flower", "shell", "acorn", "snowglobe", "none"];
+pub const PILES: [&str; 7] = ["snow", "petals", "leaves", "hearts", "glitter", "cobwebs", "none"];
 pub const SERVICES: [&str; 3] = ["nails", "lashes", "waxing"];
 
 #[derive(Deserialize)]
 pub struct Seasons {
+    #[serde(default)]
+    pub sparkle_cursor: bool,
     pub season: Vec<Season>,
     #[serde(default)]
     pub holiday: Vec<Holiday>,
@@ -28,7 +34,61 @@ pub struct Season {
     pub greeting: String,
     pub hero_word: String,
     pub tint: Option<String>,
+    #[serde(flatten)]
+    pub extras: Extras,
     pub designs: Vec<String>,
+}
+
+/// Optional touches shared by seasons and holidays. A holiday's value wins
+/// over its season's.
+#[derive(Deserialize, Default)]
+pub struct Extras {
+    pub flyby: Option<String>,
+    pub surprise: Option<String>,
+    pub gift: Option<String>,
+    pub gift_title: Option<String>,
+    pub gift_cta: Option<String>,
+    pub pile: Option<String>,
+    pub countdown_to: Option<String>,
+    pub countdown_text: Option<String>,
+    pub countdown_cta: Option<String>,
+}
+
+impl Extras {
+    fn check(&self, owner: &str) -> Result<(), String> {
+        let one_of = |v: &Option<String>, field: &str, list: &[&str]| -> Result<(), String> {
+            match v {
+                Some(x) if !list.contains(&x.as_str()) => {
+                    Err(format!("{owner}: {field} \"{x}\" should be one of {}", list.join(", ")))
+                }
+                _ => Ok(()),
+            }
+        };
+        one_of(&self.flyby, "flyby", &FLYBYS)?;
+        one_of(&self.surprise, "surprise", &SURPRISES)?;
+        one_of(&self.gift, "gift", &GIFTS)?;
+        one_of(&self.pile, "pile", &PILES)?;
+        if let Some(d) = &self.countdown_to {
+            month_day(d).map_err(|e| format!("{owner}: countdown_to {e}"))?;
+        }
+        Ok(())
+    }
+
+    fn json(&self, str: &impl Fn(&str) -> String) -> String {
+        let opt = |v: &Option<String>| v.as_deref().map_or("null".to_string(), str);
+        format!(
+            "\"flyby\":{},\"surprise\":{},\"gift\":{},\"gift_title\":{},\"gift_cta\":{},\"pile\":{},\"countdown_to\":{},\"countdown_text\":{},\"countdown_cta\":{}",
+            opt(&self.flyby),
+            opt(&self.surprise),
+            opt(&self.gift),
+            opt(&self.gift_title),
+            opt(&self.gift_cta),
+            opt(&self.pile),
+            opt(&self.countdown_to),
+            opt(&self.countdown_text),
+            opt(&self.countdown_cta)
+        )
+    }
 }
 
 #[derive(Deserialize)]
@@ -42,7 +102,8 @@ pub struct Holiday {
     pub greeting: Option<String>,
     pub hero_word: Option<String>,
     pub tint: Option<String>,
-    pub flyby: Option<String>,
+    #[serde(flatten)]
+    pub extras: Extras,
     pub designs: Vec<String>,
 }
 
@@ -111,6 +172,7 @@ impl Seasons {
             let owner = format!("season \"{}\"", s.id);
             known(&s.designs, &owner)?;
             effect_ok(&s.effect, &owner)?;
+            s.extras.check(&owner)?;
             if !SERVICES.contains(&s.featured.as_str()) {
                 return Err(format!("{owner}: featured should be nails, lashes or waxing"));
             }
@@ -134,11 +196,7 @@ impl Seasons {
             if let Some(e) = &h.effect {
                 effect_ok(e, &owner)?;
             }
-            if let Some(f) = &h.flyby {
-                if f != "sleigh" {
-                    return Err(format!("{owner}: flyby \"{f}\" should be \"sleigh\""));
-                }
-            }
+            h.extras.check(&owner)?;
             month_day(&h.start).map_err(|e| format!("{owner}: start {e}"))?;
             month_day(&h.end).map_err(|e| format!("{owner}: end {e}"))?;
         }
@@ -168,7 +226,7 @@ impl Seasons {
             .iter()
             .map(|s| {
                 format!(
-                    "{{\"id\":{},\"name\":{},\"months\":[{}],\"effect\":{},\"accent\":{},\"featured\":{},\"greeting\":{},\"hero_word\":{},\"tint\":{},\"designs\":{}}}",
+                    "{{\"id\":{},\"name\":{},\"months\":[{}],\"effect\":{},\"accent\":{},\"featured\":{},\"greeting\":{},\"hero_word\":{},\"tint\":{},{},\"designs\":{}}}",
                     str(&s.id),
                     str(&s.name),
                     s.months.iter().map(|m| m.to_string()).collect::<Vec<_>>().join(","),
@@ -178,6 +236,7 @@ impl Seasons {
                     str(&s.greeting),
                     str(&s.hero_word),
                     opt(&s.tint),
+                    s.extras.json(&str),
                     list(&s.designs)
                 )
             })
@@ -188,7 +247,7 @@ impl Seasons {
             .iter()
             .map(|h| {
                 format!(
-                    "{{\"id\":{},\"name\":{},\"start\":{},\"end\":{},\"effect\":{},\"accent\":{},\"greeting\":{},\"hero_word\":{},\"tint\":{},\"flyby\":{},\"designs\":{}}}",
+                    "{{\"id\":{},\"name\":{},\"start\":{},\"end\":{},\"effect\":{},\"accent\":{},\"greeting\":{},\"hero_word\":{},\"tint\":{},{},\"designs\":{}}}",
                     str(&h.id),
                     str(&h.name),
                     str(&h.start),
@@ -198,13 +257,14 @@ impl Seasons {
                     opt(&h.greeting),
                     opt(&h.hero_word),
                     opt(&h.tint),
-                    opt(&h.flyby),
+                    h.extras.json(&str),
                     list(&h.designs)
                 )
             })
             .collect::<Vec<_>>()
             .join(",");
         // "</" is escaped so the JSON can sit inside a <script> tag.
-        format!("{{\"designs\":{{{designs}}},\"seasons\":[{seasons}],\"holidays\":[{holidays}]}}").replace("</", "<\\/")
+        let sparkle = self.sparkle_cursor;
+        format!("{{\"sparkle_cursor\":{sparkle},\"designs\":{{{designs}}},\"seasons\":[{seasons}],\"holidays\":[{holidays}]}}").replace("</", "<\\/")
     }
 }

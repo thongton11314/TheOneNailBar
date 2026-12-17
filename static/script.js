@@ -128,6 +128,21 @@ function heroEffect(canvas, kind) {
   if (still) { parts.forEach((p) => shape(p, 0)); } else requestAnimationFrame(frame);
 }
 
+// Optional touches (flyby, surprise, gift, pile, countdown): a holiday's value
+// wins over its season's, and "none" switches one off.
+function pickExtras(season, holiday) {
+  const out = {};
+  for (const k of ['flyby', 'surprise', 'gift', 'gift_title', 'gift_cta', 'pile']) {
+    const v = holiday?.[k] ?? season[k] ?? null;
+    out[k] = v === 'none' ? null : v;
+  }
+  const from = holiday?.countdown_to ? holiday : season;
+  out.countdown = from.countdown_to
+    ? { to: from.countdown_to, text: from.countdown_text, cta: from.countdown_cta, name: from.name }
+    : null;
+  return out;
+}
+
 // ---- Seasons and holidays (settings in content/seasons.toml) ----
 // Picked from the visitor's date. Preview with ?season=fall, ?holiday=halloween
 // or ?holiday=none.
@@ -159,6 +174,7 @@ function pickTheme(data) {
     tint: holiday?.tint ?? holiday?.accent ?? season.tint ?? season.accent,
     greeting: holiday?.greeting ?? season.greeting,
     heroWord: holiday?.hero_word ?? season.hero_word,
+    extras: pickExtras(season, holiday),
     title: holiday ? `${holiday.name} \u00b7 ${season.name} collection` : `${season.name} collection`,
   };
 }
@@ -186,9 +202,14 @@ if (theme) {
   }
   const fx = document.getElementById('hero-fx');
   if (fx && theme.effect) heroEffect(fx, theme.effect);
+  const booking = document.querySelector('.hero .btn-gold')?.href ?? '#';
+  const data = JSON.parse(themeEl.textContent);
+  const startDelights = () => import('./delight.js').then((m) => m.startDelights(theme, data, { booking })).catch(() => {});
+  if ('requestIdleCallback' in window) requestIdleCallback(startDelights, { timeout: 2000 });
+  else setTimeout(startDelights, 800);
   const hero = document.querySelector('.hero');
-  if (hero && theme.holiday?.flyby === 'sleigh') {
-    import('./flyby.js').then((m) => { window.flyby = m.startFlyby(hero); }).catch(() => {});
+  if (hero && theme.extras.flyby) {
+    import('./flyby.js').then((m) => { window.flyby = m.startFlyby(hero, { kind: theme.extras.flyby }); }).catch(() => {});
   }
 }
 

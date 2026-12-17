@@ -74,7 +74,14 @@ Everything seasonal is in **`content/seasons.toml`**, so a new season needs no c
 - The season shows across the page, not only in the 3D display: a greeting above the headline (`greeting`), the headline's last words (`hero_word`), a colour wash over the top photo (`tint`), the falling effect over that photo, and the accent colour on thin lines and links.
 - Holidays (Valentine's, Halloween, Christmas) sit on top of the season during their dates: their designs come first and their effect and colour take over.
 - Each `[[design]]` lists five nail patterns (index, middle, ring, pinky, thumb) such as `"french:#f6b8c9"` or `"ombre:#ff7a59,#ffd36e"`. The file lists every pattern. New patterns are drawn in `web/nail-art.js`.
-- `flyby = "sleigh"` on a holiday (Christmas has it) sends Santa's gold sleigh and reindeer across the top photo every 20–30 seconds (`static/flyby.js`). It's skipped for visitors who turn off motion.
+- Each season and holiday can also set extras, all in the same file. A holiday's extras replace its season's, and `"none"` switches one off:
+  - `flyby`: Santa's sleigh or a witch on her broom crossing the top photo (`static/flyby.js`).
+  - `surprise`: a butterfly, fireflies, a leaf, a snowflake, Cupid's arrow or bats to spot and tap.
+  - `gift`: a box, envelope, pumpkin, flower, shell, acorn or snow globe that opens to show one of the season's designs.
+  - `pile`: snow, petals, leaves, hearts, glitter or cobwebs slowly collecting on the buttons.
+  - `countdown_to`: a "12 days until …" tag under the greeting, linked to booking.
+  - `sparkle_cursor = true` at the top adds gold glitter that follows the mouse, or a sparkle burst on each tap on phones.
+  - The extras live in `static/delight.js`, and visitors who turn off motion don't see them.
 - Preview any of them before the date: `?season=fall`, `?holiday=halloween`, `?season=fall&holiday=halloween`, or `?holiday=none` for the season alone.
 - `cargo test` catches mistakes: a missing month, a design id that doesn't exist, a bad date, or a pattern name that isn't in `nail-art.js`.
 

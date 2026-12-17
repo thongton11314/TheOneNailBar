@@ -350,3 +350,71 @@ address { font-style: normal; font-family: var(--serif); font-size: 1.6rem; line
 @keyframes gallop-b { 0% { opacity: 0; } 50% { opacity: 1; } }
 .flyby-dust { position: absolute; z-index: 0; width: var(--sz); height: var(--sz); border-radius: 50%; pointer-events: none; background: #fff3c4; box-shadow: 0 0 8px 2px rgba(236, 215, 166, .8); animation: dust 1.6s ease-out forwards; }
 @keyframes dust { to { opacity: 0; transform: translate(var(--dx), 40px) scale(.3); } }
+
+/* Seasonal delights (static/delight.js) */
+.delight-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.spark { position: absolute; width: var(--sz, 4px); height: var(--sz, 4px); margin: calc(var(--sz, 4px) / -2) 0 0 calc(var(--sz, 4px) / -2); pointer-events: none; animation: spark 1.1s cubic-bezier(.2, .7, .3, 1) forwards; }
+.spark-dot, .spark-trail { border-radius: 50%; background: #fff3c4; box-shadow: 0 0 8px 2px color-mix(in srgb, var(--season, #ecd7a6) 70%, #ecd7a6); }
+.spark-trail { animation: trail .9s ease-out forwards; }
+.spark-petal { border-radius: 50% 0; background: #f4a7bd; width: calc(var(--sz) * 1.6); }
+.spark-leaf { background: #d9622b; clip-path: polygon(50% 0, 62% 30%, 100% 25%, 75% 55%, 90% 90%, 50% 72%, 10% 90%, 25% 55%, 0 25%, 38% 30%); width: calc(var(--sz) * 2.4); height: calc(var(--sz) * 2.4); }
+.spark-heart { background: #ff6b8f; clip-path: path('M5 9 C-4 3 1 -2 5 2 C9 -2 14 3 5 9 Z'); width: 10px; height: 10px; }
+@keyframes spark { to { opacity: 0; transform: translate(var(--tx, 0), var(--ty, 0)) rotate(var(--rot, 0deg)) scale(.4); } }
+@keyframes trail { to { opacity: 0; transform: translateY(14px) scale(.3); } }
+
+.countdown { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .6rem; width: fit-content; margin: -.6rem 0 1.6rem; color: var(--pearl); text-decoration: none; font-size: .9rem; letter-spacing: .04em; }
+.countdown strong { font-family: var(--serif); font-size: 1.5rem; font-weight: 500; color: var(--season, var(--gold-light)); }
+.countdown span { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-light); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.countdown:hover span { color: var(--season, var(--gold-light)); }
+
+.gift-box { position: fixed; right: 22px; bottom: 22px; z-index: 40; width: 64px; height: 64px; padding: 6px; border: 1px solid var(--line); border-radius: 50%; background: rgba(13, 11, 10, .85); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer; box-shadow: 0 8px 30px -8px rgba(0, 0, 0, .7), 0 0 24px -6px var(--season, transparent); animation: gift-wiggle 6s ease-in-out infinite; }
+.gift-box svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.gift-lid { transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 70%; transform-box: fill-box; }
+.gift-box.open .gift-lid { transform: translateY(-9px) rotate(-14deg); }
+.gift-box.opened { animation: none; }
+.gift-tag { position: absolute; right: 70%; top: -14px; white-space: nowrap; font-size: .55rem; letter-spacing: .18em; text-transform: uppercase; color: var(--noir); background: var(--gold-grad); padding: .2rem .55rem; border-radius: 999px; }
+.gift-box.opened .gift-tag { display: none; }
+@keyframes gift-wiggle { 0%, 82%, 100% { transform: none; } 86% { transform: rotate(-9deg) scale(1.05); } 90% { transform: rotate(8deg) scale(1.05); } 94% { transform: rotate(-4deg); } }
+.gift-card { position: fixed; right: 22px; bottom: 100px; z-index: 41; width: min(300px, calc(100vw - 44px)); padding: 1.6rem 1.4rem 1.4rem; text-align: center; background: linear-gradient(160deg, #1d1916, #0d0b0a); border: 1px solid var(--line); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .9); display: grid; justify-items: center; gap: .5rem; animation: card-in .45s var(--ease); }
+.gift-card[hidden] { display: none; }
+.gift-card h3 { margin: .2rem 0 0; font-size: 1.6rem; }
+.gift-card p { margin: 0; color: var(--pearl-soft); font-size: .9rem; }
+.gift-eyebrow { font-size: .65rem !important; letter-spacing: .3em; text-transform: uppercase; color: var(--season, var(--gold)) !important; }
+.gift-swatch { width: 64px; height: 64px; border-radius: 50%; background: var(--swatch); border: 1px solid var(--line); box-shadow: 0 0 0 4px var(--noir), 0 0 0 5px var(--gold); margin: .4rem 0; }
+.gift-close { position: absolute; top: .4rem; right: .6rem; background: none; border: 0; color: var(--pearl-dim); font-size: 1.6rem; cursor: pointer; line-height: 1; }
+.gift-try { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; margin-top: .3rem; }
+@keyframes card-in { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+@media (max-width: 760px) {
+  .gift-box { right: 14px; bottom: calc(86px + env(safe-area-inset-bottom)); width: 54px; height: 54px; }
+  .gift-card { right: 14px; bottom: calc(150px + env(safe-area-inset-bottom)); }
+}
+
+/* Things that slowly collect on the buttons (pile = "..." in seasons.toml) */
+.pile .btn, .pile .mobile-bar-main { position: relative; }
+.pile .btn::before, .pile .mobile-bar-main::before { content: ""; position: absolute; left: -3px; right: -3px; top: -7px; height: 9px; pointer-events: none; transform-origin: 50% 100%; transform: scaleY(0); animation: pile 40s ease-out 2s forwards; }
+@keyframes pile { to { transform: scaleY(1); } }
+.pile-snow .btn::before, .pile-snow .mobile-bar-main::before { background: radial-gradient(circle at 10% 100%, #fff 0 5px, transparent 5.5px), radial-gradient(circle at 30% 100%, #fff 0 7px, transparent 7.5px), radial-gradient(circle at 55% 100%, #fff 0 6px, transparent 6.5px), radial-gradient(circle at 78% 100%, #fff 0 8px, transparent 8.5px), radial-gradient(circle at 95% 100%, #fff 0 5px, transparent 5.5px), linear-gradient(#fff, #fff) bottom / 100% 3px no-repeat; border-radius: 6px 6px 2px 2px; filter: drop-shadow(0 1px 1px rgba(150, 180, 210, .6)); }
+.pile-petals .btn::before, .pile-petals .mobile-bar-main::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='10'%3E%3Cellipse cx='5' cy='7' rx='4' ry='2.4' fill='%23f4a7bd' transform='rotate(-20 5 7)'/%3E%3Cellipse cx='14' cy='6.5' rx='4.5' ry='2.6' fill='%23fde4ec' transform='rotate(15 14 6.5)'/%3E%3Cellipse cx='22' cy='7.5' rx='3.6' ry='2.2' fill='%23f7c6d4' transform='rotate(-8 22 7.5)'/%3E%3C/svg%3E") repeat-x bottom / 26px 10px; height: 10px; top: -8px; }
+.pile-leaves .btn::before, .pile-leaves .mobile-bar-main::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='11'%3E%3Cpath d='M2,10 C3,4 8,2 11,3 C10,7 6,10 2,10 Z' fill='%23d9622b'/%3E%3Cpath d='M12,10 C13,3 19,1 22,3 C21,8 16,10 12,10 Z' fill='%23e3a232'/%3E%3Cpath d='M22,10 C23,5 27,3 30,4 C29,8 26,10 22,10 Z' fill='%23b8361c'/%3E%3C/svg%3E") repeat-x bottom / 30px 11px; height: 11px; top: -9px; }
+.pile-hearts .btn::before, .pile-hearts .mobile-bar-main::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M6,9 C0,5 2,1 6,3.5 C10,1 12,5 6,9 Z' fill='%23ff6b8f'/%3E%3Cpath d='M17,9.5 C12,6 13.5,2.5 17,4.5 C20.5,2.5 22,6 17,9.5 Z' fill='%23d61f4b'/%3E%3C/svg%3E") repeat-x bottom / 24px 10px; height: 10px; top: -8px; }
+.pile-glitter .btn::before, .pile-glitter .mobile-bar-main::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='8'%3E%3Ccircle cx='3' cy='6' r='1.6' fill='%23fff3c4'/%3E%3Ccircle cx='9' cy='5' r='1.1' fill='%23f5c46b'/%3E%3Ccircle cx='14' cy='6.5' r='1.8' fill='%23ffe9a8'/%3E%3Ccircle cx='19' cy='5.5' r='1' fill='%23ffffff'/%3E%3C/svg%3E") repeat-x bottom / 22px 8px; height: 8px; top: -6px; filter: drop-shadow(0 0 3px rgba(255, 220, 140, .9)); }
+.pile-cobwebs .btn::before, .pile-cobwebs .mobile-bar-main::before { left: -1px; right: auto; top: -1px; width: 34px; height: 34px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' fill='none' stroke='%23e8e2d6' stroke-width='.8'%3E%3Cpath d='M0,0 L34,6 M0,0 L28,22 M0,0 L18,32 M0,0 L5,34'/%3E%3Cpath d='M8,1.5 C7,5 6,6.5 2.5,7.5 M15,3 C13,10 11,12 4,15 M23,4 C21,15 17,19 7,23 M31,5.5 C28,20 22,26 9,31'/%3E%3C/svg%3E") no-repeat; transform-origin: 0 0; transform: scale(0); opacity: .75; }
+@keyframes pile-web { to { transform: scale(1); } }
+.pile-cobwebs .btn::before, .pile-cobwebs .mobile-bar-main::before { animation-name: pile-web; }
+.pile .btn-small::before { animation-duration: 25s; }
+
+/* Surprises crossing the top photo */
+.crosser { position: absolute; left: 0; top: 0; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; will-change: transform; filter: drop-shadow(0 0 8px rgba(255, 240, 200, .35)); }
+.crosser svg { display: block; width: 100%; height: auto; overflow: visible; }
+.crosser-butterfly .wing { transform-box: fill-box; animation: flap .28s ease-in-out infinite alternate; }
+.crosser-butterfly .wl { transform-origin: 100% 50%; }
+.crosser-butterfly .wr { transform-origin: 0 50%; }
+@keyframes flap { to { transform: scaleX(.25); } }
+.firefly { position: absolute; z-index: 2; width: 26px; height: 26px; margin: -13px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle, #fffbd1 0 2.5px, rgba(255, 214, 92, .55) 3.5px, transparent 12px); animation: drift ease-in-out infinite alternate, blink ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes blink { 0%, 40% { opacity: .15; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .gift-box { animation: none; } .pile .btn::before, .pile .mobile-bar-main::before { animation: none; transform: none; } }
+.flyby .fb-bat { transform-box: fill-box; transform-origin: 50% 50%; animation: batflap .22s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+@keyframes batflap { to { transform: scaleY(.35); } }
+.crosser-bats .bat-wing { transform-box: fill-box; transform-origin: 50% 50%; animation: batflap .2s ease-in-out infinite alternate; }
+.gift-box.gift-snowglobe.open .gift-lid { transform: translateY(6px); }

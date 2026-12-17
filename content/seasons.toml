@@ -23,6 +23,21 @@
 # Hero word: ends the headline "The art of ...", like "winter glow."
 #
 # The season's effect also falls across the top photo, not just the 3D display.
+# Extras (all optional; a holiday's value wins over its season's):
+#   flyby      a big piece crossing the top photo now and then: sleigh, witch
+#   surprise   something small to spot and tap: butterfly, fireflies, leaf,
+#              snowflake, cupid, bats
+#   gift       a gift to tap open that reveals one of the designs: box,
+#              envelope, pumpkin, flower, shell, acorn, snowglobe
+#              (gift_title and gift_cta change its words)
+#   pile       slowly collects on the buttons: snow, petals, leaves, hearts,
+#              glitter, cobwebs
+#   countdown_to   month-day to count down to, with countdown_text and
+#              countdown_cta, shown under the greeting ("8 days until ...")
+# Use "none" to switch one off for a holiday.
+
+# Gold glitter follows the mouse on computers; a tap sparkles on phones.
+sparkle_cursor = true
 
 
 # ---------------------------------------------------------------- Seasons
@@ -37,6 +52,12 @@ featured = "lashes"
 greeting = "Spring is in bloom"
 hero_word = "blooming."
 tint = "#f3a6c0"
+surprise = "butterfly"
+gift = "flower"
+pile = "petals"
+countdown_to = "06-01"
+countdown_text = "until summer"
+countdown_cta = "Book your summer-ready nails"
 designs = ["cherry-blossom", "pastel-french", "daisy-dots", "lavender-chrome", "blossom-gold", "mint-gold"]
 
 [[season]]
@@ -49,6 +70,12 @@ featured = "waxing"
 greeting = "Hello, summer glow"
 hero_word = "sun-kissed glow."
 tint = "#ffb347"
+surprise = "fireflies"
+gift = "shell"
+pile = "glitter"
+countdown_to = "07-04"
+countdown_text = "until the Fourth of July"
+countdown_cta = "Book your red, white & blue nails"
 designs = ["sunset-ombre", "tropical-palm", "citrus-pop", "ocean-chrome", "neon-swirl"]
 
 [[season]]
@@ -61,6 +88,12 @@ featured = "nails"
 greeting = "Hello, fall"
 hero_word = "golden hour."
 tint = "#d9622b"
+surprise = "leaf"
+gift = "acorn"
+pile = "leaves"
+countdown_to = "12-25"
+countdown_text = "until Christmas"
+countdown_cta = "Book your holiday nails early"
 designs = ["maple-leaves", "tortoiseshell", "autumn-plaid", "burgundy-chrome", "pumpkin-french"]
 
 [[season]]
@@ -73,14 +106,19 @@ featured = "nails"
 greeting = "Cozy winter rituals"
 hero_word = "winter glow."
 tint = "#9cc4e8"
+surprise = "snowflake"
+gift = "snowglobe"
+pile = "snow"
+countdown_to = "02-14"
+countdown_text = "until Valentine's Day"
+countdown_cta = "Book your Valentine's nails"
 designs = ["icy-chrome", "winter-snowflakes", "peppermint-snow", "midnight-sparkle", "mint-gold"]
 
 
 # ---------------------------------------------------------------- Holidays
 # `start` and `end` are month-day, inclusive. A range may wrap the new year
 # (start = "12-28", end = "01-02"). Everything but the designs is optional
-# and falls back to the season's. `flyby = "sleigh"` sends Santa's sleigh
-# across the top photo now and then.
+# and falls back to the season's.
 
 [[holiday]]
 id = "valentines"
@@ -92,6 +130,13 @@ accent = "#ff6b8f"
 greeting = "Happy Valentine's Day"
 hero_word = "romance."
 tint = "#e0456f"
+surprise = "cupid"
+gift = "envelope"
+gift_title = "A love note for you"
+pile = "hearts"
+countdown_to = "02-14"
+countdown_text = "until Valentine's Day"
+countdown_cta = "Book your Valentine's nails"
 designs = ["love-letters", "red-chrome", "pink-hearts"]
 
 [[holiday]]
@@ -104,6 +149,14 @@ accent = "#ff8a00"
 greeting = "Happy Halloween"
 hero_word = "enchantment."
 tint = "#ff7a00"
+flyby = "witch"
+surprise = "bats"
+gift = "pumpkin"
+gift_title = "Trick or treat!"
+pile = "cobwebs"
+countdown_to = "10-31"
+countdown_text = "until Halloween"
+countdown_cta = "Book your Halloween nails"
 designs = ["halloween", "dia-de-muertos"]
 
 [[holiday]]
@@ -117,6 +170,11 @@ greeting = "Happy Holidays from The One Nail Bar"
 hero_word = "holiday glamour."
 tint = "#c8102e"
 flyby = "sleigh"
+gift = "box"
+gift_cta = "Book your holiday set"
+countdown_to = "12-25"
+countdown_text = "until Christmas"
+countdown_cta = "Book your holiday nails"
 designs = ["holiday-mix", "christmas-lights", "peppermint-snow", "plaid-sparkle"]
 
 
