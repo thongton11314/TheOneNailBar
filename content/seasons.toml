@@ -1,0 +1,277 @@
+# Seasons and holidays for the home page.
+#
+# The site picks the season from the visitor's own date, so it changes by
+# itself. A holiday that is on today sits on top of the season: its designs
+# show first, and its effect and accent colour replace the season's.
+#
+# To preview any season or holiday before it starts, add it to the address:
+#   .../TheOneNailBar/?season=fall
+#   .../TheOneNailBar/?holiday=halloween
+#   .../TheOneNailBar/?season=fall&holiday=halloween
+#   .../TheOneNailBar/?season=winter&holiday=none   (the season on its own)
+#
+# Updating for next season is usually just:
+#   1. Add or change a [[design]] below (each lists 5 nail patterns).
+#   2. List its id in that season's `designs`.
+#
+# Effects:   snow, petals, leaves, sparkles, hearts, embers (or "none")
+# Featured:  nails, lashes or waxing. That circle gets a "Season pick" tag.
+# Accent:    any CSS colour. Used for the collection title and small details.
+
+
+# ---------------------------------------------------------------- Seasons
+
+[[season]]
+id = "spring"
+name = "Spring"
+months = [3, 4, 5]
+effect = "petals"
+accent = "#f0a6bf"
+featured = "lashes"
+designs = ["cherry-blossom", "pastel-french", "daisy-dots", "lavender-chrome", "blossom-gold", "mint-gold"]
+
+[[season]]
+id = "summer"
+name = "Summer"
+months = [6, 7, 8]
+effect = "sparkles"
+accent = "#ffb347"
+featured = "waxing"
+designs = ["sunset-ombre", "tropical-palm", "citrus-pop", "ocean-chrome", "neon-swirl"]
+
+[[season]]
+id = "fall"
+name = "Fall"
+months = [9, 10, 11]
+effect = "leaves"
+accent = "#d9822b"
+featured = "nails"
+designs = ["maple-leaves", "tortoiseshell", "autumn-plaid", "burgundy-chrome", "pumpkin-french"]
+
+[[season]]
+id = "winter"
+name = "Winter"
+months = [12, 1, 2]
+effect = "snow"
+accent = "#a9cbe8"
+featured = "nails"
+designs = ["icy-chrome", "winter-snowflakes", "peppermint-snow", "midnight-sparkle", "mint-gold"]
+
+
+# ---------------------------------------------------------------- Holidays
+# `start` and `end` are month-day, inclusive. A range may wrap the new year
+# (start = "12-28", end = "01-02"). `effect` and `accent` are optional.
+
+[[holiday]]
+id = "valentines"
+name = "Valentine's"
+start = "02-01"
+end = "02-14"
+effect = "hearts"
+accent = "#ff6b8f"
+designs = ["love-letters", "red-chrome", "pink-hearts"]
+
+[[holiday]]
+id = "halloween"
+name = "Halloween"
+start = "10-01"
+end = "11-02"
+effect = "embers"
+accent = "#ff8a00"
+designs = ["halloween", "dia-de-muertos"]
+
+[[holiday]]
+id = "christmas"
+name = "Christmas"
+start = "12-01"
+end = "12-26"
+effect = "snow"
+accent = "#d4363f"
+designs = ["holiday-mix", "christmas-lights", "peppermint-snow", "plaid-sparkle"]
+
+
+# ---------------------------------------------------------------- Designs
+# `fingers` lists one pattern per nail: index, middle, ring, pinky, thumb.
+# Patterns (from web/nail-art.js), with what goes after the colon:
+#   solid:#colour     shimmer:#colour    sparkle:#colour    chrome:#colour
+#   french:#tip       ombre:#base,#tip   dots:#bg,#dot      flower:#bg,#petal
+#   heart:#bg,#heart  hearts:#bg,#heart  citrus:#bg,#fruit  swirl:#bg,#a,#b
+#   snowflake:#bg     plaid:red|green|fall   leaf  tortoise  palm  cherry
+#   candy  peppermint  rhinestones  bulb:#colour  mint  blossom  crackle  studs
+#   skull  vine  blackfrench  ghostface  slime  web:#colour  spooky-glitter
+# `swatch` is the CSS background for the round button under the display.
+
+# Spring
+[[design]]
+id = "cherry-blossom"
+name = "Cherry blossom"
+swatch = "radial-gradient(circle at 50% 45%, #ffffff 0 22%, #f4a7bd 22% 40%, #f8e1e7 40%)"
+fingers = ["cherry", "shimmer:#f4c6d4", "flower:#f8e1e7,#f4a7bd,#c2185b", "shimmer:#f4c6d4", "cherry"]
+
+[[design]]
+id = "pastel-french"
+name = "Pastel French"
+swatch = "conic-gradient(#f6b8c9 0 20%, #b9dcf2 0 40%, #c9e9c0 0 60%, #f9e3a3 0 80%, #d9c4f0 0)"
+fingers = ["french:#f6b8c9", "french:#b9dcf2", "french:#c9e9c0", "french:#f9e3a3", "french:#d9c4f0"]
+
+[[design]]
+id = "daisy-dots"
+name = "Daisies & dots"
+swatch = "radial-gradient(circle, #f2c94c 0 16%, #ffffff 16% 42%, #b9dcf2 42%)"
+fingers = ["flower:#b9dcf2,#ffffff", "dots:#fbf7f2,#f6b8c9", "flower:#c9e9c0,#ffffff", "dots:#fbf7f2,#b9dcf2", "flower:#f9e3a3,#ffffff"]
+
+[[design]]
+id = "lavender-chrome"
+name = "Lavender chrome"
+swatch = "linear-gradient(110deg, #6e5a8a, #c8b6e2 35%, #ffffff 50%, #c8b6e2 65%, #6e5a8a)"
+fingers = ["chrome:#c8b6e2", "chrome:#c8b6e2", "chrome:#c8b6e2", "chrome:#c8b6e2", "chrome:#c8b6e2"]
+
+[[design]]
+id = "blossom-gold"
+name = "Blossom & gold"
+swatch = "radial-gradient(circle, #d4af37 0 18%, #ffffff 18% 46%, #8a4a22 46% 54%, #f1cbb8 54%)"
+fingers = ["blossom", "crackle", "studs", "blossom", "crackle"]
+
+[[design]]
+id = "mint-gold"
+name = "Mint glitter & gold French"
+swatch = "linear-gradient(180deg, #86d2b8 0 48%, #d4af37 48% 58%, #f1cbb8 58%)"
+fingers = ["mint", "mint", "mint", "mint", "mint"]
+
+# Summer
+[[design]]
+id = "sunset-ombre"
+name = "Sunset ombré"
+swatch = "linear-gradient(0deg, #ff7a59, #ffd36e)"
+fingers = ["ombre:#ff7a59,#ffd36e", "ombre:#ff4f81,#ff9a5a", "ombre:#ff7a59,#ffd36e", "ombre:#ff4f81,#ff9a5a", "ombre:#ffb347,#fff0a8"]
+
+[[design]]
+id = "tropical-palm"
+name = "Tropical palm"
+swatch = "linear-gradient(135deg, #2e8b57 0 45%, #f6e7d6 45% 60%, #13a89e 60%)"
+fingers = ["palm", "solid:#13a89e", "palm", "shimmer:#f6e7d6", "palm"]
+
+[[design]]
+id = "citrus-pop"
+name = "Citrus pop"
+swatch = "radial-gradient(circle, #fffbe9 0 30%, #f5b700 30% 46%, #fff6db 46%)"
+fingers = ["citrus:#fff6db,#f5b700", "solid:#ff9f1c", "citrus:#fff3e0,#ff8a00", "solid:#f5b700", "citrus:#f1ffe0,#7cc242"]
+
+[[design]]
+id = "ocean-chrome"
+name = "Ocean chrome"
+swatch = "linear-gradient(110deg, #0e5a73, #3fb5d6 35%, #ffffff 50%, #3fb5d6 65%, #0e5a73)"
+fingers = ["chrome:#3fb5d6", "chrome:#3fb5d6", "chrome:#3fb5d6", "chrome:#3fb5d6", "chrome:#3fb5d6"]
+
+[[design]]
+id = "neon-swirl"
+name = "Neon swirl"
+swatch = "linear-gradient(135deg, #ff4fa3 0 33%, #fbf7f2 33% 66%, #3ec1ff 66%)"
+fingers = ["swirl:#fbf7f2,#ff4fa3,#3ec1ff", "solid:#ff4fa3", "swirl:#fbf7f2,#3ec1ff,#ff4fa3", "solid:#3ec1ff", "swirl:#fbf7f2,#ff4fa3,#3ec1ff"]
+
+# Fall
+[[design]]
+id = "maple-leaves"
+name = "Maple leaves"
+swatch = "radial-gradient(circle, #d9622b 0 34%, #f3e3d3 34%)"
+fingers = ["leaf", "solid:#8a3b12", "leaf", "sparkle:#c9822b", "leaf"]
+
+[[design]]
+id = "tortoiseshell"
+name = "Tortoiseshell"
+swatch = "radial-gradient(circle at 30% 30%, #5c2d0f 0 18%, transparent 19%), radial-gradient(circle at 70% 65%, #3c1908 0 20%, transparent 21%), #c98a3c"
+fingers = ["tortoise", "solid:#5c2d0f", "tortoise", "solid:#c98a3c", "tortoise"]
+
+[[design]]
+id = "autumn-plaid"
+name = "Autumn plaid"
+swatch = "linear-gradient(90deg, transparent 40%, #7a3417 40% 55%, transparent 55%), linear-gradient(0deg, #f1dfc6 40%, #e0a04a 40% 55%, #f1dfc6 55%)"
+fingers = ["plaid:fall", "solid:#b5541c", "plaid:fall", "shimmer:#e0a04a", "plaid:fall"]
+
+[[design]]
+id = "burgundy-chrome"
+name = "Burgundy chrome"
+swatch = "linear-gradient(110deg, #2b070f, #6d1a2a 35%, #e8a0b0 50%, #6d1a2a 65%, #2b070f)"
+fingers = ["chrome:#6d1a2a", "chrome:#6d1a2a", "chrome:#6d1a2a", "chrome:#6d1a2a", "chrome:#6d1a2a"]
+
+[[design]]
+id = "pumpkin-french"
+name = "Pumpkin spice French"
+swatch = "linear-gradient(180deg, #c96a2b 0 40%, #f1cbb8 40%)"
+fingers = ["french:#c96a2b", "french:#8a3b12", "french:#c96a2b", "french:#e3a232", "french:#c96a2b"]
+
+# Winter
+[[design]]
+id = "icy-chrome"
+name = "Icy chrome"
+swatch = "linear-gradient(110deg, #5d7a93, #bfd8ea 35%, #ffffff 50%, #bfd8ea 65%, #5d7a93)"
+fingers = ["chrome:#bfd8ea", "chrome:#bfd8ea", "snowflake:#7fa6c9", "chrome:#bfd8ea", "chrome:#bfd8ea"]
+
+[[design]]
+id = "winter-snowflakes"
+name = "Snowflakes"
+swatch = "radial-gradient(circle, #ffffff 0 14%, #2f5d8a 14%)"
+fingers = ["snowflake:#2f5d8a", "shimmer:#dfe9f3", "snowflake:#2f5d8a", "shimmer:#dfe9f3", "snowflake:#2f5d8a"]
+
+[[design]]
+id = "midnight-sparkle"
+name = "Midnight sparkle"
+swatch = "radial-gradient(circle at 30% 30%, #ffffff 0 6%, transparent 7%), radial-gradient(circle at 70% 60%, #d4af37 0 7%, transparent 8%), #1b2340"
+fingers = ["sparkle:#1b2340", "sparkle:#1b2340", "chrome:#d4af37", "sparkle:#1b2340", "sparkle:#1b2340"]
+
+# Christmas
+[[design]]
+id = "holiday-mix"
+name = "Holiday mix"
+swatch = "conic-gradient(#c8102e 0 25%, #fbf7f2 0 50%, #1d5a36 0 75%, #d4af37 0)"
+fingers = ["candy", "plaid:green", "snowflake", "french:green", "peppermint"]
+
+[[design]]
+id = "christmas-lights"
+name = "Christmas lights"
+swatch = "conic-gradient(#d81f2c 0 25%, #1e9e45 0 50%, #1f4fd1 0 75%, #f2c318 0)"
+fingers = ["bulb:#d81f2c", "bulb:#1e9e45", "bulb:#1f4fd1", "bulb:#f2c318", "bulb:#d81f2c"]
+
+[[design]]
+id = "peppermint-snow"
+name = "Peppermint & snowflakes"
+swatch = "repeating-conic-gradient(#c8102e 0 12.5%, #fbf7f2 0 25%)"
+fingers = ["peppermint", "snowflake", "candy", "snowflake", "peppermint"]
+
+[[design]]
+id = "plaid-sparkle"
+name = "Plaid & sparkle"
+swatch = "linear-gradient(90deg, transparent 40%, #1d5a36 40% 55%, transparent 55%), linear-gradient(0deg, #f6e9df 40%, #b3122b 40% 55%, #f6e9df 55%)"
+fingers = ["plaid:red", "rhinestones", "plaid:green", "french:green", "rhinestones"]
+
+# Halloween
+[[design]]
+id = "halloween"
+name = "Halloween"
+swatch = "linear-gradient(135deg, #8bff2a 0 45%, #111 45% 60%, #fbfbfb 60%)"
+fingers = ["ghostface", "web:#c8f000", "slime", "web:#f6a77f", "spooky-glitter"]
+
+[[design]]
+id = "dia-de-muertos"
+name = "Día de Muertos"
+swatch = "radial-gradient(circle at 50% 45%, #fbf7f2 0 28%, #ff4fa3 28% 36%, #1b0f0d 36%)"
+fingers = ["vine", "skull", "vine", "blackfrench", "skull"]
+
+# Valentine's
+[[design]]
+id = "love-letters"
+name = "Love letters"
+swatch = "radial-gradient(circle at 50% 55%, #d61f4b 0 26%, #f7d6e0 26%)"
+fingers = ["heart:#f7d6e0,#d61f4b", "sparkle:#d61f4b", "hearts:#fbf7f2,#d61f4b", "french:#d61f4b", "heart:#f7d6e0,#d61f4b"]
+
+[[design]]
+id = "red-chrome"
+name = "Red chrome"
+swatch = "linear-gradient(110deg, #4a0612, #b0102a 35%, #ffb3c0 50%, #b0102a 65%, #4a0612)"
+fingers = ["chrome:#b0102a", "chrome:#b0102a", "heart:#b0102a,#fbf7f2", "chrome:#b0102a", "chrome:#b0102a"]
+
+[[design]]
+id = "pink-hearts"
+name = "Pink hearts"
+swatch = "radial-gradient(circle, #ff6b8f 0 24%, #fbf7f2 24%)"
+fingers = ["hearts:#fbf7f2,#ff6b8f", "shimmer:#f7c6d4", "heart:#fbf7f2,#ff6b8f", "shimmer:#f7c6d4", "hearts:#fbf7f2,#ff6b8f"]

@@ -1,0 +1,191 @@
+//! Seasons, holidays and nail designs from `content/seasons.toml`.
+//!
+//! The page picks a season and holiday in the visitor's browser, so this
+//! module only checks the file and turns it into JSON for the page.
+
+use serde::Deserialize;
+use std::collections::HashSet;
+
+pub const EFFECTS: [&str; 7] = ["snow", "petals", "leaves", "sparkles", "hearts", "embers", "none"];
+pub const SERVICES: [&str; 3] = ["nails", "lashes", "waxing"];
+
+#[derive(Deserialize)]
+pub struct Seasons {
+    pub season: Vec<Season>,
+    #[serde(default)]
+    pub holiday: Vec<Holiday>,
+    pub design: Vec<Design>,
+}
+
+#[derive(Deserialize)]
+pub struct Season {
+    pub id: String,
+    pub name: String,
+    pub months: Vec<u32>,
+    pub effect: String,
+    pub accent: String,
+    pub featured: String,
+    pub designs: Vec<String>,
+}
+
+#[derive(Deserialize)]
+pub struct Holiday {
+    pub id: String,
+    pub name: String,
+    pub start: String,
+    pub end: String,
+    pub effect: Option<String>,
+    pub accent: Option<String>,
+    pub designs: Vec<String>,
+}
+
+#[derive(Deserialize)]
+pub struct Design {
+    pub id: String,
+    pub name: String,
+    pub swatch: String,
+    pub fingers: Vec<String>,
+}
+
+/// Checks a "MM-DD" date.
+fn month_day(s: &str) -> Result<(), String> {
+    let bad = || format!("date \"{s}\" should look like \"10-31\" (month-day)");
+    let (m, d) = s.split_once('-').ok_or_else(bad)?;
+    let (m, d): (u32, u32) = (m.parse().map_err(|_| bad())?, d.parse().map_err(|_| bad())?);
+    let days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if m == 0 || m > 12 || d == 0 || d > days[m as usize - 1] || s.len() != 5 {
+        return Err(bad());
+    }
+    Ok(())
+}
+
+impl Seasons {
+    pub fn parse(raw: &str) -> Result<Self, String> {
+        let s: Seasons = toml::from_str(raw).map_err(|e| format!("content/seasons.toml: {e}"))?;
+        s.check().map_err(|e| format!("content/seasons.toml: {e}"))?;
+        Ok(s)
+    }
+
+    fn check(&self) -> Result<(), String> {
+        let mut ids = HashSet::new();
+        for d in &self.design {
+            if !ids.insert(d.id.as_str()) {
+                return Err(format!("design \"{}\" is listed twice", d.id));
+            }
+            if d.fingers.len() != 5 {
+                return Err(format!(
+                    "design \"{}\" needs 5 fingers (index, middle, ring, pinky, thumb), found {}",
+                    d.id,
+                    d.fingers.len()
+                ));
+            }
+        }
+        let known = |list: &[String], owner: &str| -> Result<(), String> {
+            if list.is_empty() {
+                return Err(format!("{owner} needs at least one design"));
+            }
+            for id in list {
+                if !ids.contains(id.as_str()) {
+                    return Err(format!("{owner} uses design \"{id}\", which has no [[design]] entry"));
+                }
+            }
+            Ok(())
+        };
+        let effect_ok = |e: &str, owner: &str| -> Result<(), String> {
+            if EFFECTS.contains(&e) {
+                Ok(())
+            } else {
+                Err(format!("{owner}: effect \"{e}\" should be one of {}", EFFECTS.join(", ")))
+            }
+        };
+
+        let mut months = [0u8; 13];
+        for s in &self.season {
+            let owner = format!("season \"{}\"", s.id);
+            known(&s.designs, &owner)?;
+            effect_ok(&s.effect, &owner)?;
+            if !SERVICES.contains(&s.featured.as_str()) {
+                return Err(format!("{owner}: featured should be nails, lashes or waxing"));
+            }
+            for &m in &s.months {
+                if !(1..=12).contains(&m) {
+                    return Err(format!("{owner}: month {m} should be 1 to 12"));
+                }
+                months[m as usize] += 1;
+            }
+        }
+        for m in 1..=12 {
+            match months[m] {
+                1 => {}
+                0 => return Err(format!("no season covers month {m}")),
+                _ => return Err(format!("month {m} is in more than one season")),
+            }
+        }
+        for h in &self.holiday {
+            let owner = format!("holiday \"{}\"", h.id);
+            known(&h.designs, &owner)?;
+            if let Some(e) = &h.effect {
+                effect_ok(e, &owner)?;
+            }
+            month_day(&h.start).map_err(|e| format!("{owner}: start {e}"))?;
+            month_day(&h.end).map_err(|e| format!("{owner}: end {e}"))?;
+        }
+        Ok(())
+    }
+
+    /// JSON for the page. `str` turns a string into a JSON string literal.
+    pub fn to_json(&self, str: impl Fn(&str) -> String) -> String {
+        let list = |v: &[String]| format!("[{}]", v.iter().map(|s| str(s)).collect::<Vec<_>>().join(","));
+        let opt = |v: &Option<String>| v.as_deref().map_or("null".to_string(), &str);
+        let designs = self
+            .design
+            .iter()
+            .map(|d| {
+                format!(
+                    "{}:{{\"name\":{},\"swatch\":{},\"fingers\":{}}}",
+                    str(&d.id),
+                    str(&d.name),
+                    str(&d.swatch),
+                    list(&d.fingers)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        let seasons = self
+            .season
+            .iter()
+            .map(|s| {
+                format!(
+                    "{{\"id\":{},\"name\":{},\"months\":[{}],\"effect\":{},\"accent\":{},\"featured\":{},\"designs\":{}}}",
+                    str(&s.id),
+                    str(&s.name),
+                    s.months.iter().map(|m| m.to_string()).collect::<Vec<_>>().join(","),
+                    str(&s.effect),
+                    str(&s.accent),
+                    str(&s.featured),
+                    list(&s.designs)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        let holidays = self
+            .holiday
+            .iter()
+            .map(|h| {
+                format!(
+                    "{{\"id\":{},\"name\":{},\"start\":{},\"end\":{},\"effect\":{},\"accent\":{},\"designs\":{}}}",
+                    str(&h.id),
+                    str(&h.name),
+                    str(&h.start),
+                    str(&h.end),
+                    opt(&h.effect),
+                    opt(&h.accent),
+                    list(&h.designs)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        // "</" is escaped so the JSON can sit inside a <script> tag.
+        format!("{{\"designs\":{{{designs}}},\"seasons\":[{seasons}],\"holidays\":[{holidays}]}}").replace("</", "<\\/")
+    }
+}

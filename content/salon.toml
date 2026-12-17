@@ -99,40 +99,26 @@ name = "Velvet Touch Pedicure"
 price = "87"
 text = "A calming lavender jelly soak, fresh-orange scrub, hot stones, paraffin and an aromatic candle oil massage."
 
-# Nail art for the 3D hand on the home page. The first one shows by default.
-# `id` must match a design in web/nail-art.js; `swatch` is the CSS for its button.
-[[nail_designs]]
-id = "holiday-mix"
-name = "Holiday mix"
-swatch = "conic-gradient(#c8102e 0 25%, #fbf7f2 0 50%, #1d5a36 0 75%, #d4af37 0)"
-[[nail_designs]]
-id = "christmas-lights"
-name = "Christmas lights"
-swatch = "conic-gradient(#d81f2c 0 25%, #1e9e45 0 50%, #1f4fd1 0 75%, #f2c318 0)"
-[[nail_designs]]
-id = "peppermint-snow"
-name = "Peppermint & snowflakes"
-swatch = "repeating-conic-gradient(#c8102e 0 12.5%, #fbf7f2 0 25%)"
-[[nail_designs]]
-id = "plaid-sparkle"
-name = "Plaid & sparkle"
-swatch = "linear-gradient(90deg, transparent 40%, #1d5a36 40% 55%, transparent 55%), linear-gradient(0deg, #f6e9df 40%, #b3122b 40% 55%, #f6e9df 55%)"
-[[nail_designs]]
-id = "mint-gold"
-name = "Mint glitter & gold French"
-swatch = "linear-gradient(180deg, #86d2b8 0 48%, #d4af37 48% 58%, #f1cbb8 58%)"
-[[nail_designs]]
-id = "dia-de-muertos"
-name = "Día de Muertos"
-swatch = "radial-gradient(circle at 50% 45%, #fbf7f2 0 28%, #ff4fa3 28% 36%, #1b0f0d 36%)"
-[[nail_designs]]
-id = "halloween"
-name = "Halloween"
-swatch = "linear-gradient(135deg, #8bff2a 0 45%, #111 45% 60%, #fbfbfb 60%)"
-[[nail_designs]]
-id = "blossom-gold"
-name = "Blossom & gold"
-swatch = "radial-gradient(circle, #d4af37 0 18%, #ffffff 18% 46%, #8a4a22 46% 54%, #f1cbb8 54%)"
+# The 3D display on the home page has three circles: Nails, Lashes and Waxing.
+# Nail designs, seasons and holidays live in content/seasons.toml.
+
+# Lash styles on the lash display. `id` must be classic, hybrid or volume.
+[[lash_styles]]
+id = "classic"
+name = "Classic"
+text = "One extension on each natural lash, for a clean, mascara-like look."
+[[lash_styles]]
+id = "hybrid"
+name = "Hybrid"
+text = "Classic lashes mixed with light volume fans, for soft texture."
+[[lash_styles]]
+id = "volume"
+name = "Volume"
+text = "Fans of ultra-fine lashes on each natural lash, for a full, dramatic look."
+
+# Waxing prices shown beside the wax display. Names must match the waxing menu below.
+[waxing]
+highlights = ["Eyebrows", "Full face", "Underarms", "Full legs", "Brazilian"]
 
 # Menu. A price ending in "+" means "starting at".
 [[menu]]
