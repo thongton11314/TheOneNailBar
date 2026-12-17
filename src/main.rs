@@ -454,7 +454,7 @@ mod tests {
         assert!(dir.join("sitemap.xml").exists());
         assert!(html.contains("Book this look") && html.contains("for inspiration"));
         assert!(html.contains("Book lashes") && html.contains("Book waxing"));
-        assert!(html.contains(r#""christmas""#) && html.contains("theme-data"));
+        assert!(html.contains(r#""christmas""#) && html.contains("theme-data") && html.contains("hero-fx"));
         // JSON-LD must be valid enough to contain the business type and price range.
         assert!(html.contains(r#""@type":"NailSalon""#) && html.contains(r#""priceRange":"$$""#));
     }

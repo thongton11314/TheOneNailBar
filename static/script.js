@@ -37,6 +37,97 @@ const rows = document.querySelectorAll('.hours tbody tr');
 const dayIndex = (new Date().getDay() + 6) % 7; // JS: 0 = Sunday
 if (rows[dayIndex]) rows[dayIndex].classList.add('today');
 
+// ---- Falling effect over the top photo (snow, petals, leaves, sparkles, hearts, embers) ----
+const FX = {
+  snow: { colors: ['#ffffff', '#eef4ff'], size: [1.5, 4], speed: [18, 50], shape: 'dot', density: 1 },
+  petals: { colors: ['#f7c6d4', '#f4a7bd', '#fde4ec'], size: [5, 9], speed: [20, 45], shape: 'petal', density: 0.55 },
+  leaves: { colors: ['#d9622b', '#b8361c', '#e3a232', '#a8501f'], size: [7, 12], speed: [25, 55], shape: 'leaf', density: 0.45 },
+  sparkles: { colors: ['#ffe9a8', '#ffffff', '#f5c46b'], size: [3, 7], speed: [-6, -18], shape: 'star', density: 0.6 },
+  hearts: { colors: ['#ff6b8f', '#d61f4b', '#ffc2d1'], size: [6, 11], speed: [-10, -26], shape: 'heart', density: 0.4 },
+  embers: { colors: ['#ff8a00', '#ffb347', '#a46bff', '#8bff2a'], size: [1.5, 3.5], speed: [-12, -30], shape: 'glow', density: 0.8 },
+};
+
+function heroEffect(canvas, kind) {
+  const fx = FX[kind];
+  const g = canvas.getContext('2d');
+  if (!fx || !g) return;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  let w = 0;
+  let h = 0;
+  let parts = [];
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(140, Math.round((w * h) / 9000 * fx.density));
+    parts = Array.from({ length: count }, () => ({
+      x: rand(0, w), y: rand(0, h), s: rand(...fx.size), v: rand(...fx.speed),
+      c: fx.colors[Math.floor(Math.random() * fx.colors.length)],
+      a: rand(0, Math.PI * 2), spin: rand(-1.2, 1.2), sway: rand(0.4, 1.2), o: rand(0.55, 0.95),
+    }));
+  }
+  function shape(p, t) {
+    g.save();
+    g.translate(p.x, p.y);
+    g.rotate(p.a);
+    g.globalAlpha = p.o * (fx.shape === 'star' ? 0.55 + 0.45 * Math.sin(t * 3 + p.sway * 9) : 1);
+    g.fillStyle = p.c;
+    g.beginPath();
+    if (fx.shape === 'dot' || fx.shape === 'glow') {
+      if (fx.shape === 'glow') { g.shadowColor = p.c; g.shadowBlur = 10; }
+      g.arc(0, 0, p.s, 0, Math.PI * 2);
+    } else if (fx.shape === 'petal') {
+      g.ellipse(0, 0, p.s * 0.55, p.s, 0, 0, Math.PI * 2);
+    } else if (fx.shape === 'leaf') {
+      for (let i = 0; i <= 30; i++) {
+        const a = (i / 30) * Math.PI * 2;
+        const r = p.s * (0.6 + 0.4 * Math.abs(Math.cos(a * 2.5)));
+        g.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
+      }
+    } else if (fx.shape === 'star') {
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const r = i % 2 ? p.s * 0.22 : p.s;
+        g.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
+      }
+    } else if (fx.shape === 'heart') {
+      const s = p.s;
+      g.moveTo(0, s * 0.7);
+      g.bezierCurveTo(-s * 1.3, -s * 0.1, -s * 0.5, -s * 1.1, 0, -s * 0.4);
+      g.bezierCurveTo(s * 0.5, -s * 1.1, s * 1.3, -s * 0.1, 0, s * 0.7);
+    }
+    g.fill();
+    g.restore();
+  }
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (visible && !document.hidden) {
+      const t = now / 1000;
+      g.clearRect(0, 0, w, h);
+      for (const p of parts) {
+        p.y += p.v * dt;
+        p.x += Math.sin(t * p.sway + p.s) * 12 * dt;
+        p.a += p.spin * dt * (fx.shape === 'dot' || fx.shape === 'glow' ? 0 : 1);
+        if (p.y > h + 20) { p.y = -20; p.x = rand(0, w); }
+        if (p.y < -20) { p.y = h + 20; p.x = rand(0, w); }
+        shape(p, t);
+      }
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  if (still) { parts.forEach((p) => shape(p, 0)); } else requestAnimationFrame(frame);
+}
+
 // ---- Seasons and holidays (settings in content/seasons.toml) ----
 // Picked from the visitor's date. Preview with ?season=fall, ?holiday=halloween
 // or ?holiday=none.
@@ -65,19 +156,42 @@ function pickTheme(data) {
     designs: ids.map((id) => ({ id, ...data.designs[id] })),
     effect: effect === 'none' ? null : effect,
     accent: holiday?.accent ?? season.accent,
+    tint: holiday?.tint ?? holiday?.accent ?? season.tint ?? season.accent,
+    greeting: holiday?.greeting ?? season.greeting,
+    heroWord: holiday?.hero_word ?? season.hero_word,
     title: holiday ? `${holiday.name} \u00b7 ${season.name} collection` : `${season.name} collection`,
   };
 }
 
+// ---- Apply the season everywhere: colours, greeting, headline, falling effect ----
+const themeEl = document.getElementById('theme-data');
+const theme = themeEl ? pickTheme(JSON.parse(themeEl.textContent)) : null;
+if (theme) {
+  const root = document.documentElement;
+  root.style.setProperty('--season', theme.accent);
+  root.style.setProperty('--season-tint', theme.tint);
+  root.dataset.season = theme.season.id;
+  if (theme.holiday) root.dataset.holiday = theme.holiday.id;
+  const greet = document.getElementById('season-greeting');
+  if (greet && theme.greeting) {
+    document.getElementById('greeting-text').textContent = theme.greeting;
+    greet.hidden = false;
+  }
+  const word = document.getElementById('hero-word');
+  if (word && theme.heroWord) word.textContent = theme.heroWord;
+  const link = document.getElementById('season-link');
+  if (link) {
+    link.textContent = `See the ${(theme.holiday ?? theme.season).name} collection \u2192`;
+    link.hidden = false;
+  }
+  const fx = document.getElementById('hero-fx');
+  if (fx && theme.effect) heroEffect(fx, theme.effect);
+}
+
 // ---- 3D display: Nails, Lashes and Waxing, loaded when close to the screen ----
 const stage = document.getElementById('hand-stage');
-const themeEl = document.getElementById('theme-data');
-if (stage && themeEl) {
-  const theme = pickTheme(JSON.parse(themeEl.textContent));
+if (stage && theme) {
   const studioEl = stage.closest('.studio');
-  document.documentElement.style.setProperty('--season', theme.accent);
-  document.documentElement.dataset.season = theme.season.id;
-  if (theme.holiday) document.documentElement.dataset.holiday = theme.holiday.id;
   document.getElementById('season-title').textContent = theme.title;
 
   // Services

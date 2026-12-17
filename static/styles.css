@@ -319,3 +319,23 @@ address { font-style: normal; font-family: var(--serif); font-size: 1.6rem; line
 .wax-prices li span:last-child { font-family: var(--serif); font-size: 1.15rem; color: var(--gold-light); }
 .text-link { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
 .nail-stage.hand-ready .nail-orbit { opacity: 0; transition: opacity .6s; }
+
+/* Seasons and holidays across the page (colours come from content/seasons.toml) */
+.hero-tint { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s; background: radial-gradient(ellipse 70% 60% at 85% 15%, var(--season-tint, transparent) 0%, transparent 70%), radial-gradient(ellipse 60% 50% at 0% 100%, var(--season-tint, transparent) 0%, transparent 70%); mix-blend-mode: screen; }
+[data-season] .hero-tint { opacity: .32; }
+.hero-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.hero-inner { position: relative; z-index: 1; }
+.season-greeting { display: inline-flex; align-items: center; gap: .7rem; margin: 0 0 1.6rem; padding: .5rem 1.1rem; border: 1px solid var(--season, var(--gold)); border-radius: 999px; color: var(--season, var(--gold-light)); background: rgba(13, 11, 10, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; box-shadow: 0 0 28px -6px var(--season, transparent); }
+.season-greeting[hidden] { display: none; }
+.sg-mark { font-size: .9rem; animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: .5; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.1); } }
+[data-season] .hero h1 em { background: linear-gradient(115deg, #8d6b35 0%, var(--season) 28%, #f5e6bf 52%, var(--season) 74%, #a7843f 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 9s ease-in-out infinite alternate; }
+@keyframes sheen { to { background-position: 100% 0; } }
+.season-link { display: inline-block; margin-top: 1.6rem; color: var(--season, var(--gold-light)); text-decoration: none; font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 3px; }
+.season-link[hidden] { display: none; }
+[data-season] .eyebrow::before, [data-season] .eyebrow.center::after { background: linear-gradient(90deg, var(--gold), var(--season)); }
+[data-season] .site-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, var(--season), transparent); opacity: .7; }
+[data-season] .mobile-bar { border-top-color: var(--season); }
+[data-season] .scroll-cue span { background: var(--season); }
+@media (prefers-reduced-motion: reduce) { .sg-mark, [data-season] .hero h1 em { animation: none; } }
+@media (max-width: 760px) { .season-greeting { font-size: .62rem; letter-spacing: .16em; padding: .45rem .9rem; } }

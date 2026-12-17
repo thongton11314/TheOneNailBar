@@ -25,6 +25,9 @@ pub struct Season {
     pub effect: String,
     pub accent: String,
     pub featured: String,
+    pub greeting: String,
+    pub hero_word: String,
+    pub tint: Option<String>,
     pub designs: Vec<String>,
 }
 
@@ -36,6 +39,9 @@ pub struct Holiday {
     pub end: String,
     pub effect: Option<String>,
     pub accent: Option<String>,
+    pub greeting: Option<String>,
+    pub hero_word: Option<String>,
+    pub tint: Option<String>,
     pub designs: Vec<String>,
 }
 
@@ -156,13 +162,16 @@ impl Seasons {
             .iter()
             .map(|s| {
                 format!(
-                    "{{\"id\":{},\"name\":{},\"months\":[{}],\"effect\":{},\"accent\":{},\"featured\":{},\"designs\":{}}}",
+                    "{{\"id\":{},\"name\":{},\"months\":[{}],\"effect\":{},\"accent\":{},\"featured\":{},\"greeting\":{},\"hero_word\":{},\"tint\":{},\"designs\":{}}}",
                     str(&s.id),
                     str(&s.name),
                     s.months.iter().map(|m| m.to_string()).collect::<Vec<_>>().join(","),
                     str(&s.effect),
                     str(&s.accent),
                     str(&s.featured),
+                    str(&s.greeting),
+                    str(&s.hero_word),
+                    opt(&s.tint),
                     list(&s.designs)
                 )
             })
@@ -173,13 +182,16 @@ impl Seasons {
             .iter()
             .map(|h| {
                 format!(
-                    "{{\"id\":{},\"name\":{},\"start\":{},\"end\":{},\"effect\":{},\"accent\":{},\"designs\":{}}}",
+                    "{{\"id\":{},\"name\":{},\"start\":{},\"end\":{},\"effect\":{},\"accent\":{},\"greeting\":{},\"hero_word\":{},\"tint\":{},\"designs\":{}}}",
                     str(&h.id),
                     str(&h.name),
                     str(&h.start),
                     str(&h.end),
                     opt(&h.effect),
                     opt(&h.accent),
+                    opt(&h.greeting),
+                    opt(&h.hero_word),
+                    opt(&h.tint),
                     list(&h.designs)
                 )
             })

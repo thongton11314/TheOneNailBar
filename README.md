@@ -71,6 +71,7 @@ To rebuild the bundle after editing `web/`: `cd web && npm install && npm run bu
 Everything seasonal is in **`content/seasons.toml`**, so a new season needs no code:
 
 - The visitor's own date picks the season (Spring Mar–May, Summer Jun–Aug, Fall Sep–Nov, Winter Dec–Feb). Each season sets its nail designs, falling effect (snow, petals, leaves, sparkles, hearts or embers), accent colour and a "Season pick" service.
+- The season shows across the page, not only in the 3D display: a greeting above the headline (`greeting`), the headline's last words (`hero_word`), a colour wash over the top photo (`tint`), the falling effect over that photo, and the accent colour on thin lines and links.
 - Holidays (Valentine's, Halloween, Christmas) sit on top of the season during their dates: their designs come first and their effect and colour take over.
 - Each `[[design]]` lists five nail patterns (index, middle, ring, pinky, thumb) such as `"french:#f6b8c9"` or `"ombre:#ff7a59,#ffd36e"`. The file lists every pattern. New patterns are drawn in `web/nail-art.js`.
 - Preview any of them before the date: `?season=fall`, `?holiday=halloween`, `?season=fall&holiday=halloween`, or `?holiday=none` for the season alone.

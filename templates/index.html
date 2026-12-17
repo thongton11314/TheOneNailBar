@@ -52,15 +52,18 @@
 
   <main id="top">
     <section class="hero">
-      <div class="hero-bg" aria-hidden="true"><img src="assets/salon-interior.jpg" alt="" width="1080" height="1350"></div>
+      <div class="hero-bg" aria-hidden="true"><img src="assets/salon-interior.jpg" alt="" width="1080" height="1350"><div class="hero-tint"></div></div>
+      <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
       <div class="container hero-inner">
+        <p class="season-greeting reveal" id="season-greeting" hidden><span class="sg-mark" aria-hidden="true">&#10022;</span><span id="greeting-text"></span></p>
         <p class="eyebrow reveal">Aubrey &middot; Texas</p>
-        <h1 class="reveal">The art of<br><em>indulgence.</em></h1>
+        <h1 class="reveal">The art of<br><em id="hero-word">indulgence.</em></h1>
         <p class="lead reveal">A nail atelier where spa rituals, experienced technicians and couture nail art come together. Unhurried, immaculate and entirely about you.</p>
         <div class="hero-actions reveal">
           <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve your chair</a>
           <a class="btn btn-line" href="#services">Explore the menu</a>
         </div>
+        <a class="season-link reveal" id="season-link" href="#intro" hidden></a>
       </div>
       <a class="scroll-cue" href="#intro" aria-label="Scroll down"><span></span></a>
     </section>
@@ -139,7 +142,6 @@
             <a class="btn btn-gold book-look" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Book waxing</a>
             <p class="book-look-note">Cash prices. A “+” means the price starts there.</p>
           </div>
-          <script type="application/json" id="theme-data">{{ theme_json|safe }}</script>
         </div>
       </div>
     </section>
@@ -336,6 +338,7 @@
     <a href="{{ c.salon.maps_url }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Directions</a>
   </nav>
 
+  <script type="application/json" id="theme-data">{{ theme_json|safe }}</script>
   <script src="script.js"></script>
 </body>
 </html>
