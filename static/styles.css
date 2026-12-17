@@ -266,7 +266,7 @@ address { font-style: normal; font-family: var(--serif); font-size: 1.6rem; line
 
 /* Book this look */
 .book-look { margin-top: 1.4rem; }
-.book-look-note { margin: .6rem 0 0; font-size: .8rem; color: var(--pearl-dim); }
+.book-look-note { margin: .6rem 0 0; font-size: .8rem; color: var(--pearl-dim); max-width: 34ch; text-align: center; line-height: 1.6; }
 .look { position: relative; display: block; overflow: hidden; }
 .gallery-grid .look:nth-child(4n+2), .gallery-grid .look:nth-child(4n+4) { transform: translateY(2.5rem); }
 .gallery-grid .look img { transform: none !important; }

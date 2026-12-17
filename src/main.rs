@@ -452,7 +452,7 @@ mod tests {
         assert!(html.contains("$106.94"));
         assert!(dir.join("assets/logo.png").exists());
         assert!(dir.join("sitemap.xml").exists());
-        assert!(html.contains("Book this look"));
+        assert!(html.contains("Book this look") && html.contains("for inspiration"));
         assert!(html.contains("Book lashes") && html.contains("Book waxing"));
         assert!(html.contains(r#""christmas""#) && html.contains("theme-data"));
         // JSON-LD must be valid enough to contain the business type and price range.
