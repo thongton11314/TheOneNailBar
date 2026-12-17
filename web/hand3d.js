@@ -1,15 +1,18 @@
 // 3D display hand with glossy nails for the home page.
 //
-// This is a stand-in model built from simple shapes, styled like a porcelain
-// jewellery-display hand. To swap in a bought/scanned model later, replace
+// This is a stand-in model built from simple shapes, styled like a
+// jewellery-display hand. Nail art is drawn in nail-art.js. To swap in a bought/scanned model later, replace
 // buildHand() with a GLTFLoader load and keep the `nails` array pointing at the
 // nail meshes so the design switcher keeps working.
 //
 // Build: `npm install && npm run build` (writes ../static/hand3d.js).
 
 import {
-  ACESFilmicToneMapping,
+  NeutralToneMapping,
   AmbientLight,
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
   CapsuleGeometry,
   CircleGeometry,
   Color,
@@ -19,6 +22,8 @@ import {
   Mesh,
   MeshPhysicalMaterial,
   PMREMGenerator,
+  Points,
+  PointsMaterial,
   PerspectiveCamera,
   SRGBColorSpace,
   Scene,
@@ -28,21 +33,17 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-export const DESIGNS = {
-  champagne: { color: 0xd9b878, metalness: 1, roughness: 0.16, clearcoat: 1 },
-  rouge: { color: 0x8e0f22, metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03 },
-  blush: { color: 0xdc8f8a, metalness: 0, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 },
-  noir: { color: 0x0b0a0a, metalness: 0, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.02 },
-  pearl: { color: 0xf4ede4, metalness: 0.1, roughness: 0.18, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessMinimum: 200, iridescenceThicknessMaximum: 600 },
-};
+import { DESIGNS, nailTexture } from './nail-art.js';
 
-function buildHand(nailMaterial) {
+export { DESIGNS };
+
+function buildHand() {
   const hand = new Group();
   const skin = new MeshPhysicalMaterial({
-    color: 0xdcbca6,
+    color: 0xb98d72, // neutral nude
     roughness: 0.5,
     sheen: 0.6,
-    sheenColor: new Color(0xffe8d6),
+    sheenColor: new Color(0xf3d5c0),
     sheenRoughness: 0.5,
     clearcoat: 0.15,
   });
@@ -92,10 +93,10 @@ function buildHand(nailMaterial) {
       joint.add(seg);
       if (i === lengths.length - 1) {
         // Almond nail: a thin ellipsoid on the back of the fingertip, running past the tip.
-        const ry = len * 0.64 + 0.1;
-        const nail = new Mesh(new SphereGeometry(1, 48, 32), nailMaterial);
-        nail.scale.set(radius * 0.94, ry, radius * 0.34);
-        nail.position.set(0, len + radius + 0.15 - ry, radius * 0.74);
+        const ry = len * 0.78 + 0.16;
+        const nail = new Mesh(new SphereGeometry(1, 64, 48), new MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.06, envMapIntensity: 0.55 }));
+        nail.scale.set(radius * 1.04, ry, radius * 0.36);
+        nail.position.set(0, len + radius + 0.3 - ry, radius * 0.76);
         nail.rotation.x = -0.1;
         joint.add(nail);
         nails.push(nail);
@@ -124,6 +125,47 @@ function buildHand(nailMaterial) {
   return { hand, nails };
 }
 
+// Gentle falling snow around the hand.
+function makeSnow(count = 160) {
+  const pos = new Float32Array(count * 3);
+  const speed = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 6;
+    pos[i * 3 + 1] = (Math.random() - 0.5) * 5;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * 3;
+    speed[i] = 0.15 + Math.random() * 0.25;
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute('position', new BufferAttribute(pos, 3));
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.4, 'rgba(255,250,240,.6)');
+  grad.addColorStop(1, 'rgba(255,250,240,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  const tex = new CanvasTexture(c);
+  const mat = new PointsMaterial({ size: 0.07, map: tex, transparent: true, depthWrite: false, opacity: 0.85 });
+  const pts = new Points(geo, mat);
+  pts.userData.speed = speed;
+  return pts;
+}
+
+function updateSnow(pts, dt) {
+  const pos = pts.geometry.attributes.position;
+  const speed = pts.userData.speed;
+  const t = performance.now() / 1000;
+  for (let i = 0; i < speed.length; i++) {
+    let y = pos.getY(i) - speed[i] * dt;
+    if (y < -2.5) y = 2.5;
+    pos.setY(i, y);
+    pos.setX(i, pos.getX(i) + Math.sin(t + i) * 0.002);
+  }
+  pos.needsUpdate = true;
+}
+
 export function mountHand(container, { onReady } = {}) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer;
@@ -133,8 +175,8 @@ export function mountHand(container, { onReady } = {}) {
     return null; // No WebGL: the still fallback stays visible.
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 0.85;
   renderer.outputColorSpace = SRGBColorSpace;
   container.appendChild(renderer.domElement);
 
@@ -150,8 +192,9 @@ export function mountHand(container, { onReady } = {}) {
   scene.add(rim);
   scene.add(new AmbientLight(0xffffff, 0.25));
 
-  const nailMaterial = new MeshPhysicalMaterial();
-  const { hand, nails } = buildHand(nailMaterial);
+  const { hand, nails } = buildHand();
+  const snow = makeSnow();
+  scene.add(snow);
   const pivot = new Group();
   hand.position.y = -0.35;
   hand.rotation.z = -0.12;
@@ -159,21 +202,27 @@ export function mountHand(container, { onReady } = {}) {
   scene.add(pivot);
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 50);
-  camera.position.set(0, 0.25, 9.2);
-  camera.lookAt(0, 0.2, 0);
+  camera.position.set(0, 0.5, 9);
+  camera.lookAt(0, 0.4, 0);
 
+  const textures = new Map();
   function setDesign(name) {
-    const d = DESIGNS[name];
-    if (!d) return;
-    nailMaterial.setValues({
-      metalness: 0, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05,
-      iridescence: 0, iridescenceIOR: 1.3, iridescenceThicknessMinimum: 100, iridescenceThicknessMaximum: 400,
-      ...d,
-      color: new Color(d.color),
+    const design = DESIGNS[name];
+    if (!design) return;
+    nails.forEach((nail, i) => {
+      const key = design[i % design.length];
+      if (!textures.has(key)) {
+        const tex = new CanvasTexture(nailTexture(key));
+        tex.colorSpace = SRGBColorSpace;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        textures.set(key, tex);
+      }
+      nail.material.map = textures.get(key);
+      nail.material.color.set(0xffffff);
+      nail.material.needsUpdate = true;
     });
-    nailMaterial.needsUpdate = true;
   }
-  setDesign('champagne');
+  setDesign(Object.keys(DESIGNS)[0]);
 
   function resize() {
     const w = container.clientWidth;
@@ -220,6 +269,7 @@ export function mountHand(container, { onReady } = {}) {
       pivot.rotation.y += idleSpin * dt + velocity;
     }
     pivot.position.y = reduceMotion ? 0 : Math.sin((now - start) / 1000 * 0.8) * 0.06;
+    if (!reduceMotion) updateSnow(snow, dt);
     renderer.render(scene, camera);
   });
 

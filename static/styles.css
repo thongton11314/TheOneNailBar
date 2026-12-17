@@ -247,11 +247,11 @@ address { font-style: normal; font-family: var(--serif); font-size: 1.6rem; line
 .hand-canvas canvas:active { cursor: grabbing; }
 .nail-stage.hand-ready .nail-3d { opacity: 0; transition: opacity .6s; }
 .hand-showcase .nail-caption { position: static; margin: .6rem 0 0; }
-.design-picker { display: flex; gap: .8rem; margin-top: 1rem; }
+.design-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: 1rem; max-width: 320px; }
 .design-picker button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--swatch); cursor: pointer; padding: 0; outline-offset: 4px; transition: transform .3s var(--ease), box-shadow .3s; }
 .design-picker button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--noir), 0 0 0 3px var(--gold-light); transform: scale(1.08); }
 .design-picker button:hover { transform: scale(1.12); }
 .hand-hint { margin: .8rem 0 0; font-size: .64rem; letter-spacing: .26em; text-transform: uppercase; color: var(--pearl-dim); }
 @media (max-width: 760px) {
-  .design-picker button { width: 40px; height: 40px; }
+  .design-picker button { width: 38px; height: 38px; }
 }
