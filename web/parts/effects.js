@@ -4,10 +4,10 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Points, PointsMaterial, SRGBColorSpace } from 'three';
 
 export const EFFECTS = {
-  snow: { count: 160, size: 0.08, shape: 'dot', colors: ['#ffffff', '#f4f1ea'], speed: [0.15, 0.4], sway: 0.25, opacity: 0.85 },
+  snow: { count: 160, size: 0.08, shape: 'dot', colors: ['#a9c3e0', '#c9d9ec'], speed: [0.15, 0.4], sway: 0.25, opacity: 0.85 },
   petals: { count: 80, size: 0.16, shape: 'petal', colors: ['#f7c6d4', '#f4a7bd', '#fde4ec', '#ffffff'], speed: [0.12, 0.3], sway: 0.6, opacity: 0.9 },
   leaves: { count: 60, size: 0.2, shape: 'leaf', colors: ['#d9622b', '#b8361c', '#e3a232', '#a8501f'], speed: [0.18, 0.38], sway: 0.7, opacity: 0.95 },
-  sparkles: { count: 110, size: 0.12, shape: 'star', colors: ['#ffe9a8', '#ffffff', '#f5c46b'], speed: [-0.06, -0.18], sway: 0.15, opacity: 0.9 },
+  sparkles: { count: 110, size: 0.12, shape: 'star', colors: ['#e0b860', '#c99a3f', '#f5c46b'], speed: [-0.06, -0.18], sway: 0.15, opacity: 0.9 },
   hearts: { count: 55, size: 0.17, shape: 'heart', colors: ['#ff6b8f', '#d61f4b', '#ffc2d1'], speed: [-0.1, -0.24], sway: 0.35, opacity: 0.9 },
   embers: { count: 110, size: 0.09, shape: 'dot', colors: ['#ff8a00', '#ffb347', '#a46bff', '#8bff2a'], speed: [-0.1, -0.26], sway: 0.3, opacity: 0.9 },
 };

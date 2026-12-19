@@ -39,10 +39,10 @@ if (rows[dayIndex]) rows[dayIndex].classList.add('today');
 
 // ---- Falling effect over the top photo (snow, petals, leaves, sparkles, hearts, embers) ----
 const FX = {
-  snow: { colors: ['#ffffff', '#eef4ff'], size: [1.5, 4], speed: [18, 50], shape: 'dot', density: 1 },
+  snow: { colors: ['#b9cfe6', '#d6e3f2', '#9fb9d6'], size: [1.5, 4], speed: [18, 50], shape: 'dot', density: 1 },
   petals: { colors: ['#f7c6d4', '#f4a7bd', '#fde4ec'], size: [5, 9], speed: [20, 45], shape: 'petal', density: 0.55 },
   leaves: { colors: ['#d9622b', '#b8361c', '#e3a232', '#a8501f'], size: [7, 12], speed: [25, 55], shape: 'leaf', density: 0.45 },
-  sparkles: { colors: ['#ffe9a8', '#ffffff', '#f5c46b'], size: [3, 7], speed: [-6, -18], shape: 'star', density: 0.6 },
+  sparkles: { colors: ['#e0b860', '#c99a3f', '#f5c46b'], size: [3, 7], speed: [-6, -18], shape: 'star', density: 0.6 },
   hearts: { colors: ['#ff6b8f', '#d61f4b', '#ffc2d1'], size: [6, 11], speed: [-10, -26], shape: 'heart', density: 0.4 },
   embers: { colors: ['#ff8a00', '#ffb347', '#a46bff', '#8bff2a'], size: [1.5, 3.5], speed: [-12, -30], shape: 'glow', density: 0.8 },
 };

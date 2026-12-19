@@ -187,7 +187,7 @@ const SURPRISES = {
     path: (t, w, h) => ({ x: w * 0.25 + Math.sin(t * 6) * w * 0.12 + t * w * 0.4, y: -60 + t * (h + 120), r: Math.sin(t * 6) * 40 }),
   },
   snowflake: {
-    html: `<svg viewBox="-30 -30 60 60"><g stroke="#f4f9ff" stroke-width="2.4" stroke-linecap="round" fill="none">${[0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a})"><path d="M0,0 L0,-26 M0,-10 L-6,-16 M0,-10 L6,-16 M0,-18 L-5,-23 M0,-18 L5,-23"/></g>`).join('')}</g><circle r="3" fill="#ffffff"/></svg>`,
+    html: `<svg viewBox="-30 -30 60 60"><g stroke="#9fbbd9" stroke-width="2.4" stroke-linecap="round" fill="none">${[0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a})"><path d="M0,0 L0,-26 M0,-10 L-6,-16 M0,-10 L6,-16 M0,-18 L-5,-23 M0,-18 L5,-23"/></g>`).join('')}</g><circle r="3" fill="#ffffff"/></svg>`,
     size: 60, duration: 16, every: 26, burstKind: 'dot',
     path: (t, w, h) => ({ x: w * 0.55 + Math.sin(t * 5) * w * 0.08 + t * w * 0.15, y: -70 + t * (h + 140), r: t * 360 }),
   },
