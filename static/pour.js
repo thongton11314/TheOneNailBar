@@ -1,14 +1,15 @@
 // The polish in the top section: a glossy coat that hangs in drips, drawn with
-// WebGL. window.Pour.to('#a30d2d') pours a new shade over the old one.
+// WebGL and edged in gold leaf. window.Pour.to('#a30d2d') pours a new shade over the old one.
 // Without WebGL, the flat .hero-paint block in styles.css shows instead.
 // It pauses off screen, and stands still for visitors who reduce motion.
 window.Pour = (() => {
   const canvas = document.getElementById('hero-pour');
   const drips = document.getElementById('hero-drips');
-  const gl = canvas?.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  // alpha stays on: Chrome can leave a black band at the bottom of an opaque canvas that has grown.
+  const gl = canvas?.getContext('webgl', { antialias: false, alpha: true, powerPreference: 'low-power' });
   if (!gl || !drips) return null;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const POUR_MS = 1900;
+  const POUR_MS = 2600;
 
   const FRAGMENT = `
     precision highp float;
@@ -24,18 +25,18 @@ window.Pour = (() => {
 
     // Signed distance to the coat in CSS px (negative = inside). g goes 0 to 1 as it pours.
     float coat(vec2 p, float g) {
-      float cell = 52., id = floor(p.x / cell);
-      float level = mix(-190., edge, g) + sin(p.x * .013 + 1.) * 13. + sin(p.x * .031 + time * .25) * 5.;
+      float cell = 96., id = floor(p.x / cell);
+      float level = mix(-190., edge, g) + sin(p.x * .008 + 1.) * 15. + sin(p.x * .019 + time * .18) * 5.;
       float d = p.y - level;
       for (int i = -1; i <= 1; i++) {
         float n = id + float(i), r = hash(n), q = hash(n + 40.);
-        float x = (n + .5 + (q - .5) * .5) * cell, w = 8. + r * 10.;
+        float x = (n + .5 + (q - .5) * .5) * cell, w = 5.5 + r * 6.5;
         float late = clamp(g * 1.5 - q * .5, 0., 1.);
-        float len = (18. + r * r * 110.) * late + sin(time * .5 + r * 6.) * 4.
+        float len = (14. + r * r * 150.) * late + sin(time * .35 + r * 6.) * 4.
           + 30. * exp(-(x - tx) * (x - tx) / 3600.) * late;   // longer near the finger
         float y = clamp(p.y, level - 60., level + len);
-        float bulb = w * (.78 + .34 * smoothstep(level, level + len, p.y));
-        d = smin(d, length(p - vec2(x, y)) - bulb, 20.);
+        float bulb = w * (.72 + .5 * smoothstep(level + len * .3, level + len, p.y));
+        d = smin(d, length(p - vec2(x, y)) - bulb, 34.);
       }
       return d;
     }
@@ -52,15 +53,18 @@ window.Pour = (() => {
       col = mix(col, vec3(1.), key * .72 * smoothstep(0., -.55, n.x));
       col += .30 * smoothstep(.55, .85, n.x) * smoothstep(1., .6, n.x) * (c + .25);
       col += .05 * smoothstep(.985, 1., dot(n, normalize(vec3(-.05, -.06, 1.))));
-      return col;
+      col *= .80 + .24 * smoothstep(0., edge, p.y);   // deeper at the top, like a second coat
+      // A thin rim of gold leaf where the polish ends
+      vec3 leaf = mix(vec3(.62, .46, .21), vec3(1., .90, .66), smoothstep(-.5, .9, -n.x * .8 - n.y * .5 + .3 * sin(p.x * .07 + p.y * .05)));
+      return mix(col, leaf, smoothstep(-2.7, -1.7, d));
     }
 
     void main() {
       vec2 p = vec2(gl_FragCoord.x, res.y * dpr - gl_FragCoord.y) / dpr;
-      vec3 col = vec3(1.);
+      vec3 col = vec3(.0706, .0431, .0510);   // --night in styles.css
       if (p.y < edge + 260.) {
         float aa = .75, d0 = coat(p, 1.);
-        col *= 1. - .20 * hasOld * smoothstep(16., -6., min(d0, coat(p - vec2(5., 12.), 1.)));
+        col *= 1. - .13 * hasOld * smoothstep(16., -6., min(d0, coat(p - vec2(5., 12.), 1.)));
         if (d0 < aa && hasOld > .5) col = mix(col, paint(p, oldC, d0, 1.), smoothstep(aa, -aa, d0));
         if (pour < 1.) {
           float d1 = coat(p, pour);

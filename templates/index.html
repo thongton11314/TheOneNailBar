@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#120b0d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="The One">
@@ -17,7 +17,7 @@
   <meta property="og:image" content="{{ c.salon.site_url }}/assets/salon-interior.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Rethink+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="canonical" href="{{ c.salon.site_url }}/">
   <meta name="robots" content="index, follow">
   <meta name="geo.region" content="US-TX">
@@ -30,7 +30,7 @@
   <script type="application/ld+json">{{ json_ld|safe }}</script>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header dark">
     <div class="container header-inner">
       <a class="logo" href="#top" aria-label="{{ c.salon.name }}, home">
         <img src="assets/logo.png" alt="{{ c.salon.name }}" width="62" height="50">
@@ -51,7 +51,7 @@
   </header>
 
   <main id="top">
-    <section class="hero">
+    <section class="hero dark">
       <div class="hero-paint" aria-hidden="true"></div>
       <canvas class="hero-pour" id="hero-pour" aria-hidden="true"></canvas>
       <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
@@ -62,7 +62,7 @@
         <div class="hero-under">
           <div class="shade-box" id="shade-box" hidden>
             <div class="shades" role="group" aria-label="Choose a polish shade"></div>
-            <p class="shade-note"><strong id="shade-name" aria-live="polite"></strong> Pick a shade and it pours over the whole site.</p>
+            <p class="shade-note"><strong id="shade-name" aria-live="polite"></strong> Choose a shade and the site wears it.</p>
           </div>
           <div class="hero-copy">
             <p class="lead">Spa manicures and pedicures, hand-painted nail art, lashes and waxing in Aubrey, Texas.</p>
@@ -85,10 +85,10 @@
     </aside>
     {%- endif %}
 
-    <section id="intro" class="intro section">
+    <section id="intro" class="intro section dark">
       <div class="container intro-inner">
         <div class="intro-copy reveal">
-          <h2 class="section-title">Luxury you can feel<br>from the first sip.</h2>
+          <h2 class="section-title">Luxury you can feel <br>from the first sip.</h2>
           <p>Settle into a luxury massage chair with a drink from our bar, while our technicians take their time over every detail: milk-and-honey soaks, hot stones, paraffin, collagen masks and finishes that last.</p>
           <ul class="stats">
             {%- for s in c.stats %}
@@ -183,10 +183,9 @@
           {%- endfor %}
         </div>
       </div>
-      <svg class="drip-edge" aria-hidden="true" width="100%" height="90"><defs><pattern id="drip" width="560" height="90" patternUnits="userSpaceOnUse"><path d="M0 0H560V14C548 14 546 22 546 34C546 46 526 46 526 34C526 20 518 14 500 14C486 14 484 26 484 52C484 72 460 72 460 52C460 24 452 14 430 14C414 14 412 20 412 28C412 38 394 38 394 28C394 18 386 14 366 14C346 14 344 34 344 66C344 90 316 90 316 66C316 30 306 14 284 14C268 14 266 22 266 36C266 50 246 50 246 36C246 20 236 14 214 14C196 14 194 28 194 46C194 64 172 64 172 46C172 24 162 14 140 14C124 14 122 18 122 26C122 36 104 36 104 26C104 18 96 14 78 14C62 14 60 30 60 58C60 80 34 80 34 58C34 26 24 14 0 14Z"/></pattern></defs><rect width="100%" height="90" fill="url(#drip)"/></svg>
     </section>
 
-    <section id="services" class="section section-cream">
+    <section id="services" class="section">
       <div class="container">
         <h2 class="section-title center reveal">Services &amp; prices</h2>
         <p class="section-sub center">Prices are shown for cash and card. A “+” means the price starts there and depends on length or design.</p>
@@ -229,10 +228,10 @@
       </div>
     </section>
 
-    <section id="gallery" class="section">
+    <section id="gallery" class="section dark">
       <div class="container">
-        <h2 class="section-title center reveal">Tap a set to steal its color</h2>
-        <p class="section-sub center">Each polish chip pours that set’s color over the site.</p>
+        <h2 class="section-title center reveal">Find your shade</h2>
+        <p class="section-sub center">Our work, set by set. Tap a photo to see the whole site in its color.</p>
         <div class="gallery-grid">
           {%- for p in c.gallery %}
           <div class="look">
@@ -277,7 +276,7 @@
     </section>
     {%- endif %}
 
-    <section id="about" class="section section-dark">
+    <section id="about" class="section">
       <div class="container about-inner">
         <div class="reveal">
           <h2 class="section-title">Beauty is an experience</h2>
@@ -325,7 +324,7 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer dark">
     <div class="container footer-inner">
       <img src="assets/logo.png" alt="{{ c.salon.name }}" width="74" height="60" loading="lazy">
       <nav class="socials" aria-label="Social media">
@@ -337,7 +336,7 @@
     </div>
   </footer>
 
-  <nav class="mobile-bar" aria-label="Quick actions">
+  <nav class="mobile-bar dark" aria-label="Quick actions">
     <a href="tel:{{ c.salon.phone_tel }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>Call</a>
     <a class="mobile-bar-main" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve</a>
     <a href="{{ c.salon.maps_url }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Directions</a>
