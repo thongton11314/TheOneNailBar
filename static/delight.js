@@ -88,8 +88,8 @@ function countdown(cd, booking) {
   tag.target = '_blank';
   tag.rel = 'noopener';
   tag.innerHTML = days === 0
-    ? `<strong>Today's the day</strong><span>${cta} &rarr;</span>`
-    : `<strong>${days} day${days === 1 ? '' : 's'}</strong> ${text}<span>${cta} &rarr;</span>`;
+    ? `<strong>Today's the day</strong><span>${cta}</span>`
+    : `<strong>${days} day${days === 1 ? '' : 's'}</strong> ${text}<span>${cta}</span>`;
   const greet = document.getElementById('season-greeting');
   (greet ?? document.querySelector('.hero-inner h1')).after(tag);
 }

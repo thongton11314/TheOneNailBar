@@ -251,40 +251,65 @@ items = [
   "We reserve the right to refuse service to anyone.",
 ]
 
-# Gallery photos live in static/assets/gallery/.
+# Gallery photos live in static/assets/gallery/. `shade` is the main polish colour
+# in the photo (#rrggbb): tapping its polish chip pours that colour over the site.
 [[gallery]]
 file = "nails-01.jpg"
 alt = "Autumn nail art with gold swirls and leaves"
+shade_name = "Garnet"
+shade = "#8c2318"
 [[gallery]]
 file = "nails-02.jpg"
 alt = "Nude nails with sparkling rhinestone tips"
+shade_name = "Ballet"
+shade = "#f2b3c1"
 [[gallery]]
 file = "nails-03.jpg"
 alt = "Stiletto nails with red drip design"
+shade_name = "Berry"
+shade = "#8f1238"
 [[gallery]]
 file = "nails-04.jpg"
 alt = "Red and black ombré nails with white web art"
+shade_name = "Ruby web"
+shade = "#b0141c"
 [[gallery]]
 file = "nails-05.jpg"
 alt = "Sugar skull nail art in bold colors"
+shade_name = "Marigold"
+shade = "#f08a1d"
 [[gallery]]
 file = "nails-06.jpg"
 alt = "Neon green and black Halloween nail art"
+shade_name = "Neon lime"
+shade = "#b6e01a"
 [[gallery]]
 file = "nails-07.jpg"
 alt = "Almond nails with blue chrome and white French tips"
+shade_name = "Lake blue"
+shade = "#1c5f96"
 [[gallery]]
 file = "nails-08.jpg"
 alt = "Jewel-tone cat-eye nails in red, green and blue"
+shade_name = "Emerald"
+shade = "#0b7a35"
 [[gallery]]
 file = "nails-09.jpg"
 alt = "Mint ombré nails with gold French outline"
+shade_name = "Deep mint"
+shade = "#0b7463"
 [[gallery]]
 file = "nails-10.jpg"
 alt = "Neutral nails with sweater texture and flower accent"
+shade_name = "Cocoa"
+shade = "#54291a"
 [[gallery]]
 file = "nails-11.jpg"
 alt = "Holiday plaid and candy cane nail art"
+shade_name = "Pine plaid"
+shade = "#1f5a3a"
 [[gallery]]
 file = "nails-12.jpg"
 alt = "Red and white holiday nails with snowflakes"
+shade_name = "Candy red"
+shade = "#b3122b"

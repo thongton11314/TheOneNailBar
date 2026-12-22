@@ -33,10 +33,25 @@ pub struct Season {
     pub featured: String,
     pub greeting: String,
     pub hero_word: String,
-    pub tint: Option<String>,
+    pub shades: Vec<Shade>,
     #[serde(flatten)]
     pub extras: Extras,
     pub designs: Vec<String>,
+}
+
+/// A polish colour visitors can pour over the site.
+#[derive(Deserialize)]
+pub struct Shade {
+    pub name: String,
+    pub color: String,
+}
+
+/// Checks a "#rrggbb" colour.
+pub fn hex_color(s: &str) -> Result<(), String> {
+    match s.strip_prefix('#') {
+        Some(h) if h.len() == 6 && h.bytes().all(|b| b.is_ascii_hexdigit()) => Ok(()),
+        _ => Err(format!("colour \"{s}\" should look like \"#a30d2d\"")),
+    }
 }
 
 /// Optional touches shared by seasons and holidays. A holiday's value wins
@@ -101,7 +116,8 @@ pub struct Holiday {
     pub accent: Option<String>,
     pub greeting: Option<String>,
     pub hero_word: Option<String>,
-    pub tint: Option<String>,
+    #[serde(default)]
+    pub shades: Vec<Shade>,
     #[serde(flatten)]
     pub extras: Extras,
     pub designs: Vec<String>,
@@ -167,12 +183,24 @@ impl Seasons {
             }
         };
 
+        let shades_ok = |list: &[Shade], owner: &str| -> Result<(), String> {
+            if list.len() > 6 {
+                return Err(format!("{owner} has {} shades, but only 6 fit", list.len()));
+            }
+            list.iter()
+                .try_for_each(|s| hex_color(&s.color).map_err(|e| format!("{owner}: shade \"{}\": {e}", s.name)))
+        };
+
         let mut months = [0u8; 13];
         for s in &self.season {
             let owner = format!("season \"{}\"", s.id);
             known(&s.designs, &owner)?;
             effect_ok(&s.effect, &owner)?;
             s.extras.check(&owner)?;
+            if s.shades.is_empty() {
+                return Err(format!("{owner} needs at least one shade"));
+            }
+            shades_ok(&s.shades, &owner)?;
             if !SERVICES.contains(&s.featured.as_str()) {
                 return Err(format!("{owner}: featured should be nails, lashes or waxing"));
             }
@@ -197,6 +225,7 @@ impl Seasons {
                 effect_ok(e, &owner)?;
             }
             h.extras.check(&owner)?;
+            shades_ok(&h.shades, &owner)?;
             month_day(&h.start).map_err(|e| format!("{owner}: start {e}"))?;
             month_day(&h.end).map_err(|e| format!("{owner}: end {e}"))?;
         }
@@ -207,6 +236,10 @@ impl Seasons {
     pub fn to_json(&self, str: impl Fn(&str) -> String) -> String {
         let list = |v: &[String]| format!("[{}]", v.iter().map(|s| str(s)).collect::<Vec<_>>().join(","));
         let opt = |v: &Option<String>| v.as_deref().map_or("null".to_string(), &str);
+        let shades = |v: &[Shade]| {
+            let items = v.iter().map(|s| format!("{{\"name\":{},\"color\":{}}}", str(&s.name), str(&s.color)));
+            format!("[{}]", items.collect::<Vec<_>>().join(","))
+        };
         let designs = self
             .design
             .iter()
@@ -226,7 +259,7 @@ impl Seasons {
             .iter()
             .map(|s| {
                 format!(
-                    "{{\"id\":{},\"name\":{},\"months\":[{}],\"effect\":{},\"accent\":{},\"featured\":{},\"greeting\":{},\"hero_word\":{},\"tint\":{},{},\"designs\":{}}}",
+                    "{{\"id\":{},\"name\":{},\"months\":[{}],\"effect\":{},\"accent\":{},\"featured\":{},\"greeting\":{},\"hero_word\":{},\"shades\":{},{},\"designs\":{}}}",
                     str(&s.id),
                     str(&s.name),
                     s.months.iter().map(|m| m.to_string()).collect::<Vec<_>>().join(","),
@@ -235,7 +268,7 @@ impl Seasons {
                     str(&s.featured),
                     str(&s.greeting),
                     str(&s.hero_word),
-                    opt(&s.tint),
+                    shades(&s.shades),
                     s.extras.json(&str),
                     list(&s.designs)
                 )
@@ -247,7 +280,7 @@ impl Seasons {
             .iter()
             .map(|h| {
                 format!(
-                    "{{\"id\":{},\"name\":{},\"start\":{},\"end\":{},\"effect\":{},\"accent\":{},\"greeting\":{},\"hero_word\":{},\"tint\":{},{},\"designs\":{}}}",
+                    "{{\"id\":{},\"name\":{},\"start\":{},\"end\":{},\"effect\":{},\"accent\":{},\"greeting\":{},\"hero_word\":{},\"shades\":{},{},\"designs\":{}}}",
                     str(&h.id),
                     str(&h.name),
                     str(&h.start),
@@ -256,7 +289,7 @@ impl Seasons {
                     opt(&h.accent),
                     opt(&h.greeting),
                     opt(&h.hero_word),
-                    opt(&h.tint),
+                    shades(&h.shades),
                     h.extras.json(&str),
                     list(&h.designs)
                 )

@@ -124,6 +124,8 @@ struct Waxing {
 struct Photo {
     file: String,
     alt: String,
+    shade: String,
+    shade_name: String,
 }
 
 /// A menu row with both prices already formatted.
@@ -157,7 +159,6 @@ struct IndexPage<'a> {
     c: &'a Content,
     menu: Vec<PricedCategory<'a>>,
     hours: Vec<HoursRow<'a>>,
-    roman: [&'static str; 8],
     maps_embed_url: String,
     json_ld: String,
     waxing: Vec<WaxPrice<'a>>,
@@ -327,6 +328,9 @@ fn build(out_dir: &Path) -> Result<(), String> {
         .map_err(|e| format!("reading content/seasons.toml: {e}"))?;
     let theme = seasons::Seasons::parse(&raw)?;
 
+    for p in &c.gallery {
+        seasons::hex_color(&p.shade).map_err(|e| format!("content/salon.toml: {}: {e}", p.file))?;
+    }
     for l in &c.lash_styles {
         if !["classic", "hybrid", "volume"].contains(&l.id.as_str()) {
             return Err(format!(
@@ -361,7 +365,6 @@ fn build(out_dir: &Path) -> Result<(), String> {
     let page = IndexPage {
         menu,
         hours,
-        roman: ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"],
         maps_embed_url: format!(
             "https://www.google.com/maps?q={}&output=embed",
             url_encode(&c.salon.maps_embed_query)
@@ -455,6 +458,8 @@ mod tests {
         assert!(html.contains("Book this look") && html.contains("for inspiration"));
         assert!(html.contains("Book lashes") && html.contains("Book waxing"));
         assert!(html.contains(r#""christmas""#) && html.contains("theme-data") && html.contains("hero-fx"));
+        assert!(html.contains("hero-pour") && html.contains(r##""color":"#a30d2d""##) && html.contains(r##"data-shade="#0b7463""##));
+        assert!(dir.join("pour.js").exists());
         // JSON-LD must be valid enough to contain the business type and price range.
         assert!(html.contains(r#""@type":"NailSalon""#) && html.contains(r#""priceRange":"$$""#));
     }
@@ -494,5 +499,7 @@ mod tests {
         assert!(seasons::Seasons::parse(&typo).err().unwrap().contains("maple-leaf"));
         let date = base.replace("end = \"11-02\"", "end = \"11-31\"");
         assert!(seasons::Seasons::parse(&date).err().unwrap().contains("11-31"));
+        let shade = base.replace("#12503f", "pine green");
+        assert!(seasons::Seasons::parse(&shade).err().unwrap().contains("pine green"));
     }
 }
