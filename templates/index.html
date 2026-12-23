@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#faf6ef">
+  <meta name="theme-color" content="#120b0d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="The One">
@@ -17,7 +17,7 @@
   <meta property="og:image" content="{{ c.salon.site_url }}/assets/salon-interior.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Rethink+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="canonical" href="{{ c.salon.site_url }}/">
   <meta name="robots" content="index, follow">
   <meta name="geo.region" content="US-TX">
@@ -30,7 +30,7 @@
   <script type="application/ld+json">{{ json_ld|safe }}</script>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header dark">
     <div class="container header-inner">
       <a class="logo" href="#top" aria-label="{{ c.salon.name }}, home">
         <img src="assets/logo.png" alt="{{ c.salon.name }}" width="62" height="50">
@@ -51,21 +51,29 @@
   </header>
 
   <main id="top">
-    <section class="hero">
-      <div class="hero-bg" aria-hidden="true"><img src="assets/salon-interior.jpg" alt="" width="1080" height="1350"><div class="hero-tint"></div></div>
+    <section class="hero dark">
+      <div class="hero-paint" aria-hidden="true"></div>
+      <canvas class="hero-pour" id="hero-pour" aria-hidden="true"></canvas>
       <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
       <div class="container hero-inner">
-        <p class="season-greeting reveal" id="season-greeting" hidden><span class="sg-mark" aria-hidden="true">&#10022;</span><span id="greeting-text"></span></p>
-        <p class="eyebrow reveal">Aubrey &middot; Texas</p>
-        <h1 class="reveal">The art of<br><em id="hero-word">indulgence.</em></h1>
-        <p class="lead reveal">A nail atelier where spa rituals, experienced technicians and couture nail art come together. Unhurried, immaculate and entirely about you.</p>
-        <div class="hero-actions reveal">
-          <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve your chair</a>
-          <a class="btn btn-line" href="#services">Explore the menu</a>
+        <p class="season-greeting" id="season-greeting" hidden><span id="greeting-text"></span></p>
+        <h1>Wear your <span id="hero-word">color</span></h1>
+        <div class="hero-drips" id="hero-drips"></div>
+        <div class="hero-under">
+          <div class="shade-box" id="shade-box" hidden>
+            <div class="shades" role="group" aria-label="Choose a polish shade"></div>
+            <p class="shade-note"><strong id="shade-name" aria-live="polite"></strong> Choose a shade and the site wears it.</p>
+          </div>
+          <div class="hero-copy">
+            <p class="lead">Spa manicures and pedicures, hand-painted nail art, lashes and waxing in Aubrey, Texas.</p>
+            <div class="hero-actions">
+              <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve your chair</a>
+              <a class="btn btn-line" href="#services">See the menu</a>
+            </div>
+            <a class="season-link" id="season-link" href="#intro" hidden></a>
+          </div>
         </div>
-        <a class="season-link reveal" id="season-link" href="#intro" hidden></a>
       </div>
-      <a class="scroll-cue" href="#intro" aria-label="Scroll down"><span></span></a>
     </section>
 
     {%- if let Some(o) = c.offer %}
@@ -77,11 +85,10 @@
     </aside>
     {%- endif %}
 
-    <section id="intro" class="intro section">
+    <section id="intro" class="intro section dark">
       <div class="container intro-inner">
         <div class="intro-copy reveal">
-          <p class="eyebrow">The One experience</p>
-          <h2 class="section-title">Luxury you can feel<br>from the first sip.</h2>
+          <h2 class="section-title">Luxury you can feel <br>from the first sip.</h2>
           <p>Settle into a luxury massage chair with a drink from our bar, while our technicians take their time over every detail: milk-and-honey soaks, hot stones, paraffin, collagen masks and finishes that last.</p>
           <ul class="stats">
             {%- for s in c.stats %}
@@ -148,11 +155,10 @@
 
     <section class="ritual section">
       <div class="container">
-        <p class="eyebrow center reveal">The ritual</p>
-        <h2 class="section-title center reveal">Every visit, choreographed.</h2>
+        <h2 class="section-title center reveal">What a visit feels like</h2>
         <ol class="ritual-steps">
           {%- for step in c.ritual %}
-          <li class="reveal"><span>{{ roman[loop.index0] }}</span><h3>{{ step.title }}</h3><p>{{ step.text }}</p></li>
+          <li class="reveal"><span>{{ loop.index }}</span><h3>{{ step.title }}</h3><p>{{ step.text }}</p></li>
           {%- endfor %}
         </ol>
       </div>
@@ -160,8 +166,7 @@
 
     <section class="signature section">
       <div class="container">
-        <p class="eyebrow center reveal">Signature treatments</p>
-        <h2 class="section-title center reveal">The collection</h2>
+        <h2 class="section-title center reveal">Signature treatments</h2>
         <div class="signature-grid">
           {%- for s in c.signature %}
           {%- if let Some(badge) = s.badge %}
@@ -180,9 +185,8 @@
       </div>
     </section>
 
-    <section id="services" class="section section-cream">
+    <section id="services" class="section">
       <div class="container">
-        <p class="eyebrow center reveal">The One menu</p>
         <h2 class="section-title center reveal">Services &amp; prices</h2>
         <p class="section-sub center">Prices are shown for cash and card. A “+” means the price starts there and depends on length or design.</p>
         <nav class="menu-tabs" aria-label="Service categories">
@@ -224,16 +228,19 @@
       </div>
     </section>
 
-    <section id="gallery" class="section">
+    <section id="gallery" class="section dark">
       <div class="container">
-        <p class="eyebrow center reveal">The art of nails</p>
-        <h2 class="section-title center reveal">Couture, by hand</h2>
+        <h2 class="section-title center reveal">Find your shade</h2>
+        <p class="section-sub center">Our work, set by set. Tap a photo to see the whole site in its color.</p>
         <div class="gallery-grid">
           {%- for p in c.gallery %}
-          <a class="look" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">
-            <img src="assets/gallery/{{ p.file }}" alt="{{ p.alt }}" loading="lazy" width="720" height="900">
-            <span class="look-cta">Book this look</span>
-          </a>
+          <div class="look">
+            <button type="button" class="look-shade" data-shade="{{ p.shade }}" data-name="{{ p.shade_name }}" style="--s:{{ p.shade }}" aria-label="Pour {{ p.shade_name }} over the site">
+              <img src="assets/gallery/{{ p.file }}" alt="{{ p.alt }}" loading="lazy" width="720" height="900">
+              <span class="chip" aria-hidden="true"></span>
+            </button>
+            <a class="look-cta" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Book this look</a>
+          </div>
           {%- endfor %}
         </div>
         <p class="center gallery-cta">
@@ -244,7 +251,6 @@
 
     <section id="reviews" class="section reviews">
       <div class="container center reveal">
-        <p class="eyebrow center">Kind words</p>
         <h2 class="section-title center">Loved in Aubrey</h2>
         <p class="section-sub center">See what our clients say, and tell us about your visit. Every review helps a neighbor find us.</p>
         <div class="hero-actions review-actions">
@@ -258,7 +264,6 @@
     <section id="gifts" class="section gifts">
       <div class="container gifts-inner reveal">
         <div>
-          <p class="eyebrow">Gift cards</p>
           <h2 class="section-title">Give the gift of <em>indulgence.</em></h2>
           <p>Our gift card is the easiest present of the season: a signature pedicure, a fresh set, or a whole afternoon of pampering.</p>
           <a class="btn btn-gold" href="{{ url }}" target="_blank" rel="noopener">Buy a gift card</a>
@@ -271,14 +276,14 @@
     </section>
     {%- endif %}
 
-    <section id="about" class="section section-dark">
+    <section id="about" class="section">
       <div class="container about-inner">
         <div class="reveal">
-          <p class="eyebrow">About us</p>
           <h2 class="section-title">Beauty is an experience</h2>
           <p>The ONE Nail Bar is your destination for indulgence and style in Aubrey. With more than 20 luxury tables and chairs and a team of over 20 experienced professionals, we pair premium treatments with a calm, elegant setting.</p>
           <p>From quick touch-ups to signature spa pedicures, birthdays, bridal parties and group pampering days, every service is done with care so you leave rejuvenated, confident and beautifully polished.</p>
         </div>
+        <img class="about-photo reveal" src="assets/salon-interior.jpg" alt="Our lobby, with its pink rose wall and white marble counter" loading="lazy" width="1080" height="1350">
         <ul class="features reveal">
           <li><strong>Premium quality</strong><span>Signature spa treatments and top-tier products.</span></li>
           <li><strong>Every service guaranteed</strong><span>Not happy? We'll redo it the same day.</span></li>
@@ -290,7 +295,6 @@
     <section id="visit" class="section">
       <div class="container visit-grid">
         <div>
-          <p class="eyebrow">Visit us</p>
           <h2 class="section-title">Reserve your moment</h2>
           <address>
             {{ c.salon.street }}<br>
@@ -320,7 +324,7 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer dark">
     <div class="container footer-inner">
       <img src="assets/logo.png" alt="{{ c.salon.name }}" width="74" height="60" loading="lazy">
       <nav class="socials" aria-label="Social media">
@@ -332,13 +336,14 @@
     </div>
   </footer>
 
-  <nav class="mobile-bar" aria-label="Quick actions">
+  <nav class="mobile-bar dark" aria-label="Quick actions">
     <a href="tel:{{ c.salon.phone_tel }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>Call</a>
     <a class="mobile-bar-main" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve</a>
     <a href="{{ c.salon.maps_url }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Directions</a>
   </nav>
 
   <script type="application/json" id="theme-data">{{ theme_json|safe }}</script>
+  <script src="pour.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

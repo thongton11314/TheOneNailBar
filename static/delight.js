@@ -88,10 +88,9 @@ function countdown(cd, booking) {
   tag.target = '_blank';
   tag.rel = 'noopener';
   tag.innerHTML = days === 0
-    ? `<strong>Today's the day</strong><span>${cta} &rarr;</span>`
-    : `<strong>${days} day${days === 1 ? '' : 's'}</strong> ${text}<span>${cta} &rarr;</span>`;
-  const greet = document.getElementById('season-greeting');
-  (greet ?? document.querySelector('.hero-inner h1')).after(tag);
+    ? `<strong>Today's the day</strong><span>${cta}</span>`
+    : `<strong>${days} day${days === 1 ? '' : 's'}</strong> ${text}<span>${cta}</span>`;
+  document.getElementById('season-link').after(tag);
 }
 
 const GOLD_DEF = `<defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf0d0"/><stop offset=".5" stop-color="#d9b877"/><stop offset="1" stop-color="#8d6b35"/></linearGradient></defs>`;
@@ -124,7 +123,7 @@ function gift(kind, designs, booking, { title, cta, name }) {
   btn.type = 'button';
   btn.className = `gift-box gift-${kind}`;
   btn.setAttribute('aria-label', 'Open your gift');
-  btn.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${GOLD_DEF}${GIFTS[kind]}</svg><span class="gift-tag">Tap me</span>`;
+  btn.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${GOLD_DEF}${GIFTS[kind]}</svg><span class="gift-tag">A gift for you</span>`;
   document.body.append(btn);
   const card = document.createElement('div');
   card.className = 'gift-card';

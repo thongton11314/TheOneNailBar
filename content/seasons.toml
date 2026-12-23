@@ -16,15 +16,18 @@
 #
 # Effects:   snow, petals, leaves, sparkles, hearts, embers (or "none")
 # Featured:  nails, lashes or waxing. That circle gets a "Season pick" tag.
-# Accent:    any CSS colour. Used for the greeting, the headline shimmer, thin
-#            lines across the page and the collection title.
-# Tint:      colour washed over the top photo (optional, defaults to accent).
+# Accent:    any CSS colour. Used for the glow around the gift and the sparkles.
+# Shades:    the polish colours to choose from in the top section. The first one
+#            pours down when the page opens and colours the whole site. Write each
+#            colour as #rrggbb. Text on it turns white or dark by itself.
+#            A holiday without shades uses its season's.
 # Greeting:  short line above the headline, like "Happy Holidays".
-# Hero word: ends the headline "The art of ...", like "winter glow."
+# Hero word: ends the headline "Wear your ...", like "sparkle". Up to about nine
+#            letters fits on one line on a phone.
 #
-# The season's effect also falls across the top photo, not just the 3D display.
+# The season's effect also falls across the top section, not just the 3D display.
 # Extras (all optional; a holiday's value wins over its season's):
-#   flyby      a big piece crossing the top photo now and then: sleigh, witch
+#   flyby      a big piece crossing the top section now and then: sleigh, witch
 #   surprise   something small to spot and tap: butterfly, fireflies, leaf,
 #              snowflake, cupid, bats
 #   gift       a gift to tap open that reveals one of the designs: box,
@@ -50,14 +53,20 @@ effect = "petals"
 accent = "#f0a6bf"
 featured = "lashes"
 greeting = "Spring is in bloom"
-hero_word = "blooming."
-tint = "#f3a6c0"
+hero_word = "petals"
 surprise = "butterfly"
 gift = "flower"
 pile = "petals"
 countdown_to = "06-01"
 countdown_text = "until summer"
 countdown_cta = "Book your summer-ready nails"
+shades = [
+  { name = "Peony", color = "#c23a6a" },
+  { name = "Lilac", color = "#c3a6e0" },
+  { name = "Pistachio", color = "#b5cf8d" },
+  { name = "Buttercup", color = "#f6d35f" },
+  { name = "Sky", color = "#8fc4e8" },
+]
 designs = ["cherry-blossom", "pastel-french", "daisy-dots", "lavender-chrome", "blossom-gold", "mint-gold"]
 
 [[season]]
@@ -68,14 +77,20 @@ effect = "sparkles"
 accent = "#ffb347"
 featured = "waxing"
 greeting = "Hello, summer glow"
-hero_word = "sun-kissed glow."
-tint = "#ffb347"
+hero_word = "sunshine"
 surprise = "fireflies"
 gift = "shell"
 pile = "glitter"
 countdown_to = "07-04"
 countdown_text = "until the Fourth of July"
 countdown_cta = "Book your red, white & blue nails"
+shades = [
+  { name = "Coral", color = "#ff6f59" },
+  { name = "Lagoon", color = "#0d7f8c" },
+  { name = "Mango", color = "#ffb02e" },
+  { name = "Hot pink", color = "#d81f6e" },
+  { name = "Pool blue", color = "#1f6fd1" },
+]
 designs = ["sunset-ombre", "tropical-palm", "citrus-pop", "ocean-chrome", "neon-swirl"]
 
 [[season]]
@@ -86,14 +101,20 @@ effect = "leaves"
 accent = "#d9822b"
 featured = "nails"
 greeting = "Hello, fall"
-hero_word = "golden hour."
-tint = "#d9622b"
+hero_word = "spice"
 surprise = "leaf"
 gift = "acorn"
 pile = "leaves"
 countdown_to = "12-25"
 countdown_text = "until Christmas"
 countdown_cta = "Book your holiday nails early"
+shades = [
+  { name = "Cranberry", color = "#8c1531" },
+  { name = "Pumpkin", color = "#c4500f" },
+  { name = "Espresso", color = "#54291a" },
+  { name = "Olive", color = "#5d6126" },
+  { name = "Plum", color = "#552048" },
+]
 designs = ["maple-leaves", "tortoiseshell", "autumn-plaid", "burgundy-chrome", "pumpkin-french"]
 
 [[season]]
@@ -104,14 +125,20 @@ effect = "snow"
 accent = "#a9cbe8"
 featured = "nails"
 greeting = "Cozy winter rituals"
-hero_word = "winter glow."
-tint = "#9cc4e8"
+hero_word = "sparkle"
 surprise = "snowflake"
 gift = "snowglobe"
 pile = "snow"
 countdown_to = "02-14"
 countdown_text = "until Valentine's Day"
 countdown_cta = "Book your Valentine's nails"
+shades = [
+  { name = "Cherry", color = "#a30d2d" },
+  { name = "Pine", color = "#12503f" },
+  { name = "Midnight", color = "#1b2a57" },
+  { name = "Icicle", color = "#bcd9e8" },
+  { name = "Champagne", color = "#dcc08a" },
+]
 designs = ["icy-chrome", "winter-snowflakes", "peppermint-snow", "midnight-sparkle", "mint-gold"]
 
 
@@ -128,8 +155,7 @@ end = "02-14"
 effect = "hearts"
 accent = "#ff6b8f"
 greeting = "Happy Valentine's Day"
-hero_word = "romance."
-tint = "#e0456f"
+hero_word = "heart"
 surprise = "cupid"
 gift = "envelope"
 gift_title = "A love note for you"
@@ -137,6 +163,13 @@ pile = "hearts"
 countdown_to = "02-14"
 countdown_text = "until Valentine's Day"
 countdown_cta = "Book your Valentine's nails"
+shades = [
+  { name = "Love letter", color = "#c0143c" },
+  { name = "Blush", color = "#f5b8c8" },
+  { name = "Rose", color = "#c23a6a" },
+  { name = "Truffle", color = "#4a2218" },
+  { name = "Berry", color = "#7d1f4a" },
+]
 designs = ["love-letters", "red-chrome", "pink-hearts"]
 
 [[holiday]]
@@ -147,8 +180,7 @@ end = "11-02"
 effect = "embers"
 accent = "#ff8a00"
 greeting = "Happy Halloween"
-hero_word = "enchantment."
-tint = "#ff7a00"
+hero_word = "magic"
 flyby = "witch"
 surprise = "bats"
 gift = "pumpkin"
@@ -157,6 +189,13 @@ pile = "cobwebs"
 countdown_to = "10-31"
 countdown_text = "until Halloween"
 countdown_cta = "Book your Halloween nails"
+shades = [
+  { name = "Pumpkin", color = "#c4500f" },
+  { name = "Witching hour", color = "#2a1740" },
+  { name = "Slime", color = "#b6e01a" },
+  { name = "Vampire", color = "#7d0a12" },
+  { name = "Potion", color = "#5b2a86" },
+]
 designs = ["halloween", "dia-de-muertos"]
 
 [[holiday]]
@@ -167,14 +206,20 @@ end = "12-26"
 effect = "snow"
 accent = "#d4363f"
 greeting = "Happy Holidays from The One Nail Bar"
-hero_word = "holiday glamour."
-tint = "#c8102e"
+hero_word = "joy"
 flyby = "sleigh"
 gift = "box"
 gift_cta = "Book your holiday set"
 countdown_to = "12-25"
 countdown_text = "until Christmas"
 countdown_cta = "Book your holiday nails"
+shades = [
+  { name = "Santa red", color = "#b3122b" },
+  { name = "Pine", color = "#12503f" },
+  { name = "Gold ribbon", color = "#dcc08a" },
+  { name = "Frost", color = "#bcd9e8" },
+  { name = "Silent night", color = "#1b2a57" },
+]
 designs = ["holiday-mix", "christmas-lights", "peppermint-snow", "plaid-sparkle"]
 
 

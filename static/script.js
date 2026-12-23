@@ -37,14 +37,14 @@ const rows = document.querySelectorAll('.hours tbody tr');
 const dayIndex = (new Date().getDay() + 6) % 7; // JS: 0 = Sunday
 if (rows[dayIndex]) rows[dayIndex].classList.add('today');
 
-// ---- Falling effect over the top photo (snow, petals, leaves, sparkles, hearts, embers) ----
+// ---- Falling effect over the top section (snow, petals, leaves, sparkles, hearts, embers) ----
 const FX = {
-  snow: { colors: ['#b9cfe6', '#d6e3f2', '#9fb9d6'], size: [1.5, 4], speed: [18, 50], shape: 'dot', density: 1 },
-  petals: { colors: ['#f7c6d4', '#f4a7bd', '#fde4ec'], size: [5, 9], speed: [20, 45], shape: 'petal', density: 0.55 },
-  leaves: { colors: ['#d9622b', '#b8361c', '#e3a232', '#a8501f'], size: [7, 12], speed: [25, 55], shape: 'leaf', density: 0.45 },
-  sparkles: { colors: ['#e0b860', '#c99a3f', '#f5c46b'], size: [3, 7], speed: [-6, -18], shape: 'star', density: 0.6 },
-  hearts: { colors: ['#ff6b8f', '#d61f4b', '#ffc2d1'], size: [6, 11], speed: [-10, -26], shape: 'heart', density: 0.4 },
-  embers: { colors: ['#ff8a00', '#ffb347', '#a46bff', '#8bff2a'], size: [1.5, 3.5], speed: [-12, -30], shape: 'glow', density: 0.8 },
+  snow: { colors: ['#b9cfe6', '#d6e3f2', '#9fb9d6'], size: [1.5, 4], speed: [18, 50], shape: 'dot', density: 0.4 },
+  petals: { colors: ['#f7c6d4', '#f4a7bd', '#fde4ec'], size: [5, 9], speed: [20, 45], shape: 'petal', density: 0.22 },
+  leaves: { colors: ['#d9622b', '#b8361c', '#e3a232', '#a8501f'], size: [7, 12], speed: [25, 55], shape: 'leaf', density: 0.18 },
+  sparkles: { colors: ['#e0b860', '#c99a3f', '#f5c46b'], size: [3, 7], speed: [-6, -18], shape: 'star', density: 0.3 },
+  hearts: { colors: ['#ff6b8f', '#d61f4b', '#ffc2d1'], size: [6, 11], speed: [-10, -26], shape: 'heart', density: 0.18 },
+  embers: { colors: ['#ff8a00', '#ffb347', '#a46bff', '#8bff2a'], size: [1.5, 3.5], speed: [-12, -30], shape: 'glow', density: 0.35 },
 };
 
 function heroEffect(canvas, kind) {
@@ -83,11 +83,9 @@ function heroEffect(canvas, kind) {
     } else if (fx.shape === 'petal') {
       g.ellipse(0, 0, p.s * 0.55, p.s, 0, 0, Math.PI * 2);
     } else if (fx.shape === 'leaf') {
-      for (let i = 0; i <= 30; i++) {
-        const a = (i / 30) * Math.PI * 2;
-        const r = p.s * (0.6 + 0.4 * Math.abs(Math.cos(a * 2.5)));
-        g.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
-      }
+      g.moveTo(0, p.s * 1.2);
+      g.bezierCurveTo(-p.s, p.s * 0.4, -p.s * 0.65, -p.s * 0.65, 0, -p.s * 1.2);
+      g.bezierCurveTo(p.s * 0.65, -p.s * 0.65, p.s, p.s * 0.4, 0, p.s * 1.2);
     } else if (fx.shape === 'star') {
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
@@ -171,12 +169,50 @@ function pickTheme(data) {
     designs: ids.map((id) => ({ id, ...data.designs[id] })),
     effect: effect === 'none' ? null : effect,
     accent: holiday?.accent ?? season.accent,
-    tint: holiday?.tint ?? holiday?.accent ?? season.tint ?? season.accent,
+    shades: holiday?.shades?.length ? holiday.shades : season.shades,
     greeting: holiday?.greeting ?? season.greeting,
     heroWord: holiday?.hero_word ?? season.hero_word,
     extras: pickExtras(season, holiday),
     title: holiday ? `${holiday.name} \u00b7 ${season.name} collection` : `${season.name} collection`,
   };
+}
+
+// ---- Polish shades: the chosen colour pours down the top section and paints the site ----
+const INK = '#171012';
+const luminance = (hex) => [1, 3, 5]
+  .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+
+function setShade({ name, color }) {
+  const readsOnWhite = 1.05 / (luminance(color) + 0.05) >= 4.5;
+  const root = document.documentElement.style;
+  root.setProperty('--c', color);
+  root.setProperty('--on', readsOnWhite ? '#ffffff' : INK); // text on the shade
+  root.setProperty('--c-text', readsOnWhite ? color : INK); // the shade as text on white
+  document.getElementById('shade-name').textContent = name;
+  document.querySelectorAll('.shades button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shade === color)));
+  window.Pour?.to(color);
+}
+
+function shadePicker(shades) {
+  const box = document.getElementById('shade-box');
+  box.querySelector('.shades').append(...shades.map((s) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.shade = s.color;
+    b.style.setProperty('--s', s.color);
+    b.setAttribute('aria-label', s.name);
+    b.addEventListener('click', () => setShade(s));
+    return b;
+  }));
+  box.hidden = false;
+  setShade(shades[0]);
+  // Gallery photos carry their own shade; go back up to watch it pour.
+  document.querySelectorAll('.look-shade').forEach((b) => b.addEventListener('click', () => {
+    setShade({ name: b.dataset.name, color: b.dataset.shade });
+    window.scrollTo({ top: 0 });
+  }));
 }
 
 // ---- Apply the season everywhere: colours, greeting, headline, falling effect ----
@@ -185,8 +221,8 @@ const theme = themeEl ? pickTheme(JSON.parse(themeEl.textContent)) : null;
 if (theme) {
   const root = document.documentElement;
   root.style.setProperty('--season', theme.accent);
-  root.style.setProperty('--season-tint', theme.tint);
   root.dataset.season = theme.season.id;
+  shadePicker(theme.shades);
   if (theme.holiday) root.dataset.holiday = theme.holiday.id;
   const greet = document.getElementById('season-greeting');
   if (greet && theme.greeting) {
@@ -197,7 +233,7 @@ if (theme) {
   if (word && theme.heroWord) word.textContent = theme.heroWord;
   const link = document.getElementById('season-link');
   if (link) {
-    link.textContent = `See the ${(theme.holiday ?? theme.season).name} collection \u2192`;
+    link.textContent = `See the ${(theme.holiday ?? theme.season).name} collection`;
     link.hidden = false;
   }
   const fx = document.getElementById('hero-fx');
