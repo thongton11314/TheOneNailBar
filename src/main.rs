@@ -21,6 +21,7 @@ struct Content {
     menu: Vec<MenuCategory>,
     drinks: Vec<Drink>,
     policy: Policy,
+    collection: Vec<Collection>,
     gallery: Vec<Photo>,
     lash_styles: Vec<LashStyle>,
     waxing: Waxing,
@@ -120,12 +121,33 @@ struct Waxing {
     highlights: Vec<String>,
 }
 
+/// A group of gallery photos that visitors can filter by.
+#[derive(Deserialize)]
+struct Collection {
+    id: String,
+    name: String,
+    /// Seasons and holidays that move this group to the front.
+    #[serde(default)]
+    when: Vec<String>,
+}
+
 #[derive(Deserialize)]
 struct Photo {
     file: String,
+    name: String,
+    shape: String,
+    #[serde(rename = "in")]
+    groups: Vec<String>,
     alt: String,
     shade: String,
     shade_name: String,
+}
+
+impl Photo {
+    /// "nails-01.jpg" -> "nails-01", used in links to a single photo.
+    fn id(&self) -> &str {
+        self.file.split('.').next().unwrap_or(&self.file)
+    }
 }
 
 /// A menu row with both prices already formatted.
@@ -330,6 +352,20 @@ fn build(out_dir: &Path) -> Result<(), String> {
 
     for p in &c.gallery {
         seasons::hex_color(&p.shade).map_err(|e| format!("content/salon.toml: {}: {e}", p.file))?;
+        if !Path::new("static/assets/gallery").join(&p.file).exists() {
+            return Err(format!("content/salon.toml: {} is not in static/assets/gallery/", p.file));
+        }
+        if p.groups.is_empty() {
+            return Err(format!("content/salon.toml: {} needs at least one collection", p.file));
+        }
+        if let Some(g) = p.groups.iter().find(|g| !c.collection.iter().any(|k| k.id == **g)) {
+            return Err(format!("content/salon.toml: {}: unknown collection \"{g}\"", p.file));
+        }
+    }
+    for k in &c.collection {
+        if let Some(w) = k.when.iter().find(|w| !theme.has_id(w)) {
+            return Err(format!("content/salon.toml: collection {}: unknown season \"{w}\"", k.id));
+        }
     }
     for l in &c.lash_styles {
         if !["classic", "hybrid", "volume"].contains(&l.id.as_str()) {
@@ -460,6 +496,8 @@ mod tests {
         assert!(html.contains(r#""christmas""#) && html.contains("theme-data") && html.contains("hero-fx"));
         assert!(html.contains("hero-pour") && html.contains(r##""color":"#a30d2d""##) && html.contains(r##"data-shade="#0b7463""##));
         assert!(dir.join("pour.js").exists());
+        assert!(html.contains(r#"data-filter="christmas""#) && html.contains(r#"id="look-nails-34""#));
+        assert!(dir.join("assets/gallery/nails-34.jpg").exists() && dir.join("gallery.js").exists());
         // JSON-LD must be valid enough to contain the business type and price range.
         assert!(html.contains(r#""@type":"NailSalon""#) && html.contains(r#""priceRange":"$$""#));
     }

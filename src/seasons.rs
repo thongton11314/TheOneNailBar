@@ -150,6 +150,11 @@ impl Seasons {
         Ok(s)
     }
 
+    /// Whether `id` is one of the seasons or holidays.
+    pub fn has_id(&self, id: &str) -> bool {
+        self.season.iter().any(|s| s.id == id) || self.holiday.iter().any(|h| h.id == id)
+    }
+
     fn check(&self) -> Result<(), String> {
         let mut ids = HashSet::new();
         for d in &self.design {

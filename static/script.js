@@ -208,11 +208,6 @@ function shadePicker(shades) {
   }));
   box.hidden = false;
   setShade(shades[0]);
-  // Gallery photos carry their own shade; go back up to watch it pour.
-  document.querySelectorAll('.look-shade').forEach((b) => b.addEventListener('click', () => {
-    setShade({ name: b.dataset.name, color: b.dataset.shade });
-    window.scrollTo({ top: 0 });
-  }));
 }
 
 // ---- Apply the season everywhere: colours, greeting, headline, falling effect ----

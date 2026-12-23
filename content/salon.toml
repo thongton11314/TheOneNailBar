@@ -251,65 +251,305 @@ items = [
   "We reserve the right to refuse service to anyone.",
 ]
 
-# Gallery photos live in static/assets/gallery/. `shade` is the main polish colour
-# in the photo (#rrggbb): tapping its polish chip pours that colour over the site.
+# The nail collection. Visitors filter it by these groups, in this order.
+# `when` lists the seasons or holidays (ids from content/seasons.toml) during
+# which a group moves to the front, with its photos first.
+[[collection]]
+id = "christmas"
+name = "Christmas & winter"
+when = ["christmas"]
+[[collection]]
+id = "halloween"
+name = "Halloween"
+when = ["halloween"]
+[[collection]]
+id = "french"
+name = "French & ombré"
+[[collection]]
+id = "flowers"
+name = "Flowers"
+when = ["spring"]
+[[collection]]
+id = "art"
+name = "Bold art"
+when = ["summer"]
+[[collection]]
+id = "sparkle"
+name = "Sparkle"
+
+# Photos live in static/assets/gallery/ (portrait, 4:5, about 900x1125) and show
+# in this order. Only use photos of sets done at the salon. `in` lists the groups
+# above that the photo belongs to. `shade` is the main polish colour in the photo
+# (#rrggbb): "Wear this shade" pours that colour over the site.
 [[gallery]]
-file = "nails-01.jpg"
-alt = "Autumn nail art with gold swirls and leaves"
-shade_name = "Garnet"
-shade = "#8c2318"
+file = "nails-24.jpg"
+name = "Crystal V French"
+shape = "Stiletto"
+in = ["french", "sparkle"]
+alt = "White V-shaped French stiletto nails with crystals at the base"
+shade_name = "Bridal white"
+shade = "#f7f2f0"
+[[gallery]]
+file = "nails-32.jpg"
+name = "Rainbow butterfly"
+shape = "Almond"
+in = ["art", "french"]
+alt = "Hand-painted rainbow butterfly wing nails"
+shade_name = "Butterfly blue"
+shade = "#1f8fd0"
+[[gallery]]
+file = "nails-30.jpg"
+name = "Red hibiscus"
+shape = "Coffin"
+in = ["flowers"]
+alt = "Red and nude coffin nails with hibiscus flowers"
+shade_name = "Hibiscus"
+shade = "#e01512"
+[[gallery]]
+file = "nails-31.jpg"
+name = "Pink swirl"
+shape = "Stiletto"
+in = ["art"]
+alt = "Pink stiletto nails with nude swirls"
+shade_name = "Bubblegum"
+shade = "#f3a6cf"
+[[gallery]]
+file = "nails-29.jpg"
+name = "White blossom French"
+shape = "Square"
+in = ["flowers", "french"]
+alt = "White French nails with 3D pink flowers and gold vines"
+shade_name = "Blossom"
+shade = "#f6c3d0"
+[[gallery]]
+file = "nails-09.jpg"
+name = "Mint and gold French"
+shape = "Square"
+in = ["french", "sparkle"]
+alt = "Mint shimmer nails with a raised gold French outline"
+shade_name = "Deep mint"
+shade = "#0b7463"
+[[gallery]]
+file = "nails-27.jpg"
+name = "Red ombré"
+shape = "Coffin"
+in = ["french"]
+alt = "Long coffin nails fading from pink to deep red"
+shade_name = "Red velvet"
+shade = "#8e0f12"
 [[gallery]]
 file = "nails-02.jpg"
+name = "Rhinestone tips"
+shape = "Coffin"
+in = ["sparkle", "french"]
 alt = "Nude nails with sparkling rhinestone tips"
 shade_name = "Ballet"
 shade = "#f2b3c1"
 [[gallery]]
-file = "nails-03.jpg"
-alt = "Stiletto nails with red drip design"
-shade_name = "Berry"
-shade = "#8f1238"
+file = "nails-25.jpg"
+name = "Classic white French"
+shape = "Coffin"
+in = ["french"]
+alt = "Long coffin nails with crisp white French tips"
+shade_name = "Milk white"
+shade = "#efece9"
+[[gallery]]
+file = "nails-10.jpg"
+name = "Cocoa blossom"
+shape = "Square"
+in = ["flowers"]
+alt = "Brown and nude nails with crackle texture, gems and 3D flowers"
+shade_name = "Cocoa"
+shade = "#54291a"
+[[gallery]]
+file = "nails-28.jpg"
+name = "Red outline and blush"
+shape = "Almond"
+in = ["art", "french"]
+alt = "Blush red nails with dark red outlines and curves"
+shade_name = "Blush red"
+shade = "#b8272a"
+[[gallery]]
+file = "nails-07.jpg"
+name = "Blue stone and gold"
+shape = "Almond"
+in = ["flowers", "art"]
+alt = "Almond nails with blue stone, white French tips and a 3D flower"
+shade_name = "Lake blue"
+shade = "#1c5f96"
+[[gallery]]
+file = "nails-34.jpg"
+name = "Confetti tips"
+shape = "Coffin"
+in = ["sparkle", "french"]
+alt = "Milky nails with clear tips full of opal confetti"
+shade_name = "Opal"
+shade = "#d9c6dc"
+[[gallery]]
+file = "nails-23.jpg"
+name = "Garnet ribbon"
+shape = "Square"
+in = ["french", "art"]
+alt = "Clear pink nails with garnet ribbon lines and white tips"
+shade_name = "Garnet ribbon"
+shade = "#5e1220"
+[[gallery]]
+file = "nails-26.jpg"
+name = "Red French with gold"
+shape = "Square"
+in = ["french"]
+alt = "Deep red French tips with a gold line accent"
+shade_name = "Brick"
+shade = "#7d1a12"
+[[gallery]]
+file = "nails-33.jpg"
+name = "Red and black marble"
+shape = "Almond"
+in = ["halloween", "art"]
+alt = "Black almond nails with red shimmer marble"
+shade_name = "Lava"
+shade = "#a3121c"
+[[gallery]]
+file = "nails-13.jpg"
+name = "Christmas mix"
+shape = "Short square"
+in = ["christmas"]
+alt = "Short Christmas nails with a Santa hat, snowflake, peppermint and reindeer"
+shade_name = "Tinsel green"
+shade = "#0f6a3f"
+[[gallery]]
+file = "nails-14.jpg"
+name = "Holly and Santa hat"
+shape = "Almond"
+in = ["christmas"]
+alt = "Almond nails with holly, a Santa hat, snowflakes and candy cane stripes"
+shade_name = "Holly"
+shade = "#12492f"
+[[gallery]]
+file = "nails-15.jpg"
+name = "Red plaid gift"
+shape = "Almond"
+in = ["christmas"]
+alt = "Red plaid and snowflake nails with a silver bow"
+shade_name = "Ribbon red"
+shade = "#c4161f"
+[[gallery]]
+file = "nails-16.jpg"
+name = "Pink candy cane"
+shape = "Coffin"
+in = ["christmas", "french"]
+alt = "Long pink and white nails with candy cane swirls and snowflakes"
+shade_name = "Peppermint pink"
+shade = "#f08f8a"
+[[gallery]]
+file = "nails-17.jpg"
+name = "Royal blue gift wrap"
+shape = "Square"
+in = ["christmas", "french"]
+alt = "Royal blue nails with sweater texture, ribbon bows and snowflakes"
+shade_name = "Royal blue"
+shade = "#1d2a86"
+[[gallery]]
+file = "nails-18.jpg"
+name = "Ho Ho Ho"
+shape = "Square"
+in = ["christmas"]
+alt = "Red and white nails with peppermints, Santa hats and Ho Ho Ho lettering"
+shade_name = "Santa red"
+shade = "#c0142c"
+[[gallery]]
+file = "nails-12.jpg"
+name = "Peppermint snowflake"
+shape = "Square"
+in = ["christmas"]
+alt = "Red and white holiday nails with snowflakes"
+shade_name = "Candy red"
+shade = "#b3122b"
+[[gallery]]
+file = "nails-11.jpg"
+name = "Holiday plaid"
+shape = "Square"
+in = ["christmas", "sparkle"]
+alt = "Holiday plaid and candy cane nail art"
+shade_name = "Pine plaid"
+shade = "#1f5a3a"
+[[gallery]]
+file = "nails-19.jpg"
+name = "Nordic snowflake"
+shape = "Square"
+in = ["christmas"]
+alt = "White nails with black Nordic snowflakes and blue foil"
+shade_name = "Snowdrift"
+shade = "#f1ece4"
+[[gallery]]
+file = "nails-21.jpg"
+name = "Black sweater knit"
+shape = "Coffin"
+in = ["christmas"]
+alt = "Pink and black nails with sweater texture, snowflakes and stripes"
+shade_name = "Charcoal knit"
+shade = "#3a3b40"
+[[gallery]]
+file = "nails-22.jpg"
+name = "Midnight snowflake"
+shape = "Coffin"
+in = ["christmas", "french"]
+alt = "Black nails with white snowflakes and black French tips"
+shade_name = "Midnight"
+shade = "#15151a"
+[[gallery]]
+file = "nails-20.jpg"
+name = "Glitter Christmas hearts"
+shape = "Coffin"
+in = ["christmas", "sparkle"]
+alt = "Rose gold glitter nails with red and green hearts"
+shade_name = "Rose glitter"
+shade = "#a8705f"
+[[gallery]]
+file = "nails-08.jpg"
+name = "Christmas lights"
+shape = "Almond"
+in = ["christmas"]
+alt = "Christmas light bulb nails in red, green, blue and yellow"
+shade_name = "Emerald"
+shade = "#0b7a35"
+[[gallery]]
+file = "nails-01.jpg"
+name = "Stars and gold swirls"
+shape = "Almond"
+in = ["christmas", "art"]
+alt = "Red and gold swirl nails with stars on frosted green"
+shade_name = "Garnet"
+shade = "#8c2318"
 [[gallery]]
 file = "nails-04.jpg"
+name = "Ruby web"
+shape = "Almond"
+in = ["halloween"]
 alt = "Red and black ombré nails with white web art"
 shade_name = "Ruby web"
 shade = "#b0141c"
 [[gallery]]
 file = "nails-05.jpg"
+name = "Sugar skull"
+shape = "Square"
+in = ["halloween", "art"]
 alt = "Sugar skull nail art in bold colors"
 shade_name = "Marigold"
 shade = "#f08a1d"
 [[gallery]]
 file = "nails-06.jpg"
+name = "Neon fright night"
+shape = "Stiletto"
+in = ["halloween"]
 alt = "Neon green and black Halloween nail art"
 shade_name = "Neon lime"
 shade = "#b6e01a"
 [[gallery]]
-file = "nails-07.jpg"
-alt = "Almond nails with blue chrome and white French tips"
-shade_name = "Lake blue"
-shade = "#1c5f96"
-[[gallery]]
-file = "nails-08.jpg"
-alt = "Jewel-tone cat-eye nails in red, green and blue"
-shade_name = "Emerald"
-shade = "#0b7a35"
-[[gallery]]
-file = "nails-09.jpg"
-alt = "Mint ombré nails with gold French outline"
-shade_name = "Deep mint"
-shade = "#0b7463"
-[[gallery]]
-file = "nails-10.jpg"
-alt = "Neutral nails with sweater texture and flower accent"
-shade_name = "Cocoa"
-shade = "#54291a"
-[[gallery]]
-file = "nails-11.jpg"
-alt = "Holiday plaid and candy cane nail art"
-shade_name = "Pine plaid"
-shade = "#1f5a3a"
-[[gallery]]
-file = "nails-12.jpg"
-alt = "Red and white holiday nails with snowflakes"
-shade_name = "Candy red"
-shade = "#b3122b"
+file = "nails-03.jpg"
+name = "Red drip"
+shape = "Stiletto"
+in = ["halloween"]
+alt = "Stiletto nails with red drip design"
+shade_name = "Berry"
+shade = "#8f1238"
