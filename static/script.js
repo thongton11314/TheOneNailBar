@@ -1,5 +1,8 @@
 document.documentElement.classList.add('js');
 
+// The "?v=..." of this file, passed on to the scripts it loads, so they update together.
+const VERSION = new URL(document.currentScript.src).search;
+
 // Mobile menu toggle
 const toggle = document.querySelector('.nav-toggle');
 const nav = document.getElementById('site-nav');
@@ -235,12 +238,12 @@ if (theme) {
   if (fx && theme.effect) heroEffect(fx, theme.effect);
   const booking = document.querySelector('.hero .btn-gold')?.href ?? '#';
   const data = JSON.parse(themeEl.textContent);
-  const startDelights = () => import('./delight.js').then((m) => m.startDelights(theme, data, { booking })).catch(() => {});
+  const startDelights = () => import(`./delight.js${VERSION}`).then((m) => m.startDelights(theme, data, { booking })).catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(startDelights, { timeout: 2000 });
   else setTimeout(startDelights, 800);
   const hero = document.querySelector('.hero');
   if (hero && theme.extras.flyby) {
-    import('./flyby.js').then((m) => { window.flyby = m.startFlyby(hero, { kind: theme.extras.flyby }); }).catch(() => {});
+    import(`./flyby.js${VERSION}`).then((m) => { window.flyby = m.startFlyby(hero, { kind: theme.extras.flyby }); }).catch(() => {});
   }
 }
 
@@ -339,7 +342,7 @@ if (stage && theme) {
     if (!entry.isIntersecting) return;
     load.disconnect();
     try {
-      const { mountStudio } = await import('./studio3d.js');
+      const { mountStudio } = await import(`./studio3d.js${VERSION}`);
       const labels = Object.fromEntries(serviceButtons.map((b) => [b.dataset.service, b]));
       studio = mountStudio(document.getElementById('hand3d'), {
         labels,

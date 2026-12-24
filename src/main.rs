@@ -185,6 +185,8 @@ struct IndexPage<'a> {
     json_ld: String,
     waxing: Vec<WaxPrice<'a>>,
     theme_json: String,
+    /// Added to script and style addresses, so browsers fetch them again after a change.
+    version: String,
 }
 
 /// Parses a price such as "45" or "45+" into (amount, starts_at).
@@ -291,6 +293,24 @@ fn build_json_ld(c: &Content) -> String {
         json_str(&s.instagram),
         json_str(&s.yelp),
     )
+}
+
+/// A short fingerprint of the styles and scripts. Browsers and Cloudflare keep
+/// those files for hours, so without it a new page can run with old styles.
+fn code_version(dir: &Path) -> io::Result<String> {
+    let mut files: Vec<_> = fs::read_dir(dir)?
+        .map(|e| e.map(|e| e.path()))
+        .collect::<io::Result<_>>()?;
+    files.retain(|p| p.extension().is_some_and(|e| e == "css" || e == "js"));
+    files.sort();
+    // FNV-1a
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for file in files {
+        for byte in fs::read(file)? {
+            hash = (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+    Ok(format!("{hash:016x}"))
 }
 
 fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
@@ -408,6 +428,7 @@ fn build(out_dir: &Path) -> Result<(), String> {
         json_ld: build_json_ld(&c),
         waxing,
         theme_json: theme.to_json(json_str),
+        version: code_version(Path::new("static")).map_err(|e| format!("reading static/: {e}"))?,
         c: &c,
     };
     let html = page.render().map_err(|e| format!("rendering page: {e}"))?;
@@ -496,6 +517,10 @@ mod tests {
         assert!(html.contains(r#""christmas""#) && html.contains("theme-data") && html.contains("hero-fx"));
         assert!(html.contains("hero-pour") && html.contains(r##""color":"#a30d2d""##) && html.contains(r##"data-shade="#0b7463""##));
         assert!(dir.join("pour.js").exists());
+        let version = code_version(Path::new("static")).unwrap();
+        for file in ["styles.css", "pour.js", "script.js", "gallery.js"] {
+            assert!(html.contains(&format!("\"{file}?v={version}\"")), "{file} needs a version");
+        }
         assert!(html.contains(r#"data-filter="christmas""#) && html.contains(r#"id="look-nails-34""#));
         assert!(dir.join("assets/gallery/nails-34.jpg").exists() && dir.join("gallery.js").exists());
         // JSON-LD must be valid enough to contain the business type and price range.

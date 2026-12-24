@@ -71,30 +71,45 @@
     $('viewer-shape').textContent = current.dataset.shape;
     $('viewer-shade').style.setProperty('--s', current.dataset.shade);
     $('viewer-share').textContent = 'Share this look';
-    history.replaceState(null, '', `#${current.id}`);
+    history.replaceState(history.state, '', `#${current.id}`);
     new Image().src = list[(at + 1) % list.length].href;
   }
   function open(look) {
     list = matching();
+    if (!list.includes(look)) list = looks;
     if (!viewer.open) viewer.showModal();
     document.documentElement.classList.add('viewer-open');
     viewer.scrollTop = 0;
     show(list.indexOf(look));
   }
+  // Opening a photo adds a step to the browser's history, so the phone's own
+  // back button or swipe also returns to the collection.
   viewer.addEventListener('close', () => {
     document.documentElement.classList.remove('viewer-open');
-    history.replaceState(null, '', location.pathname + location.search);
+    if (history.state?.look) history.back();
+    else if (location.hash.startsWith('#look-')) history.replaceState(null, '', location.pathname + location.search);
     if (current?.hidden) { expanded = true; render(); }
     current?.focus();
+  });
+  window.addEventListener('popstate', () => {
+    const look = looks.find((l) => `#${l.id}` === location.hash);
+    if (look) open(look);
+    else {
+      if (viewer.open) viewer.close();
+      history.scrollRestoration = 'auto';
+    }
   });
   grid.addEventListener('click', (e) => {
     const look = e.target.closest('.look');
     if (!look || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
+    history.scrollRestoration = 'manual'; // stay at this photo when coming back
+    history.pushState({ look: true }, '', `#${look.id}`);
     open(look);
   });
   $('viewer-prev').addEventListener('click', () => show(at - 1));
   $('viewer-next').addEventListener('click', () => show(at + 1));
+  $('viewer-back').addEventListener('click', () => viewer.close());
   $('viewer-close').addEventListener('click', () => viewer.close());
   viewer.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') show(at - 1);
