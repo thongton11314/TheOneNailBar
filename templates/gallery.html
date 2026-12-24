@@ -1,0 +1,21 @@
+{% extends "page.html" %}
+{% block title %}Nail Art & Design Gallery in Aubrey, TX | {{ c.salon.name }}{% endblock %}
+{% block og_title %}Nail Art & Design Gallery in Aubrey, TX | {{ c.salon.name }}{% endblock %}
+{% block path %}gallery{% endblock %}
+{% block og_path %}gallery{% endblock %}
+{% block description %}Browse {{ c.gallery.len() }} nail sets done at {{ c.salon.name }} in Aubrey, TX: French and ombré, flowers, bold art, sparkle, Christmas and Halloween nails.{% endblock %}
+{% block og_image %}gallery/{{ c.gallery[0].file }}{% endblock %}
+{% block scripts %}
+  <script src="gallery.js?v={{ version }}"></script>{% endblock %}
+{% block content %}
+    <section class="section page-top dark">
+      <div class="container">
+        <h1 class="section-title center">Nail art from our Aubrey salon</h1>
+        <p class="section-sub center">{{ c.gallery.len() }} sets, all done at {{ c.salon.name }}. Tap a photo for a closer look, then show it to your technician. See <a href="services">services and prices</a>.</p>
+        {% include "parts/gallery.html" %}
+        <p class="center gallery-cta">
+          <a class="btn btn-line" href="{{ c.salon.instagram }}" target="_blank" rel="noopener">See more on Instagram</a>
+        </p>
+      </div>
+    </section>
+{% endblock %}

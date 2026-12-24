@@ -1,0 +1,39 @@
+<nav class="menu-tabs" aria-label="Service categories">
+          {%- for cat in menu %}
+          <a href="#{{ cat.id }}">{{ cat.name }}</a>
+          {%- endfor %}
+        </nav>
+        <div class="menu-grid">
+          {%- for cat in menu %}
+          <article class="menu-card" id="{{ cat.id }}">
+            <h3>{{ cat.name }}</h3>
+            {%- if intros %}{% if let Some(t) = cat.intro %}
+            <p class="menu-intro">{{ t }}</p>
+            {%- endif %}{% endif %}
+            <div class="price-head"><span></span><span>Cash</span><span>Card</span></div>
+            <ul class="price-list">
+              {%- for row in cat.rows %}
+              <li><span class="item">{{ row.name }}{% if let Some(t) = row.text %}<small>{{ t }}</small>{% endif %}</span><span class="cash">{{ row.cash }}</span><span class="card">{{ row.card }}</span></li>
+              {%- endfor %}
+            </ul>
+          </article>
+          {%- endfor %}
+        </div>
+        <div class="menu-notes">
+          <div class="note-card">
+            <h3>Drinks menu <small>21+ with ID</small></h3>
+            <ul>
+              {%- for d in c.drinks %}
+              <li><strong>{{ d.name }}</strong> {{ d.text }}</li>
+              {%- endfor %}
+            </ul>
+          </div>
+          <details class="note-card policy">
+            <summary><h3>Salon policy</h3></summary>
+            <ul>
+              {%- for p in c.policy.items %}
+              <li>{{ p }}</li>
+              {%- endfor %}
+            </ul>
+          </details>
+        </div>
