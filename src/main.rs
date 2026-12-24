@@ -695,7 +695,7 @@ mod tests {
         // Design ideas are labeled and never listed as the salon's work.
         for page in ["index", "gallery"] {
             let sub = fs::read_to_string(dir.join(format!("{page}.html"))).unwrap();
-            assert_eq!(sub.matches("gallery/idea-").count(), 2 * sub.matches(">Design idea</span>").count(), "{page}");
+            assert_eq!(sub.matches("gallery/idea-").count(), 2 * sub.matches(">Design sample</span>").count(), "{page}");
         }
         assert!(!llms.contains("idea-") && !html.contains("theonenailbaraubrey.com/assets/gallery/idea-"));
         let poppy = fs::read_to_string(dir.join(".well-known/poppy.json")).unwrap();
