@@ -193,13 +193,16 @@ function setShade({ name, color }) {
   root.setProperty('--c', color);
   root.setProperty('--on', readsOnWhite ? '#ffffff' : INK); // text on the shade
   root.setProperty('--c-text', readsOnWhite ? color : INK); // the shade as text on white
-  document.getElementById('shade-name').textContent = name;
+  const label = document.getElementById('shade-name'); // only on the home page
+  if (label) label.textContent = name;
   document.querySelectorAll('.shades button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shade === color)));
   window.Pour?.to(color);
 }
 
 function shadePicker(shades) {
+  setShade(shades[0]);
   const box = document.getElementById('shade-box');
+  if (!box) return;
   box.querySelector('.shades').append(...shades.map((s) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -210,7 +213,6 @@ function shadePicker(shades) {
     return b;
   }));
   box.hidden = false;
-  setShade(shades[0]);
 }
 
 // ---- Apply the season everywhere: colours, greeting, headline, falling effect ----
@@ -236,12 +238,13 @@ if (theme) {
   }
   const fx = document.getElementById('hero-fx');
   if (fx && theme.effect) heroEffect(fx, theme.effect);
+  const hero = document.querySelector('.hero');
   const booking = document.querySelector('.hero .btn-gold')?.href ?? '#';
   const data = JSON.parse(themeEl.textContent);
   const startDelights = () => import(`./delight.js${VERSION}`).then((m) => m.startDelights(theme, data, { booking })).catch(() => {});
-  if ('requestIdleCallback' in window) requestIdleCallback(startDelights, { timeout: 2000 });
+  if (!hero) { /* the extras belong to the home page */ }
+  else if ('requestIdleCallback' in window) requestIdleCallback(startDelights, { timeout: 2000 });
   else setTimeout(startDelights, 800);
-  const hero = document.querySelector('.hero');
   if (hero && theme.extras.flyby) {
     import(`./flyby.js${VERSION}`).then((m) => { window.flyby = m.startFlyby(hero, { kind: theme.extras.flyby }); }).catch(() => {});
   }

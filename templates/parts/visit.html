@@ -1,0 +1,28 @@
+<div class="container visit-grid">
+        <div>
+          {% if own_page %}<h1 class="section-title">Visit us in Aubrey, Texas</h1>{% else %}<h2 class="section-title">Reserve your moment</h2>{% endif %}
+          <address>
+            {{ c.salon.street }}<br>
+            {{ c.salon.city_line }}
+          </address>
+          <p class="contact-lines">
+            <a href="tel:{{ c.salon.phone_tel }}">{{ c.salon.phone_display }}</a><br>
+            <a href="mailto:{{ c.salon.email }}">{{ c.salon.email }}</a>
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve now</a>
+            <a class="btn btn-line" href="{{ c.salon.maps_url }}" target="_blank" rel="noopener">Get directions</a>
+          </div>
+          {% if own_page %}<h2 class="hours-title">Business hours</h2>{% else %}<h3 class="hours-title">Business hours</h3>{% endif %}
+          <table class="hours">
+            <tbody>
+              {%- for h in hours %}
+              <tr><th>{{ h.day }}</th><td>{{ h.display }}</td></tr>
+              {%- endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="map">
+          <iframe title="Map to {{ c.salon.name }}" src="{{ maps_embed_url }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>

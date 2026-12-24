@@ -5,18 +5,10 @@
 const ORIGIN = 'https://thongton11314.github.io/TheOneNailBar';
 const HOST = 'theonenailbaraubrey.com';
 
-// Pages of the old WordPress site, and where their content is now.
-const OLD_PAGES = {
-  '/services': '/#services',
-  '/gallery': '/#gallery',
-  '/about-us': '/#about',
-  '/contact-us': '/#visit',
-  '/sitemap_index.xml': '/sitemap.xml',
-};
-
-// Pages the salon's QR codes, app and text messages link to. The site has them
-// without a slash at the end, so an address with one is sent there.
-const SLASH = /^\/(qr-code|privacy-policy|terms-of-service)\/+$/;
+// Pages the site has without a slash at the end, so an address with one is sent
+// there. The first four are the old WordPress pages that search engines know;
+// the salon's QR codes, app and text messages link to the others.
+const SLASH = /^\/(services|gallery|about-us|contact-us|qr-code|privacy-policy|terms-of-service)\/+$/;
 
 export default {
   async fetch(request) {
@@ -27,8 +19,7 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     }
-    const old = OLD_PAGES[url.pathname.replace(/\/+$/, '')];
-    if (old) return Response.redirect(url.origin + old, 302);
+    if (url.pathname === '/sitemap_index.xml') return Response.redirect(`${url.origin}/sitemap.xml`, 301);
     const slash = url.pathname.match(SLASH);
     if (slash) return Response.redirect(`${url.origin}/${slash[1]}${url.search}`, 301);
 
@@ -38,9 +29,10 @@ export default {
       if (value) headers.set(name, value);
     }
     const page = await fetch(ORIGIN + url.pathname, { method: request.method, headers, redirect: 'manual' });
-    // Any other address that doesn't exist goes to the home page.
+    // Any other address that doesn't exist goes to the home page. The query is
+    // kept, because Google Ads puts its click ID there.
     if (page.status === 404 && request.headers.get('accept')?.includes('text/html')) {
-      return Response.redirect(`${url.origin}/`, 302);
+      return Response.redirect(`${url.origin}/${url.search}`, 302);
     }
     return page;
   },

@@ -1,0 +1,11 @@
+{% extends "page.html" %}
+{% block title %}Hours, Directions & Contact | {{ c.salon.name }}, Aubrey, TX{% endblock %}
+{% block og_title %}Hours, Directions & Contact | {{ c.salon.name }}, Aubrey, TX{% endblock %}
+{% block path %}contact-us{% endblock %}
+{% block og_path %}contact-us{% endblock %}
+{% block description %}Visit {{ c.salon.name }} at {{ c.salon.street }}, {{ c.salon.city_line }}. See our hours, get directions, book online or call {{ c.salon.phone_display }}.{% endblock %}
+{% block content %}
+    <section id="visit" class="section page-top">
+      {% include "parts/visit.html" %}
+    </section>
+{% endblock %}

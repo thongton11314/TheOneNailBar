@@ -1,0 +1,39 @@
+<div class="look-filters" role="group" aria-label="Filter the collection">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          {%- for k in c.collection %}
+          <button type="button" data-filter="{{ k.id }}" data-when="{{ k.when.join(" ") }}" aria-pressed="false">{{ k.name }}</button>
+          {%- endfor %}
+        </div>
+        <p class="sr-only" id="look-status" role="status"></p>
+        <div class="gallery-grid">
+          {%- for p in c.gallery %}
+          <a class="look" id="look-{{ p.id() }}" href="assets/gallery/{{ p.file }}" data-in="{{ p.groups.join(" ") }}" data-shape="{{ p.shape }}" data-shade="{{ p.shade }}" data-shade-name="{{ p.shade_name }}">
+            <span class="look-photo"><img src="assets/gallery/{{ p.file }}" alt="{{ p.alt }}" loading="lazy" width="720" height="900"></span>
+            <span class="look-name">{{ p.name }}</span>
+          </a>
+          {%- endfor %}
+        </div>
+        <p class="center look-more"><button type="button" class="btn btn-line" id="look-more" hidden></button></p>
+        <dialog class="look-viewer" id="look-viewer" aria-labelledby="viewer-name">
+          <div class="viewer-bar">
+            <button type="button" id="viewer-back"><span aria-hidden="true">&#8249;</span> Back to the collection</button>
+            <button type="button" id="viewer-close" aria-label="Close">&times;</button>
+          </div>
+          <div class="viewer-inner">
+            <div class="viewer-photo"><img id="viewer-img" alt=""></div>
+            <div class="viewer-copy">
+              <p class="viewer-count" id="viewer-count"></p>
+              <h3 id="viewer-name" tabindex="-1" autofocus></h3>
+              <p class="viewer-text" id="viewer-text"></p>
+              <p class="viewer-shape">Shape: <span id="viewer-shape"></span></p>
+              <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Book this look</a>
+              <p class="viewer-note">Show this photo to your technician. The price depends on length and design.</p>
+              <div class="viewer-extras">
+                <button type="button" id="viewer-shade"><span class="chip" aria-hidden="true"></span><span>Wear this shade</span></button>
+                <button type="button" id="viewer-share">Share this look</button>
+              </div>
+            </div>
+            <button type="button" class="viewer-nav viewer-prev" id="viewer-prev" aria-label="Previous look">&#8249;</button>
+            <button type="button" class="viewer-nav viewer-next" id="viewer-next" aria-label="Next look">&#8250;</button>
+          </div>
+        </dialog>
