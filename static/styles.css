@@ -518,6 +518,7 @@ address { font-style: normal; font-size: 1.3rem; line-height: 1.5; margin-bottom
 .page-actions { justify-content: center; margin: 0 0 3rem; }
 .page-end { margin: 3.5rem 0 0; }
 .menu-intro { color: var(--soft); margin: 0 0 1.2rem; }
-.lash-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2.6rem; }
-.lash-list li { border-top: 1px solid var(--leaf); padding-top: 1.4rem; }
-.lash-list p { color: var(--soft); margin: 0; }
+.menu-card h4 { font: 400 1.5rem/1.2 var(--serif); margin: 1.8rem 0 .4rem; }
+.lash-list { list-style: none; margin: 0 0 1rem; padding: 0; }
+.lash-list li { padding: .8rem 0; border-top: 1px solid var(--rule); color: var(--soft); }
+.lash-list strong { display: block; font-weight: 500; color: var(--ink); }
