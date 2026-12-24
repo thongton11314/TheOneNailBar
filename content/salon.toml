@@ -598,109 +598,108 @@ shade = "#8f1238"
 # with a "Design idea" label. An [[ideas.look]] has the same fields as [[gallery]]. When
 # the salon has done one of these sets, add the real photo to [[gallery]] and delete
 # the idea here.
-# Waiting for approval and for a nail tech to confirm the designs. Uncomment to show them.
-# [[ideas]]
-# name = "Design ideas"
-# [[ideas.look]]
-# file = "idea-soft-french.jpg"
-# name = "Soft micro French"
-# shape = "Almond"
-# in = ["wedding"]
-# alt = "Sheer pink nails with a thin white French tip"
-# moment = "The morning"
-# story = "The dress still hangs by the window. Sheer pink and a fine edge of white, like the quiet hour before anyone knocks."
-# shade_name = "Sheer pink"
-# shade = "#efc9bd"
-# [[ideas.look]]
-# file = "idea-milky-white.jpg"
-# name = "Milky white"
-# shape = "Almond"
-# in = ["wedding"]
-# alt = "Glossy milky white nails with no art"
-# moment = "The veil"
-# story = "This is the color of daylight through a veil, in the breath before it is lifted. One soft white, from the first finger to the last."
-# shade_name = "Milky white"
-# shade = "#f3e9e3"
-# [[ideas.look]]
-# file = "idea-pearl.jpg"
-# name = "Pearl accents"
-# shape = "Almond"
-# in = ["wedding"]
-# alt = "Soft nude nails with one small pearl each and a pearl arc on the ring finger"
-# moment = "The heirloom"
-# story = "A strand of pearls, handed from mother to daughter and worn again for one day. A single pearl on each nail, and a tiny necklace on the ring finger."
-# shade_name = "Soft nude"
-# shade = "#efd8cf"
-# [[ideas.look]]
-# file = "idea-something-blue.jpg"
-# name = "Something blue"
-# shape = "Almond"
-# in = ["wedding"]
-# alt = "Sheer pink French nails with one small blue gem on the ring finger"
-# moment = "The secret"
-# story = "Something old, something new, something borrowed. The blue is one small stone on the ring finger, for whoever knows to look."
-# shade_name = "Dusty blue"
-# shade = "#a9bfd6"
-# [[ideas.look]]
-# file = "idea-glazed.jpg"
-# name = "Light pearl chrome"
-# shape = "Almond"
-# in = ["wedding"]
-# alt = "Pale pink nails with a light pearl chrome shine"
-# moment = "The last light"
-# story = "After the ceremony the sun drops, and for a few minutes everything white turns faintly pink. This is that light, kept on the nail."
-# shade_name = "Pearl pink"
-# shade = "#ead6d6"
-# [[ideas]]
-# name = "The Texas bride"
-# text = "Five looks drawn from Texas wedding traditions and the country around Aubrey."
-# [[ideas.look]]
-# file = "idea-bluebonnet.jpg"
-# name = "Bluebonnets"
-# shape = "Almond"
-# in = ["wedding"]
-# alt = "Pale nude nails with thin blue tips and a small bluebonnet made of dots on the ring finger"
-# moment = "The April roadside"
-# story = "In April the bluebonnets come up along the North Texas roads, and families pull over for a picture among them. Here the state flower is her something blue."
-# shade_name = "Bluebonnet"
-# shade = "#4a63b0"
-# [[ideas.look]]
-# file = "idea-boots.jpg"
-# name = "Boot stitch"
-# shape = "Almond"
-# in = ["wedding"]
-# alt = "Ivory nails with tan boot stitching and a small gold star on the ring finger"
-# moment = "Boots under the dress"
-# story = "The dress touches the floor, so only she knows about the boots, until the two-step gives her away. Their stitching runs over ivory, with one gold star for Texas."
-# shade_name = "Boot ivory"
-# shade = "#f1e6d6"
-# [[ideas.look]]
-# file = "idea-horseshoe.jpg"
-# name = "Horse country"
-# shape = "Almond"
-# in = ["wedding"]
-# alt = "Sheer pink French nails with a small gold horseshoe on the ring finger"
-# moment = "Down the road in Aubrey"
-# story = "Hundreds of horse farms lie around Denton, some of them here in Aubrey. For a bride who marries among them, a small gold horseshoe, open end up to hold the luck."
-# shade_name = "Sheer pink"
-# shade = "#efc9bd"
-# [[ideas.look]]
-# file = "idea-lazo.jpg"
-# name = "El lazo"
-# shape = "Almond"
-# in = ["wedding"]
-# alt = "Milky white nails with a gold rope loop on the ring finger and a small pearl on the others"
-# moment = "Two loops, one cord"
-# story = "At many South and Central Texas weddings, family lay a cord in a figure eight over the couple's shoulders. This is el lazo in gold: two loops, one cord, no loose end."
-# shade_name = "Milky white"
-# shade = "#f3e9e3"
-# [[ideas.look]]
-# file = "idea-bourbon.jpg"
-# name = "Buried bourbon"
-# shape = "Almond"
-# in = ["wedding"]
-# alt = "Nude nails fading to amber, with an amber ring finger and a thin gold line"
-# moment = "The bottle in the ground"
-# story = "A month before the wedding, a full bottle of bourbon is buried upside down near the altar to keep the rain away. After the vows it is dug up and shared. This is its color."
-# shade_name = "Bourbon"
-# shade = "#a4541a"
+[[ideas]]
+name = "Design ideas"
+[[ideas.look]]
+file = "idea-soft-french.jpg"
+name = "Soft micro French"
+shape = "Almond"
+in = ["wedding"]
+alt = "Sheer pink nails with a thin white French tip"
+moment = "The morning"
+story = "The dress still hangs by the window. Sheer pink and a fine edge of white, like the quiet hour before anyone knocks."
+shade_name = "Sheer pink"
+shade = "#efc9bd"
+[[ideas.look]]
+file = "idea-milky-white.jpg"
+name = "Milky white"
+shape = "Almond"
+in = ["wedding"]
+alt = "Glossy milky white nails with no art"
+moment = "The veil"
+story = "This is the color of daylight through a veil, in the breath before it is lifted. One soft white, from the first finger to the last."
+shade_name = "Milky white"
+shade = "#f3e9e3"
+[[ideas.look]]
+file = "idea-pearl.jpg"
+name = "Pearl accents"
+shape = "Almond"
+in = ["wedding"]
+alt = "Soft nude nails with one small pearl each and a pearl arc on the ring finger"
+moment = "The heirloom"
+story = "A strand of pearls, handed from mother to daughter and worn again for one day. A single pearl on each nail, and a tiny necklace on the ring finger."
+shade_name = "Soft nude"
+shade = "#efd8cf"
+[[ideas.look]]
+file = "idea-something-blue.jpg"
+name = "Something blue"
+shape = "Almond"
+in = ["wedding"]
+alt = "Sheer pink French nails with one small blue gem on the ring finger"
+moment = "The secret"
+story = "Something old, something new, something borrowed. The blue is one small stone on the ring finger, for whoever knows to look."
+shade_name = "Dusty blue"
+shade = "#a9bfd6"
+[[ideas.look]]
+file = "idea-glazed.jpg"
+name = "Light pearl chrome"
+shape = "Almond"
+in = ["wedding"]
+alt = "Pale pink nails with a light pearl chrome shine"
+moment = "The last light"
+story = "After the ceremony the sun drops, and for a few minutes everything white turns faintly pink. This is that light, kept on the nail."
+shade_name = "Pearl pink"
+shade = "#ead6d6"
+[[ideas]]
+name = "The Texas bride"
+text = "Five looks drawn from Texas wedding traditions and the country around Aubrey."
+[[ideas.look]]
+file = "idea-bluebonnet.jpg"
+name = "Bluebonnets"
+shape = "Almond"
+in = ["wedding"]
+alt = "Pale nude nails with thin blue tips and a small bluebonnet made of dots on the ring finger"
+moment = "The April roadside"
+story = "In April the bluebonnets come up along the North Texas roads, and families pull over for a picture among them. Here the state flower is her something blue."
+shade_name = "Bluebonnet"
+shade = "#4a63b0"
+[[ideas.look]]
+file = "idea-boots.jpg"
+name = "Boot stitch"
+shape = "Almond"
+in = ["wedding"]
+alt = "Ivory nails with tan boot stitching and a small gold star on the ring finger"
+moment = "Boots under the dress"
+story = "The dress touches the floor, so only she knows about the boots, until the two-step gives her away. Their stitching runs over ivory, with one gold star for Texas."
+shade_name = "Boot ivory"
+shade = "#f1e6d6"
+[[ideas.look]]
+file = "idea-horseshoe.jpg"
+name = "Horse country"
+shape = "Almond"
+in = ["wedding"]
+alt = "Sheer pink French nails with a small gold horseshoe on the ring finger"
+moment = "Down the road in Aubrey"
+story = "Hundreds of horse farms lie around Denton, some of them here in Aubrey. For a bride who marries among them, a small gold horseshoe, open end up to hold the luck."
+shade_name = "Sheer pink"
+shade = "#efc9bd"
+[[ideas.look]]
+file = "idea-lazo.jpg"
+name = "El lazo"
+shape = "Almond"
+in = ["wedding"]
+alt = "Milky white nails with a gold rope loop on the ring finger and a small pearl on the others"
+moment = "Two loops, one cord"
+story = "At many South and Central Texas weddings, family lay a cord in a figure eight over the couple's shoulders. This is el lazo in gold: two loops, one cord, no loose end."
+shade_name = "Milky white"
+shade = "#f3e9e3"
+[[ideas.look]]
+file = "idea-bourbon.jpg"
+name = "Buried bourbon"
+shape = "Almond"
+in = ["wedding"]
+alt = "Nude nails fading to amber, with an amber ring finger and a thin gold line"
+moment = "The bottle in the ground"
+story = "A month before the wedding, a full bottle of bourbon is buried upside down near the altar to keep the rain away. After the vows it is dug up and shared. This is its color."
+shade_name = "Bourbon"
+shade = "#a4541a"
