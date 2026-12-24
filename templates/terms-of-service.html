@@ -1,11 +1,13 @@
-{% extends "simple.html" %}
-{% block title %}Terms of Service for {{ s.name }}{% endblock %}
+{% extends "page.html" %}
+{% block title %}Terms of Service for {{ c.salon.name }}{% endblock %}
+{% block og_title %}Terms of Service for {{ c.salon.name }}{% endblock %}
 {% block path %}terms-of-service{% endblock %}
-{% block description %}Terms of Service for {{ s.name }}, {{ s.city_line }}.{% endblock %}
+{% block og_path %}terms-of-service{% endblock %}
+{% block description %}Terms of Service for {{ c.salon.name }}, {{ c.salon.city_line }}.{% endblock %}
 {% block content %}
     {# The salon's legal text, word for word from its earlier site. Change it only when the salon asks. #}
-    <article class="container legal">
-      <h1>Terms of Service for {{ s.name }}</h1>
+    <article class="container legal page-top">
+      <h1>Terms of Service for {{ c.salon.name }}</h1>
       <p><strong>Effective Date:</strong> 1/1/26</p>
       <h2>1. Introduction</h2>
       <p>Welcome to The One Nail Bar. These Terms of Service govern your use of our services, including appointment booking, salon communications, and related point-of-sale (POS) services.</p>
