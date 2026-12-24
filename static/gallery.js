@@ -12,7 +12,7 @@
   const more = $('look-more');
   const status = $('look-status');
   let looks = [...grid.querySelectorAll('.look')];
-  // Design samples, in their own sets, never mixed with the photos of finished sets
+  // Design inspiration, in its own sets, never mixed with the photos of finished sets
   const ideaSets = [...document.querySelectorAll('.look-ideas')];
   const ideas = ideaSets.flatMap((s) => [...s.querySelectorAll('.look')]);
   const groups = (look) => look.dataset.in.split(' ');
@@ -80,12 +80,12 @@
     img.src = current.href;
     img.alt = photo.alt;
     const idea = ideas.includes(current);
-    $('viewer-count').textContent = `${idea ? 'Design sample ' : ''}${at + 1} of ${list.length}`;
+    $('viewer-count').textContent = `${idea ? 'Design inspiration ' : ''}${at + 1} of ${list.length}`;
     note.textContent = idea
-      ? 'This is a design sample, not a finished set. Bring it to your nail artist and choose the length, shade and details together. Each set turns out a little different, and the price depends on length and design.'
+      ? 'This is a design idea, not a photo of a finished set. Bring it to your nail artist, and we’ll make it yours. Each set turns out a little different, and the price depends on length and design.'
       : photoNote;
     $('viewer-name').textContent = current.querySelector('.look-name').textContent;
-    $('viewer-text').textContent = photo.alt.replace(/^Design sample: /, '');
+    $('viewer-text').textContent = photo.alt.replace(/^Design inspiration: /, '');
     const story = tellsStory(current);
     viewer.classList.toggle('has-story', story);
     $('viewer-story').hidden = !story;
