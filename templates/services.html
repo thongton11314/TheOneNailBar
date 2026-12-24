@@ -17,16 +17,4 @@
         {% include "parts/menu.html" %}
       </div>
     </section>
-
-    <section class="ritual section" id="lash-styles">
-      <div class="container">
-        <h2 class="section-title center">Lash styles</h2>
-        <p class="section-sub center">Ask us which style suits your natural lashes. See <a href="services#lashes">lash prices</a>, or book online: lashes are listed under Waxing on our <a href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">booking page</a>.</p>
-        <ul class="lash-list">
-          {%- for l in c.lash_styles %}
-          <li><h3>{{ l.name }}</h3><p>{{ l.text }}</p></li>
-          {%- endfor %}
-        </ul>
-      </div>
-    </section>
 {% endblock %}

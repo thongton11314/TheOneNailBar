@@ -16,6 +16,15 @@
               <li><span class="item">{{ row.name }}{% if let Some(t) = row.text %}<small>{{ t }}</small>{% endif %}</span><span class="cash">{{ row.cash }}</span><span class="card">{{ row.card }}</span></li>
               {%- endfor %}
             </ul>
+            {%- if intros && cat.id == "lashes" %}
+            <h4>Lash styles</h4>
+            <ul class="lash-list">
+              {%- for l in c.lash_styles %}
+              <li><strong>{{ l.name }}</strong> {{ l.text }}</li>
+              {%- endfor %}
+            </ul>
+            <p class="menu-intro">Ask us which style suits your natural lashes.</p>
+            {%- endif %}
           </article>
           {%- endfor %}
         </div>
