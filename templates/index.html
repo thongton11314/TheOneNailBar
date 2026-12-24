@@ -190,6 +190,7 @@
     <section id="reviews" class="section reviews">
       <div class="container center reveal">
         <h2 class="section-title center">Loved in Aubrey</h2>
+        <p class="google-rating"><strong>{{ c.salon.google_rating }}<span class="rating-star" aria-hidden="true">&#9733;</span></strong>stars from {{ c.salon.google_review_count }} Google reviews</p>
         <p class="section-sub center">See what our clients say, and tell us about your visit. Every review helps a neighbor find us.</p>
         <div class="hero-actions review-actions">
           <a class="btn btn-line" href="{{ c.salon.google_reviews_url }}" target="_blank" rel="noopener">Reviews on Google</a>

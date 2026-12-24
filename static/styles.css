@@ -175,6 +175,21 @@ h3 { font-variation-settings: "opsz" 16; line-height: 1.2; letter-spacing: 0; }
 .policy summary::after { content: "+"; float: right; font-size: 1.9rem; line-height: 1.2; font-weight: 400; }
 .policy [open] summary::after { content: "–"; }
 
+/* Common questions on /services */
+.questions { background: var(--tint); transition: background .8s; }
+.question-list { max-width: 46rem; margin: 3rem auto 0; border-bottom: 1px solid var(--rule); }
+.question-list details { border-top: 1px solid var(--rule); }
+.question-list summary { display: flex; justify-content: space-between; gap: 1.5rem; align-items: baseline; cursor: pointer; list-style: none; padding: 1.2rem 0; }
+.question-list summary::-webkit-details-marker { display: none; }
+.question-list summary::after { content: "+"; font-size: 1.6rem; line-height: 1; }
+.question-list [open] summary::after { content: "–"; }
+.question-list h3 { font-size: 1.45rem; text-wrap: wrap; }
+.question-list p { color: var(--soft); margin: 0 0 1.5rem; max-width: 36em; }
+.question-more { margin: 2.4rem 0 0; color: var(--soft); }
+.question-more .text-link, .group-line .text-link { font-size: 1rem; }
+.group-line { color: var(--soft); }
+.reviews .center .google-rating strong { justify-content: center; }
+
 /* The collection: filters, photo grid, and a viewer that opens on tap */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .look-filters { display: none; justify-content: center; gap: 0 2rem; margin: 0 0 2.4rem; border-block: 1px solid var(--rule); padding: .4rem 0; overflow-x: auto; scrollbar-width: none; }

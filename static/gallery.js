@@ -33,7 +33,8 @@
   const tellsStory = (l) => Boolean(l.dataset.story) && ['all', groups(l)[0]].includes(filter);
 
   const pageSize = () => (window.matchMedia('(max-width: 760px)').matches ? 8 : 12);
-  let filter = 'all';
+  // /gallery#wedding opens with that group chosen.
+  let filter = filters.find((b) => `#${b.dataset.filter}` === location.hash)?.dataset.filter ?? 'all';
   let expanded = false;
   const matching = () => looks.filter((l) => filter === 'all' || groups(l).includes(filter));
 

@@ -1,0 +1,14 @@
+<section id="questions" class="section questions">
+      <div class="container">
+        <h2 class="section-title center">Common questions</h2>
+        <div class="question-list">
+          {%- for q in c.question %}
+          <details>
+            <summary><h3>{{ q.ask }}</h3></summary>
+            <p>{{ q.answer }}</p>
+          </details>
+          {%- endfor %}
+        </div>
+        <p class="center question-more">Planning a wedding or getting ready for prom? <a class="text-link" href="gallery#wedding">See wedding sets</a> or <a class="text-link" href="gallery#prom">prom sets</a>.</p>
+      </div>
+    </section>

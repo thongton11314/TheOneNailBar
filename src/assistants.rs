@@ -81,14 +81,21 @@ pub fn poppy_json(c: &Content) -> String {
     )
 }
 
+/// "Wedding, French & ombré": the names of the photo's groups.
+fn groups(c: &Content, p: &crate::Photo) -> String {
+    let names: Vec<&str> =
+        c.collection.iter().filter(|k| p.groups.contains(&k.id)).map(|k| k.name.as_str()).collect();
+    names.join(", ")
+}
+
 /// A plain-text summary of the salon: facts, how to book, menu and nail sets.
 pub fn llms_txt(c: &Content) -> Result<String, String> {
     let (s, base) = (&c.salon, base(c));
     let mut out = format!(
         "# {}\n\n> {}. Manicures, pedicures, acrylic, Gel-X, dip powder, nail art, lashes and waxing.\n\n\
-         - Address: {}, {}\n- Phone: {}\n- Email: {}\n- Map: {}\n- Reviews: {} (Google), {} (Yelp)\n\n## Hours\n\n",
+         - Address: {}, {}\n- Phone: {}\n- Email: {}\n- Map: {}\n- Reviews: {} stars from {} Google reviews ({}), and Yelp ({})\n\n## Hours\n\n",
         s.name, s.tagline, s.street, s.city_line, s.phone_display, s.email, s.maps_url,
-        s.google_reviews_url, s.yelp
+        s.google_rating, s.google_review_count, s.google_reviews_url, s.yelp
     );
     for h in &c.hours {
         out += &format!("- {}: {} to {}\n", h.day, display_time(&h.opens)?, display_time(&h.closes)?);
@@ -121,11 +128,23 @@ pub fn llms_txt(c: &Content) -> Result<String, String> {
         }
     }
 
+    out += "\n## Common questions\n";
+    for q in &c.question {
+        out += &format!("\n### {}\n\n{}\n", q.ask, q.answer);
+    }
+
+    out += &format!(
+        "\n## Weddings, proms and groups\n\n\
+         - Wedding sets: {base}/gallery#wedding\n- Prom sets: {base}/gallery#prom\n\
+         - Coming as a group, such as a bridal party or a birthday? Call {} before booking.\n",
+        s.phone_display
+    );
+
     out += "\n## Nail sets done at the salon\n\nEach link is a photo. The price depends on length and design.\n\n";
     for p in &c.gallery {
         out += &format!(
-            "- [{}]({base}/assets/gallery/{}): {}. Shape: {}.\n",
-            p.name, p.file, p.alt, p.shape
+            "- [{}]({base}/assets/gallery/{}): {}. Shape: {}. Good for: {}.\n",
+            p.name, p.file, p.alt, p.shape, groups(c, p)
         );
     }
 

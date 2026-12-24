@@ -9,6 +9,9 @@
             <a href="tel:{{ c.salon.phone_tel }}">{{ c.salon.phone_display }}</a><br>
             <a href="mailto:{{ c.salon.email }}">{{ c.salon.email }}</a>
           </p>
+          {%- if own_page %}
+          <p class="group-line">Coming as a group? <a class="text-link" href="tel:{{ c.salon.phone_tel }}">Call us</a> and we&rsquo;ll plan it with you.</p>
+          {%- endif %}
           <div class="hero-actions">
             <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve your chair</a>
             <a class="btn btn-line" href="{{ c.salon.maps_url }}" target="_blank" rel="noopener">Get directions</a>
