@@ -22,6 +22,7 @@ struct Content {
     menu: Vec<MenuCategory>,
     drinks: Vec<Drink>,
     policy: Vec<PolicyGroup>,
+    question: Vec<Question>,
     collection: Vec<Collection>,
     gallery: Vec<Photo>,
     /// Computer-made design ideas, always labeled and kept apart from `gallery`.
@@ -106,6 +107,13 @@ struct MenuItem {
 struct Drink {
     name: String,
     text: String,
+}
+
+/// A common question. One with an empty answer is left out of the site.
+#[derive(Deserialize)]
+struct Question {
+    ask: String,
+    answer: String,
 }
 
 #[derive(Deserialize)]
@@ -307,6 +315,25 @@ fn format_money(amount: f64, cents: bool, starts_at: bool) -> String {
     }
 }
 
+/// Replaces "{Gel-X short}" with that menu item's cash price.
+fn fill_prices(text: &str, menu: &[MenuCategory]) -> Result<String, String> {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some((before, after)) = rest.split_once('{') {
+        let (name, tail) = after.split_once('}').ok_or("a { needs a closing }")?;
+        let item = menu
+            .iter()
+            .flat_map(|cat| &cat.items)
+            .find(|item| item.name == name)
+            .ok_or(format!("\"{name}\" is not in the menu"))?;
+        let (amount, _) = parse_price(&item.price)?;
+        out += before;
+        out += &format_money(amount, amount.fract() != 0.0, false);
+        rest = tail;
+    }
+    Ok(out + rest)
+}
+
 /// Card price = cash price plus the card fee, rounded to the cent.
 fn card_price(cash: f64, fee_percent: f64) -> f64 {
     (cash * (1.0 + fee_percent / 100.0) * 100.0 + 1e-6).round() / 100.0
@@ -429,7 +456,7 @@ fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
 fn build(out_dir: &Path) -> Result<(), String> {
     let raw = fs::read_to_string("content/salon.toml")
         .map_err(|e| format!("reading content/salon.toml: {e}"))?;
-    let c: Content = toml::from_str(&raw).map_err(|e| format!("content/salon.toml: {e}"))?;
+    let mut c: Content = toml::from_str(&raw).map_err(|e| format!("content/salon.toml: {e}"))?;
     let fee = c.salon.card_fee_percent;
 
     let menu = c
@@ -468,6 +495,12 @@ fn build(out_dir: &Path) -> Result<(), String> {
     let raw = fs::read_to_string("content/seasons.toml")
         .map_err(|e| format!("reading content/seasons.toml: {e}"))?;
     let theme = seasons::Seasons::parse(&raw)?;
+
+    c.question.retain(|q| !q.answer.trim().is_empty());
+    for q in &mut c.question {
+        q.answer = fill_prices(&q.answer, &c.menu)
+            .map_err(|e| format!("content/salon.toml: question \"{}\": {e}", q.ask))?;
+    }
 
     for p in c.gallery.iter().chain(c.ideas.iter().flat_map(|s| &s.look)) {
         seasons::hex_color(&p.shade).map_err(|e| format!("content/salon.toml: {}: {e}", p.file))?;
@@ -730,6 +763,17 @@ mod tests {
         let llms = fs::read_to_string(dir.join("llms.txt")).unwrap();
         assert!(llms.contains("- Heaven Touch Manicure: $57. ") && llms.contains("- Full set: $45+\n"));
         assert!(llms.contains("assets/gallery/nails-34.jpg") && llms.contains("- Sunday: 11:00 AM to 6:00 PM"));
+        // Common questions show only when answered, with prices from the menu.
+        let services = fs::read_to_string(dir.join("services.html")).unwrap();
+        for text in [&services, &llms] {
+            assert!(text.contains("How much is a Gel-X set in Aubrey?") && text.contains("$70 for short"));
+        }
+        let raw: Content = toml::from_str(&fs::read_to_string("content/salon.toml").unwrap()).unwrap();
+        for q in raw.question.iter().filter(|q| q.answer.is_empty()) {
+            assert!(!services.contains(&q.ask) && !llms.contains(&q.ask), "{} has no answer", q.ask);
+        }
+        assert!(fill_prices("{Not a service}", &raw.menu).is_err());
+        assert!(html.contains("stars from 1,200+ Google reviews"));
         // Design ideas are labeled and never listed as the salon's work.
         for page in ["index", "gallery"] {
             let sub = fs::read_to_string(dir.join(format!("{page}.html"))).unwrap();

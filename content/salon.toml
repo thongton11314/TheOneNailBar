@@ -289,6 +289,28 @@ items = [
   "We reserve the right to refuse service to anyone.",
 ]
 
+# Common questions, shown on /services and in the page AI assistants read (/llms.txt).
+# A question with an empty answer stays hidden, so fill the answer in to show it.
+# {Gel-X short} is replaced by that menu item's cash price, so prices never disagree.
+[[question]]
+ask = "How much is a Gel-X set in Aubrey?"
+answer = "Cash prices are {Gel-X short} for short, {Gel-X medium} for medium and {Gel-X long} for long. A refill starts at {Gel-X refill}."
+[[question]]
+ask = "How long does a full set take?"
+answer = "It depends on the day, so please ask us when you book or call."
+[[question]]
+ask = "Can you take a group?"
+answer = "Yes, up to 25 people at a time. We recommend calling ahead so we can plan for you."
+[[question]]
+ask = "Do you take walk-ins?"
+answer = "Yes, walk-ins are welcome."
+[[question]]
+ask = "Can I bring a photo of the nails I want?"
+answer = "Yes. Show it to your nail artist, or pick a set from our gallery. The price depends on length and design."
+[[question]]
+ask = "Is my online booking confirmed right away?"
+answer = "Your online booking is a request. We confirm it by text or phone call, so please leave a number you can answer."
+
 # The nail collection. Visitors filter it by these groups, in this order.
 # `when` lists the seasons or holidays (ids from content/seasons.toml) during
 # which a group moves to the front, with its photos first.
