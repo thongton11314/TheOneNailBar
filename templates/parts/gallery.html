@@ -17,11 +17,11 @@
         {%- for set in c.ideas %}
         <div class="look-ideas">
           <h3>{{ set.name }}</h3>
-          <p class="section-sub">{% if let Some(t) = set.text %}{{ t }} {% endif %}Computer-made pictures to help you plan with your technician. They aren&rsquo;t photos of our work.</p>
+          <p class="section-sub">{% if let Some(t) = set.text %}{{ t }} {% endif %}Samples to bring to your nail artist, who can make one your own. They aren&rsquo;t photos of finished sets.</p>
           <div class="gallery-grid">
             {%- for p in set.look %}
             <a class="look" id="look-{{ p.id() }}" href="assets/gallery/{{ p.file }}" data-in="{{ p.groups.join(" ") }}" data-shape="{{ p.shape }}" data-shade="{{ p.shade }}" data-shade-name="{{ p.shade_name }}"{% if let Some(s) = p.story %} data-story="{{ s }}"{% endif %}>
-              <span class="look-photo"><img src="assets/gallery/{{ p.file }}" alt="Design idea: {{ p.alt }}" loading="lazy" width="720" height="900"><span class="look-tag">Design idea</span></span>
+              <span class="look-photo"><img src="assets/gallery/{{ p.file }}" alt="Design sample: {{ p.alt }}" loading="lazy" width="720" height="900"><span class="look-tag">Design sample</span></span>
               <span class="look-name">{{ p.name }}</span>{% if let Some(m) = p.moment %}<span class="look-moment">{{ m }}</span>{% endif %}
             </a>
             {%- endfor %}

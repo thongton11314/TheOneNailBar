@@ -595,11 +595,11 @@ shade = "#8f1238"
 
 # Design ideas: computer-made pictures, not photos of the salon's work. Each [[ideas]]
 # set shows under its own heading, after the real photos of the group in `in`, always
-# with a "Design idea" label. An [[ideas.look]] has the same fields as [[gallery]]. When
+# with a "Design sample" label. An [[ideas.look]] has the same fields as [[gallery]]. When
 # the salon has done one of these sets, add the real photo to [[gallery]] and delete
 # the idea here.
 [[ideas]]
-name = "Design ideas"
+name = "Design inspiration"
 [[ideas.look]]
 file = "idea-soft-french.jpg"
 name = "Soft micro French"
