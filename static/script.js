@@ -32,6 +32,11 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.15 });
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
+// Links to a policy group open it
+document.querySelectorAll('a[href^="#policy-"]').forEach((link) => link.addEventListener('click', () => {
+  document.querySelector(link.hash).open = true;
+}));
+
 // Footer year
 document.getElementById('year').textContent = new Date().getFullYear();
 

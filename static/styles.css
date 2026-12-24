@@ -156,17 +156,24 @@ h3 { font-variation-settings: "opsz" 16; line-height: 1.2; letter-spacing: 0; }
 .price-list .cash { font-variation-settings: "opsz" 6; font-family: var(--serif); font-size: 1.35rem; }
 .price-list .card { color: var(--soft); font-size: .95rem; }
 .menu-card:last-child { margin-bottom: 0; }
-.menu-notes { margin-top: 4.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start; }
+.menu-promise { margin: -1.6rem 0 2.6rem; }
+.menu-care { list-style: none; margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--leaf); color: var(--soft); font-size: .95rem; }
+.menu-care li + li { margin-top: .7rem; }
+.menu-notes { margin-top: 4.5rem; }
+.menu-notes ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6rem; }
+.policy-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.4rem; align-items: start; margin-top: 4rem; }
+.policy .note-card { scroll-margin-top: 240px; }
+.menu-promise a { font-size: 1rem; }
 .note-card { padding: 1.8rem 0 0; border-top: 1px solid var(--leaf); }
 .note-card h3 { font-size: 1.9rem; display: inline; }
 .note-card h3 small { font-family: "Rethink Sans", sans-serif; font-size: 1rem; color: var(--soft); margin-left: .5rem; }
 .note-card ul { margin: 1rem 0 0; padding: 0; list-style: none; }
 .note-card li { padding: .7rem 0; border-top: 1px solid var(--rule); color: var(--soft); }
 .note-card li strong { color: var(--ink); display: block; font-weight: 500; }
-.policy summary { cursor: pointer; list-style: none; }
+.policy summary { cursor: pointer; list-style: none; padding-bottom: 1.4rem; }
 .policy summary::-webkit-details-marker { display: none; }
 .policy summary::after { content: "+"; float: right; font-size: 1.9rem; line-height: 1.2; font-weight: 400; }
-.policy[open] summary::after { content: "–"; }
+.policy [open] summary::after { content: "–"; }
 
 /* The collection: filters, photo grid, and a viewer that opens on tap */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -299,10 +306,10 @@ address { font-style: normal; font-size: 1.3rem; line-height: 1.5; margin-bottom
   .about-photo { grid-column: auto; grid-row: auto; aspect-ratio: 1; object-fit: cover; max-width: 560px; justify-self: center; }
   .nail-stage { max-width: 440px; margin-inline: auto; width: 100%; }
   .ritual-steps { grid-template-columns: 1fr 1fr; }
-  .menu-notes { gap: 3.5rem; }
   .signature-grid { grid-template-columns: 1fr; gap: 2.8rem; }
   .menu-grid { columns: 1; }
-  .menu-notes { grid-template-columns: 1fr; }
+  .menu-notes ul, .policy-groups { grid-template-columns: 1fr; gap: 0; }
+  .policy-groups { margin-top: 2.4rem; }
   .gallery-grid { grid-template-columns: repeat(3, 1fr); }
   .gift-card-art { max-width: 360px; }
 }

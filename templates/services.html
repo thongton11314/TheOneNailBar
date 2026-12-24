@@ -13,8 +13,11 @@
           <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve your chair</a>
           <a class="btn btn-line" href="gallery">See our work</a>
         </p>
+        <p class="center menu-promise"><a class="text-link" href="#policy-guarantee">Every service is guaranteed</a></p>
         <h2 class="sr-only">Full menu</h2>
         {% include "parts/menu.html" %}
       </div>
     </section>
+
+    {% include "parts/policy.html" %}
 {% endblock %}

@@ -25,6 +25,13 @@
             </ul>
             <p class="menu-intro">Ask us which style suits your natural lashes.</p>
             {%- endif %}
+            {%- for g in c.policy %}{% if g.show_with.as_deref() == Some(cat.id) %}
+            <ul class="menu-care">
+              {%- for p in g.items %}
+              <li>{{ p }}</li>
+              {%- endfor %}
+            </ul>
+            {%- endif %}{% endfor %}
           </article>
           {%- endfor %}
         </div>
@@ -37,12 +44,4 @@
               {%- endfor %}
             </ul>
           </div>
-          <details class="note-card policy">
-            <summary><h3>Salon policy</h3></summary>
-            <ul>
-              {%- for p in c.policy.items %}
-              <li>{{ p }}</li>
-              {%- endfor %}
-            </ul>
-          </details>
         </div>

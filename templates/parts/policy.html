@@ -1,0 +1,17 @@
+<section id="policy" class="section policy">
+      <div class="container">
+        <h2 class="section-title center">Good to know</h2>
+        <div class="policy-groups">
+          {%- for g in c.policy %}
+          <details class="note-card" id="policy-{{ g.id }}">
+            <summary><h3>{{ g.name }}</h3></summary>
+            <ul>
+              {%- for p in g.items %}
+              <li>{{ p }}</li>
+              {%- endfor %}
+            </ul>
+          </details>
+          {%- endfor %}
+        </div>
+      </div>
+    </section>
