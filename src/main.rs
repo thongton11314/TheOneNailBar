@@ -5,6 +5,7 @@
 //!
 //! Usage: `cargo run --release [-- <output-dir>]`
 
+mod assistants;
 mod seasons;
 
 use askama::Template;
@@ -330,7 +331,7 @@ fn json_str(s: &str) -> String {
 }
 
 /// schema.org NailSalon data so search engines can show hours and contact info.
-fn build_json_ld(c: &Content) -> String {
+fn build_json_ld(c: &Content) -> Result<String, String> {
     let s = &c.salon;
     let (street, rest) = (s.street.as_str(), s.city_line.as_str());
     // city_line looks like "Aubrey, TX 76227"
@@ -348,8 +349,8 @@ fn build_json_ld(c: &Content) -> String {
             )
         })
         .collect();
-    format!(
-        r#"{{"@context":"https://schema.org","@type":"NailSalon","name":{},"url":{},"image":{},"logo":{},"priceRange":{},"hasMap":{},"areaServed":"Aubrey, TX","telephone":{},"email":{},"address":{{"@type":"PostalAddress","streetAddress":{},"addressLocality":{},"addressRegion":{},"postalCode":{},"addressCountry":"US"}},"openingHoursSpecification":[{}],"sameAs":[{},{},{}]}}"#,
+    Ok(format!(
+        r#"{{"@context":"https://schema.org","@type":"NailSalon","name":{},"url":{},"image":{},"logo":{},"priceRange":{},"hasMap":{},"areaServed":"Aubrey, TX","telephone":{},"email":{},"address":{{"@type":"PostalAddress","streetAddress":{},"addressLocality":{},"addressRegion":{},"postalCode":{},"addressCountry":"US"}},"openingHoursSpecification":[{}],"sameAs":[{},{},{}]{}}}"#,
         json_str(&s.name),
         json_str(&s.site_url),
         json_str(&format!("{}/assets/salon-interior.jpg", s.site_url)),
@@ -366,7 +367,8 @@ fn build_json_ld(c: &Content) -> String {
         json_str(&s.facebook),
         json_str(&s.instagram),
         json_str(&s.yelp),
-    )
+        assistants::json_ld_fields(c)?,
+    ))
 }
 
 /// A short fingerprint of the styles and scripts. Browsers and Cloudflare keep
@@ -499,7 +501,7 @@ fn build(out_dir: &Path) -> Result<(), String> {
             "https://www.google.com/maps?q={}&output=embed",
             url_encode(&c.salon.maps_embed_query)
         ),
-        json_ld: build_json_ld(&c),
+        json_ld: build_json_ld(&c)?,
         waxing,
         theme_json: theme.to_json(json_str),
         version: code_version(Path::new("static")).map_err(|e| format!("reading static/: {e}"))?,
@@ -561,6 +563,13 @@ fn build(out_dir: &Path) -> Result<(), String> {
         format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n{urls}</urlset>\n"),
     )
     .map_err(|e| format!("writing sitemap.xml: {e}"))?;
+    // Files for AI assistants.
+    fs::write(out_dir.join("llms.txt"), assistants::llms_txt(&c)?)
+        .map_err(|e| format!("writing llms.txt: {e}"))?;
+    let well_known = out_dir.join(".well-known");
+    fs::create_dir_all(&well_known)
+        .and_then(|()| fs::write(well_known.join("poppy.json"), assistants::poppy_json(&c)))
+        .map_err(|e| format!("writing .well-known/poppy.json: {e}"))?;
     // Lets GitHub Pages serve files and folders as-is.
     fs::write(out_dir.join(".nojekyll"), "").map_err(|e| format!("writing .nojekyll: {e}"))?;
 
@@ -660,6 +669,13 @@ mod tests {
         }
         // JSON-LD must be valid enough to contain the business type and price range.
         assert!(html.contains(r#""@type":"NailSalon""#) && html.contains(r#""priceRange":"$$""#));
+        assert!(html.contains(r#""@type":"ReserveAction""#) && html.contains(r#""minPrice":45,"#));
+        // What AI assistants read.
+        let llms = fs::read_to_string(dir.join("llms.txt")).unwrap();
+        assert!(llms.contains("- Heaven Touch Manicure: $57. ") && llms.contains("- Full set: $45+\n"));
+        assert!(llms.contains("assets/gallery/nails-34.jpg") && llms.contains("- Sunday: 11:00 AM to 6:00 PM"));
+        let poppy = fs::read_to_string(dir.join(".well-known/poppy.json")).unwrap();
+        assert!(poppy.contains(r#""domain": "theonenailbaraubrey.com""#) && poppy.contains(r#""web": {}"#));
     }
 
     /// Every pattern used in seasons.toml must exist in web/nail-art.js.
