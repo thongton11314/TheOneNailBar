@@ -28,7 +28,12 @@ export default {
       const value = request.headers.get(name);
       if (value) headers.set(name, value);
     }
-    const page = await fetch(ORIGIN + url.pathname, { method: request.method, headers, redirect: 'manual' });
+    // Styles and scripts are linked with a version, like gallery.js?v=1a2b…, that
+    // changes with their content. Passing it on makes Cloudflare fetch the new
+    // file right away instead of keeping the old one for hours.
+    const version = url.searchParams.get('v') ?? '';
+    const query = /^[0-9a-f]{16}$/.test(version) ? `?v=${version}` : '';
+    const page = await fetch(ORIGIN + url.pathname + query, { method: request.method, headers, redirect: 'manual' });
     // Any other address that doesn't exist goes to the home page. The query is
     // kept, because Google Ads puts its click ID there.
     if (page.status === 404 && request.headers.get('accept')?.includes('text/html')) {
