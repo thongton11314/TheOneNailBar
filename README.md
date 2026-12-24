@@ -85,6 +85,8 @@ python3 -m http.server -d dist 8000   # preview at http://localhost:8000
 
 The build writes `robots.txt`, `sitemap.xml`, a canonical link, Open Graph tags and schema.org `NailSalon` data (address, hours, phone, price range, map, menu with prices, booking link and gallery photos) using `site_url`. `/services`, `/gallery`, `/about-us` and `/contact-us` keep the addresses of the earlier WordPress site, because search engines already know them. A category's `intro` in `content/salon.toml` shows on `/services`.
 
+`static/google4008489cc6873b73.html` proves to Google Search Console who owns the site. Keep it, or Search Console loses access.
+
 ## AI assistants
 
 Customers ask assistants such as Muse, ChatGPT, Claude and Google to look at the salon and book for them. Each build writes two files for them from `content/salon.toml`, so there is nothing extra to keep up to date (`src/assistants.rs`):
