@@ -84,6 +84,8 @@ struct Signature {
 struct MenuCategory {
     id: String,
     name: String,
+    /// A sentence or two about the category, shown on /services.
+    intro: Option<String>,
     items: Vec<MenuItem>,
 }
 
@@ -163,6 +165,7 @@ struct PriceRow<'a> {
 struct PricedCategory<'a> {
     id: &'a str,
     name: &'a str,
+    intro: Option<&'a str>,
     rows: Vec<PriceRow<'a>>,
 }
 
@@ -189,6 +192,53 @@ struct IndexPage<'a> {
     theme_json: String,
     /// Added to script and style addresses, so browsers fetch them again after a change.
     version: String,
+    /// Whether the menu shows each category's `intro`.
+    intros: bool,
+    /// Whether the about and visit parts are the main content of their own page.
+    own_page: bool,
+}
+
+/// /services: the full menu. The home page shows the same parts of these four pages.
+#[derive(Template)]
+#[template(path = "services.html")]
+struct ServicesPage<'a> {
+    c: &'a Content,
+    menu: &'a [PricedCategory<'a>],
+    json_ld: &'a str,
+    theme_json: &'a str,
+    version: &'a str,
+    intros: bool,
+}
+
+#[derive(Template)]
+#[template(path = "gallery.html")]
+struct GalleryPage<'a> {
+    c: &'a Content,
+    json_ld: &'a str,
+    theme_json: &'a str,
+    version: &'a str,
+}
+
+#[derive(Template)]
+#[template(path = "about-us.html")]
+struct AboutPage<'a> {
+    c: &'a Content,
+    json_ld: &'a str,
+    theme_json: &'a str,
+    version: &'a str,
+    own_page: bool,
+}
+
+#[derive(Template)]
+#[template(path = "contact-us.html")]
+struct ContactPage<'a> {
+    c: &'a Content,
+    hours: &'a [HoursRow<'a>],
+    maps_embed_url: &'a str,
+    json_ld: &'a str,
+    theme_json: &'a str,
+    version: &'a str,
+    own_page: bool,
 }
 
 /// The page the salon's printed QR codes open.
@@ -375,7 +425,7 @@ fn build(out_dir: &Path) -> Result<(), String> {
                     })
                 })
                 .collect::<Result<Vec<_>, String>>()?;
-            Ok(PricedCategory { id: &cat.id, name: &cat.name, rows })
+            Ok(PricedCategory { id: &cat.id, name: &cat.name, intro: cat.intro.as_deref(), rows })
         })
         .collect::<Result<Vec<_>, String>>()?;
 
@@ -454,12 +504,32 @@ fn build(out_dir: &Path) -> Result<(), String> {
         theme_json: theme.to_json(json_str),
         version: code_version(Path::new("static")).map_err(|e| format!("reading static/: {e}"))?,
         c: &c,
+        intros: false,
+        own_page: false,
     };
     let html = page.render().map_err(|e| format!("rendering page: {e}"))?;
     // GitHub Pages serves "qr-code.html" at /qr-code. Printed QR codes and the
     // salon's text messages use these addresses, so keep the names.
     let (s, version) = (&c.salon, page.version.as_str());
-    let small_pages = [
+    let (json_ld, theme_json) = (page.json_ld.as_str(), page.theme_json.as_str());
+    let pages = [
+        // The same addresses as on the earlier WordPress site, which search engines know.
+        ("services", ServicesPage { c: &c, menu: &page.menu, json_ld, theme_json, version, intros: true }.render()),
+        ("gallery", GalleryPage { c: &c, json_ld, theme_json, version }.render()),
+        ("about-us", AboutPage { c: &c, json_ld, theme_json, version, own_page: true }.render()),
+        (
+            "contact-us",
+            ContactPage {
+                c: &c,
+                hours: &page.hours,
+                maps_embed_url: &page.maps_embed_url,
+                json_ld,
+                theme_json,
+                version,
+                own_page: true,
+            }
+            .render(),
+        ),
         ("qr-code", QrCodePage { s, version }.render()),
         ("privacy-policy", PrivacyPage { s, version }.render()),
         ("terms-of-service", TermsPage { s, version }.render()),
@@ -470,7 +540,7 @@ fn build(out_dir: &Path) -> Result<(), String> {
     }
     copy_dir(Path::new("static"), out_dir).map_err(|e| format!("copying static/: {e}"))?;
     fs::write(out_dir.join("index.html"), html).map_err(|e| format!("writing index.html: {e}"))?;
-    for (name, html) in small_pages {
+    for (name, html) in pages {
         let html = html.map_err(|e| format!("rendering {name}: {e}"))?;
         fs::write(out_dir.join(format!("{name}.html")), html)
             .map_err(|e| format!("writing {name}.html: {e}"))?;
@@ -482,9 +552,13 @@ fn build(out_dir: &Path) -> Result<(), String> {
         format!("User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n"),
     )
     .map_err(|e| format!("writing robots.txt: {e}"))?;
+    let urls: String = ["", "services", "gallery", "about-us", "contact-us", "privacy-policy", "terms-of-service"]
+        .iter()
+        .map(|path| format!("  <url><loc>{base}/{path}</loc></url>\n"))
+        .collect();
     fs::write(
         out_dir.join("sitemap.xml"),
-        format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>{base}/</loc></url>\n  <url><loc>{base}/privacy-policy</loc></url>\n  <url><loc>{base}/terms-of-service</loc></url>\n</urlset>\n"),
+        format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n{urls}</urlset>\n"),
     )
     .map_err(|e| format!("writing sitemap.xml: {e}"))?;
     // Lets GitHub Pages serve files and folders as-is.
@@ -570,6 +644,20 @@ mod tests {
             assert!(html.contains(text) && html.contains(&format!("styles.css?v={version}")), "{page}");
         }
         assert!(html.contains(r#"href="privacy-policy""#) && html.contains(r#"href="terms-of-service""#));
+        // Pages search engines know from the earlier site.
+        let sitemap = fs::read_to_string(dir.join("sitemap.xml")).unwrap();
+        for (page, text) in [
+            ("services", "<h1 class=\"section-title center\">Nail services and prices in Aubrey</h1>"),
+            ("gallery", r#"id="look-nails-34""#),
+            ("about-us", "<h1 class=\"section-title\">A nail salon in Aubrey"),
+            ("contact-us", "9:30 AM – 7:30 PM"),
+        ] {
+            let sub = fs::read_to_string(dir.join(format!("{page}.html"))).unwrap();
+            assert!(sub.contains(text), "{page}");
+            assert_eq!(sub.matches("<h1").count(), 1, "{page} needs one main heading");
+            assert!(sub.contains(&format!(r#"rel="canonical" href="https://theonenailbaraubrey.com/{page}""#)), "{page}");
+            assert!(sitemap.contains(&format!("/{page}</loc>")) && html.contains(&format!(r#"href="{page}""#)), "{page}");
+        }
         // JSON-LD must be valid enough to contain the business type and price range.
         assert!(html.contains(r#""@type":"NailSalon""#) && html.contains(r#""priceRange":"$$""#));
     }

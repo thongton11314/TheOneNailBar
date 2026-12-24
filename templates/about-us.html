@@ -1,0 +1,26 @@
+{% extends "page.html" %}
+{% block title %}About Our Nail Salon in Aubrey, TX | {{ c.salon.name }}{% endblock %}
+{% block og_title %}About Our Nail Salon in Aubrey, TX | {{ c.salon.name }}{% endblock %}
+{% block path %}about-us{% endblock %}
+{% block og_path %}about-us{% endblock %}
+{% block description %}{{ c.salon.name }} is a luxury nail salon in Aubrey, TX with more than 20 chairs, over 20 experienced technicians and a drinks bar. Every service is guaranteed.{% endblock %}
+{% block content %}
+    <section class="section page-top">
+      {% include "parts/about.html" %}
+    </section>
+
+    <section class="ritual section">
+      <div class="container">
+        <h2 class="section-title center">What a visit feels like</h2>
+        <ol class="ritual-steps">
+          {%- for step in c.ritual %}
+          <li><span>{{ loop.index }}</span><h3>{{ step.title }}</h3><p>{{ step.text }}</p></li>
+          {%- endfor %}
+        </ol>
+        <p class="hero-actions page-actions page-end">
+          <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve your chair</a>
+          <a class="btn btn-line" href="services">Services and prices</a>
+        </p>
+      </div>
+    </section>
+{% endblock %}

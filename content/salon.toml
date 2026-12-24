@@ -123,10 +123,11 @@ text = "Fans of ultra-fine lashes on each natural lash, for a full, dramatic loo
 [waxing]
 highlights = ["Eyebrows", "Full face", "Underarms", "Full legs", "Brazilian"]
 
-# Menu. A price ending in "+" means "starting at".
+# Menu. A price ending in "+" means "starting at". `intro` shows on the /services page.
 [[menu]]
 id = "manicure"
 name = "Manicure"
+intro = "From a simple soak, shape and polish to a full spa manicure with paraffin, a collagen glove mask and a hand and shoulder massage. Add gel polish for longer-lasting shine."
 items = [
   { name = "Heaven Touch Manicure", price = "57", text = "Our most indulgent manicure: nail and cuticle care, paraffin and hot towel wrap, a rich mask with collagen gloves, and an extended hand and shoulder massage." },
   { name = "Velvet Touch Manicure", price = "47", text = "Warm soak, shaping and cuticle care, paraffin and hot towel wrap, a hydrating mask, extended hand massage and a relaxing shoulder massage." },
@@ -138,6 +139,7 @@ items = [
 [[menu]]
 id = "pedicure"
 name = "Pedicure"
+intro = "Spa pedicures from 30 to 75 minutes, each with nail care, exfoliation and massage. The longer ones add hot stones, paraffin and a mask."
 items = [
   { name = "Heaven Touch Pedicure · 75 min", price = "105", text = "The ultimate spa pedicure: milky honey soak, fresh-orange exfoliation, mask with hot towel wrap, paraffin, hot stone massage and a foot steamer with essential oils. Served with a cup of milk and a dry ice show." },
   { name = "Velvet Touch Pedicure · 60 min", price = "87", text = "Calming lavender jelly soak, nail care, callus removal, fresh-orange exfoliation, mask, paraffin, hot stones and an aromatic candle oil massage." },
@@ -149,6 +151,7 @@ items = [
 [[menu]]
 id = "acrylic"
 name = "Acrylic"
+intro = "Acrylic adds length and strength in the shape you choose. Come back for a fill as your nails grow."
 items = [
   { name = "Full set", price = "45+" },
   { name = "Full set with gel", price = "65+" },
@@ -165,6 +168,7 @@ items = [
 [[menu]]
 id = "gel-x"
 name = "Gel-X & Builder Gel"
+intro = "Gel-X uses soft gel tips that cover the whole nail, for length without acrylic. Builder gel is a thicker gel that shapes and strengthens the nail."
 items = [
   { name = "Gel-X short", price = "70" },
   { name = "Gel-X medium", price = "75" },
@@ -177,6 +181,7 @@ items = [
 [[menu]]
 id = "dip"
 name = "Dip Powder"
+intro = "Dip powder builds color in thin layers of fine powder, for a strong finish that cures without a UV lamp."
 items = [
   { name = "Dip", price = "45" },
   { name = "Dip ombré", price = "65" },
@@ -186,6 +191,7 @@ items = [
 [[menu]]
 id = "waxing"
 name = "Waxing & Brows"
+intro = "Brow shaping and tinting, plus waxing for the face and body."
 items = [
   { name = "Eyebrow tinting", price = "25" },
   { name = "Eyebrows", price = "12" },
@@ -208,6 +214,7 @@ items = [
 [[menu]]
 id = "kids"
 name = "Kids (under 10)"
+intro = "Manicures, pedicures and polish for children under 10."
 items = [
   { name = "Pedicure", price = "25" },
   { name = "Princess pedicure", price = "50" },
@@ -219,6 +226,7 @@ items = [
 [[menu]]
 id = "extras"
 name = "Add-ons & Polish"
+intro = "Polish, French tips and soak-offs to add to your visit."
 items = [
   { name = "Hand polish", price = "15" },
   { name = "Toe polish", price = "20" },
