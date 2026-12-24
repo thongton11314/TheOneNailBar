@@ -3,13 +3,79 @@
 {% block og_title %}About Our Nail Salon in Aubrey, TX | {{ c.salon.name }}{% endblock %}
 {% block path %}about-us{% endblock %}
 {% block og_path %}about-us{% endblock %}
-{% block description %}{{ c.salon.name }} is a luxury nail salon in Aubrey, TX with more than 20 chairs, over 20 experienced technicians and a drinks bar. Every service is guaranteed.{% endblock %}
+{% block description %}{{ c.salon.name }} is a local nail salon in Aubrey, TX, run by a woman who lives here, with more than 20 nail artists, young talent and longtime experts. Every service is guaranteed.{% endblock %}
 {% block content %}
+    {# The salon's story. The facts about the owner, the hiring and the training come from the salon: keep them true, and never invent names, dates, quotes or customers. #}
     <section class="section page-top">
-      {% include "parts/about.html" %}
+      <div class="container about-inner story-open">
+        <div class="reveal">
+          <h1 class="section-title">A nail salon in Aubrey, run by a neighbor</h1>
+          <p>The One Nail Bar is run by a woman who lives right here in Aubrey and loves helping people feel beautiful. It is a local Texas business, and it is here for the people who live around it.</p>
+          <p>You can read the whole idea on the wall when you walk in, in gold letters among the roses: <em>Time to be Beautiful.</em> That time is yours, whether you came for a quick touch-up or a whole afternoon.</p>
+        </div>
+        <img class="about-photo reveal" src="assets/salon-interior.jpg" alt="Our lobby, with a wall of pink roses around a sign that reads Time to be Beautiful" width="1080" height="1350">
+      </div>
     </section>
 
-    <section class="ritual section">
+    <section class="section dark">
+      <div class="container story-town reveal">
+        <h2 class="section-title">A growing town with old&nbsp;roots</h2>
+        <div>
+          <p>Aubrey is horse country. The Peanut Festival still fills downtown each fall, and every year more families move in and call it home.</p>
+          <p>We want to be part of both: the traditions that were here first, and the town that is growing up around them. So we bring the best of what we do, from spa pedicures to hand-painted art, to the people who live here, close to home.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container story-hands">
+        <div class="story-pair reveal">
+          <img src="assets/gallery/nails-32.jpg" alt="Hand-painted rainbow butterfly wing nails, done at our salon" loading="lazy" width="720" height="900">
+          <img src="assets/gallery/nails-25.jpg" alt="Long nails with crisp white French tips, done at our salon" loading="lazy" width="720" height="900">
+        </div>
+        <div class="reveal">
+          <h2 class="section-title">The hands behind the nails</h2>
+          <p class="story-text">More than 20 nail artists work here. Some are young and bring the newest ideas. Others have been doing nails for ten years or more.</p>
+          <ul class="features">
+            <li><strong>From down the road</strong><span>We look first for artists who live within a few miles of the salon.</span></li>
+            <li><strong>Trained without the pressure</strong><span>We teach in a relaxed, friendly way, because that is how your visit should feel.</span></li>
+            <li><strong>Good with every age</strong><span>From a child&rsquo;s first polish to a grandmother&rsquo;s favorite red.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section story-moments">
+      <div class="container">
+        <h2 class="section-title center reveal">The moments we&rsquo;re part of</h2>
+        <p class="section-sub center">A set of nails is a small thing that goes along to the big days. These were all done at our tables.</p>
+        <div class="gallery-grid">
+          <a class="look reveal" href="gallery#look-nails-09">
+            <span class="look-photo"><img src="assets/gallery/nails-09.jpg" alt="Mint shimmer nails with a raised gold French outline" loading="lazy" width="720" height="900"></span>
+            <h3>Prom night</h3>
+            <span class="look-moment">The dress is chosen. The nails have to keep up.</span>
+          </a>
+          <a class="look reveal" href="gallery#look-nails-29">
+            <span class="look-photo"><img src="assets/gallery/nails-29.jpg" alt="White French nails with 3D pink flowers and gold vines" loading="lazy" width="720" height="900"></span>
+            <h3>The wedding</h3>
+            <span class="look-moment">For the bride, and for everyone standing beside her.</span>
+          </a>
+          <a class="look reveal" href="gallery#look-nails-34">
+            <span class="look-photo"><img src="assets/gallery/nails-34.jpg" alt="Milky nails with clear tips full of opal confetti" loading="lazy" width="720" height="900"></span>
+            <h3>The birthday</h3>
+            <span class="look-moment">Bring your friends. There are chairs for all of you.</span>
+          </a>
+          <a class="look reveal" href="gallery#look-nails-13">
+            <span class="look-photo"><img src="assets/gallery/nails-13.jpg" alt="Short Christmas nails with a Santa hat, snowflake, peppermint and reindeer" loading="lazy" width="720" height="900"></span>
+            <h3>The holidays</h3>
+            <span class="look-moment">Santa hats in December, webs and skulls in October.</span>
+          </a>
+        </div>
+        <p class="story-ordinary reveal">And the ordinary Tuesday, when all you want is a warm soak, a massage chair and an hour when nobody needs you.</p>
+      </div>
+    </section>
+
+    <section class="section">
       <div class="container">
         <h2 class="section-title center">What a visit feels like</h2>
         <ol class="ritual-steps">
@@ -17,10 +83,34 @@
           <li><span>{{ loop.index }}</span><h3>{{ step.title }}</h3><p>{{ step.text }}</p></li>
           {%- endfor %}
         </ol>
-        <p class="hero-actions page-actions page-end">
+      </div>
+    </section>
+
+    <section class="section reviews">
+      <div class="container story-promise">
+        <div class="reveal">
+          <h2 class="section-title">Our promise</h2>
+          <p class="story-text">Every service is guaranteed. If you&rsquo;re not happy with it, we&rsquo;ll redo it the same day. And if a nail breaks within 8 days because of our mistake, the repair is free.</p>
+          <a class="text-link" href="services#policy-guarantee">Read our guarantee</a>
+        </div>
+        <div class="story-reviews">
+          {# static/rating.js fills this in with the live numbers. Until it can, visitors just see the link. #}
+          <p class="google-rating" id="google-rating" hidden><strong><span id="rating-value"></span><span class="rating-star" aria-hidden="true">&#9733;</span></strong><span id="rating-count"></span></p>
+          <p class="story-text" id="rating-fallback">The best people to tell you about us are your neighbors.</p>
+          <a class="btn btn-line" href="{{ c.salon.google_reviews_url }}" target="_blank" rel="noopener">Read our Google reviews</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark">
+      <div class="container center reveal">
+        <h2 class="section-title">Come in as a guest. <br>Leave as one of&nbsp;ours.</h2>
+        <p class="hero-actions page-actions story-end">
           <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve your chair</a>
           <a class="btn btn-line" href="services">Services and prices</a>
         </p>
       </div>
     </section>
 {% endblock %}
+{% block scripts %}
+  <script src="rating.js?v={{ version }}"></script>{% endblock %}
