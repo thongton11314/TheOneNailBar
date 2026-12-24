@@ -46,6 +46,8 @@ struct Salon {
     yelp: String,
     card_fee_percent: f64,
     google_reviews_url: String,
+    google_write_review_url: String,
+    yelp_write_review_url: String,
     gift_card_url: Option<String>,
     price_range: String,
 }
@@ -187,6 +189,28 @@ struct IndexPage<'a> {
     theme_json: String,
     /// Added to script and style addresses, so browsers fetch them again after a change.
     version: String,
+}
+
+/// The page the salon's printed QR codes open.
+#[derive(Template)]
+#[template(path = "qr-code.html")]
+struct QrCodePage<'a> {
+    s: &'a Salon,
+    version: &'a str,
+}
+
+#[derive(Template)]
+#[template(path = "privacy-policy.html")]
+struct PrivacyPage<'a> {
+    s: &'a Salon,
+    version: &'a str,
+}
+
+#[derive(Template)]
+#[template(path = "terms-of-service.html")]
+struct TermsPage<'a> {
+    s: &'a Salon,
+    version: &'a str,
 }
 
 /// Parses a price such as "45" or "45+" into (amount, starts_at).
@@ -432,12 +456,25 @@ fn build(out_dir: &Path) -> Result<(), String> {
         c: &c,
     };
     let html = page.render().map_err(|e| format!("rendering page: {e}"))?;
+    // GitHub Pages serves "qr-code.html" at /qr-code. Printed QR codes and the
+    // salon's text messages use these addresses, so keep the names.
+    let (s, version) = (&c.salon, page.version.as_str());
+    let small_pages = [
+        ("qr-code", QrCodePage { s, version }.render()),
+        ("privacy-policy", PrivacyPage { s, version }.render()),
+        ("terms-of-service", TermsPage { s, version }.render()),
+    ];
 
     if out_dir.exists() {
         fs::remove_dir_all(out_dir).map_err(|e| format!("clearing {}: {e}", out_dir.display()))?;
     }
     copy_dir(Path::new("static"), out_dir).map_err(|e| format!("copying static/: {e}"))?;
     fs::write(out_dir.join("index.html"), html).map_err(|e| format!("writing index.html: {e}"))?;
+    for (name, html) in small_pages {
+        let html = html.map_err(|e| format!("rendering {name}: {e}"))?;
+        fs::write(out_dir.join(format!("{name}.html")), html)
+            .map_err(|e| format!("writing {name}.html: {e}"))?;
+    }
     // Search engine files.
     let base = c.salon.site_url.trim_end_matches('/');
     fs::write(
@@ -447,7 +484,7 @@ fn build(out_dir: &Path) -> Result<(), String> {
     .map_err(|e| format!("writing robots.txt: {e}"))?;
     fs::write(
         out_dir.join("sitemap.xml"),
-        format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>{base}/</loc></url>\n</urlset>\n"),
+        format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>{base}/</loc></url>\n  <url><loc>{base}/privacy-policy</loc></url>\n  <url><loc>{base}/terms-of-service</loc></url>\n</urlset>\n"),
     )
     .map_err(|e| format!("writing sitemap.xml: {e}"))?;
     // Lets GitHub Pages serve files and folders as-is.
@@ -523,6 +560,16 @@ mod tests {
         }
         assert!(html.contains(r#"data-filter="christmas""#) && html.contains(r#"id="look-nails-34""#));
         assert!(dir.join("assets/gallery/nails-34.jpg").exists() && dir.join("gallery.js").exists());
+        // Addresses that printed QR codes and text messages point to.
+        for (page, text) in [
+            ("qr-code", "https://g.page/r/CeSTeqq7XjTXEAI/review"),
+            ("privacy-policy", "SMS Opt-In Sharing Policy"),
+            ("terms-of-service", "replying STOP"),
+        ] {
+            let html = fs::read_to_string(dir.join(format!("{page}.html"))).unwrap();
+            assert!(html.contains(text) && html.contains(&format!("styles.css?v={version}")), "{page}");
+        }
+        assert!(html.contains(r#"href="privacy-policy""#) && html.contains(r#"href="terms-of-service""#));
         // JSON-LD must be valid enough to contain the business type and price range.
         assert!(html.contains(r#""@type":"NailSalon""#) && html.contains(r#""priceRange":"$$""#));
     }

@@ -1,0 +1,36 @@
+{% extends "simple.html" %}
+{% block title %}Menu and feedback | {{ s.name }}{% endblock %}
+{% block path %}qr-code{% endblock %}
+{% block description %}See the menu at {{ s.name }}, leave a review, or tell us about your visit.{% endblock %}
+{% block body_class %}simple qr dark{% endblock %}
+{% block content %}
+    {# The page the salon's printed QR codes open. The ids match links used on the earlier site. #}
+    <div class="container qr-inner" id="qr-code">
+      <h1>Welcome to {{ s.name }}</h1>
+      <a class="btn btn-gold" href="./#services">View menu</a>
+
+      <section id="happy">
+        <h2>Loved your visit?</h2>
+        <p>We are glad you are happy today. Could you please share your happy experience with others as well?</p>
+        <a class="btn btn-line" href="{{ s.google_write_review_url }}" target="_blank" rel="noopener">Review us on Google</a>
+        <a class="btn btn-line" href="{{ s.yelp_write_review_url }}" target="_blank" rel="noopener">Review us on Yelp</a>
+      </section>
+
+      <section id="unhappy">
+        <h2>Had a bad experience?</h2>
+        <p>We are sorry to hear that, and we really appreciate you bringing it to our attention.</p>
+        <a class="btn btn-line" href="tel:{{ s.phone_tel }}">Call {{ s.phone_display }}</a>
+        <a class="btn btn-line" href="mailto:{{ s.email }}?subject=Feedback%20about%20my%20visit">Email us</a>
+      </section>
+
+      <section>
+        <h2>Check in here</h2>
+        <nav class="socials" aria-label="Social media and map">
+          <a href="{{ s.facebook }}" target="_blank" rel="noopener">Facebook</a>
+          <a href="{{ s.instagram }}" target="_blank" rel="noopener">Instagram</a>
+          <a href="{{ s.yelp }}" target="_blank" rel="noopener">Yelp</a>
+          <a href="{{ s.maps_url }}" target="_blank" rel="noopener">Map</a>
+        </nav>
+      </section>
+    </div>
+{% endblock %}
