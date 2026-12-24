@@ -543,3 +543,36 @@ address { font-style: normal; font-size: 1.3rem; line-height: 1.5; margin-bottom
 .lash-list { list-style: none; margin: 0 0 1rem; padding: 0; }
 .lash-list li { padding: .8rem 0; border-top: 1px solid var(--rule); color: var(--soft); }
 .lash-list strong { display: block; font-weight: 500; color: var(--ink); }
+
+/* The story on /about-us */
+.about-inner.story-open { align-items: center; }
+.story-open .about-photo { grid-row: 1; }
+.story-open em { font-family: var(--serif); font-size: 1.12em; color: var(--ink); }
+.story-text { color: var(--soft); font-size: 1.1rem; max-width: 34em; }
+.story-town { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 5rem; align-items: start; }
+.story-town .section-title { margin: 0; }
+.story-town p { color: var(--soft); font-size: 1.1rem; margin: 0 0 1.2rem; }
+.story-hands { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6rem 5rem; align-items: center; }
+.story-hands .features { margin-top: 2rem; }
+.story-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+.story-pair img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+.story-pair img + img { margin-top: 4.5rem; }
+.story-moments { background: var(--tint); transition: background .8s; }
+.story-moments h3 { font-size: 1.6rem; margin: 1.1rem 0 .3rem; }
+.story-ordinary { font-family: var(--serif); font-variation-settings: "opsz" 18; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.3; text-align: center; max-width: 24em; margin: 4.5rem auto 0; }
+.story-promise { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 5rem; align-items: center; }
+.story-promise .text-link { font-size: 1rem; }
+.google-rating { margin: 0 0 1.8rem; color: var(--soft); font-size: 1.1rem; }
+.google-rating[hidden] { display: none; }
+.google-rating strong { display: flex; align-items: center; gap: .9rem; font-family: var(--serif); font-variation-settings: "opsz" 12; font-size: 5.4rem; font-weight: 400; line-height: 1; color: var(--ink); margin-bottom: .7rem; }
+.rating-star { font-size: 2.6rem; color: var(--leaf); }
+.story-end { margin: 2.4rem 0 0; }
+@media (max-width: 1000px) {
+  .story-open .about-photo { grid-row: auto; }
+  .story-town, .story-hands, .story-promise { grid-template-columns: 1fr; }
+  .story-moments .gallery-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  .story-pair img + img { margin-top: 2.4rem; }
+  .story-moments h3 { font-size: 1.4rem; margin-top: .8rem; }
+}

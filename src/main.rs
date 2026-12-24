@@ -213,7 +213,7 @@ struct IndexPage<'a> {
     version: String,
     /// Whether the menu shows each category's `intro`.
     intros: bool,
-    /// Whether the about and visit parts are the main content of their own page.
+    /// Whether the visit part is the main content of its own page.
     own_page: bool,
 }
 
@@ -245,7 +245,6 @@ struct AboutPage<'a> {
     json_ld: &'a str,
     theme_json: &'a str,
     version: &'a str,
-    own_page: bool,
 }
 
 #[derive(Template)]
@@ -544,7 +543,7 @@ fn build(out_dir: &Path) -> Result<(), String> {
         // The same addresses as on the earlier WordPress site, which search engines know.
         ("services", ServicesPage { c: &c, menu: &page.menu, json_ld, theme_json, version, intros: true }.render()),
         ("gallery", GalleryPage { c: &c, json_ld, theme_json, version }.render()),
-        ("about-us", AboutPage { c: &c, json_ld, theme_json, version, own_page: true }.render()),
+        ("about-us", AboutPage { c: &c, json_ld, theme_json, version }.render()),
         (
             "contact-us",
             ContactPage {
@@ -693,6 +692,13 @@ mod tests {
             assert_eq!(sub.matches("<h1").count(), 1, "{page} needs one main heading");
             assert!(sub.contains(&format!(r#"rel="canonical" href="https://theonenailbaraubrey.com/{page}""#)), "{page}");
             assert!(sitemap.contains(&format!("/{page}</loc>")) && html.contains(&format!(r#"href="{page}""#)), "{page}");
+        }
+        // The live rating stays hidden until the Worker answers, and no number is written into the page.
+        let about = fs::read_to_string(dir.join("about-us.html")).unwrap();
+        assert!(about.contains(r#"id="google-rating" hidden"#) && about.contains(&format!("rating.js?v={version}")));
+        assert!(about.contains(r#"<span id="rating-value"></span>"#));
+        for link in about.split("href=\"gallery#").skip(1).map(|l| l.split('"').next().unwrap()) {
+            assert!(html.contains(&format!(r#"id="{link}""#)), "{link} is not in the gallery");
         }
         // The policy is the last section, and the waxing notes also sit with the waxing prices.
         for page in ["index", "services"] {
