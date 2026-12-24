@@ -3,12 +3,12 @@
 {% block og_title %}Nail Services & Prices in Aubrey, TX | {{ c.salon.name }}{% endblock %}
 {% block path %}services{% endblock %}
 {% block og_path %}services{% endblock %}
-{% block description %}Prices for manicures, spa pedicures, acrylic, Gel-X, builder gel, dip powder, waxing and kids services at {{ c.salon.name }} in Aubrey, TX. Book online or call {{ c.salon.phone_display }}.{% endblock %}
+{% block description %}Prices for manicures, spa pedicures, acrylic, Gel-X, builder gel, dip powder, lashes, waxing and kids services at {{ c.salon.name }} in Aubrey, TX. Book online or call {{ c.salon.phone_display }}.{% endblock %}
 {% block content %}
     <section class="section page-top">
       <div class="container">
         <h1 class="section-title center">Nail services and prices in Aubrey</h1>
-        <p class="section-sub center">Manicures, spa pedicures, acrylic, Gel-X, dip powder and waxing at {{ c.salon.street }}. Prices are shown for cash and card. A “+” means the price starts there and depends on length or design.</p>
+        <p class="section-sub center">Manicures, spa pedicures, acrylic, Gel-X, dip powder, lashes and waxing at {{ c.salon.street }}. Prices are shown for cash and card. A “+” means the price starts there and depends on length or design.</p>
         <p class="hero-actions page-actions">
           <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve your chair</a>
           <a class="btn btn-line" href="gallery">See our work</a>
@@ -18,10 +18,10 @@
       </div>
     </section>
 
-    <section class="ritual section" id="lashes">
+    <section class="ritual section" id="lash-styles">
       <div class="container">
-        <h2 class="section-title center">Lash extensions</h2>
-        <p class="section-sub center">Call <a href="tel:{{ c.salon.phone_tel }}">{{ c.salon.phone_display }}</a> for lash prices and times, and ask us which style suits your natural lashes.</p>
+        <h2 class="section-title center">Lash styles</h2>
+        <p class="section-sub center">Ask us which style suits your natural lashes. See <a href="services#lashes">lash prices</a>, or book online: lashes are listed under Waxing on our <a href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">booking page</a>.</p>
         <ul class="lash-list">
           {%- for l in c.lash_styles %}
           <li><h3>{{ l.name }}</h3><p>{{ l.text }}</p></li>

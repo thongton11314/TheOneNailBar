@@ -657,6 +657,7 @@ mod tests {
         let sitemap = fs::read_to_string(dir.join("sitemap.xml")).unwrap();
         for (page, text) in [
             ("services", "<h1 class=\"section-title center\">Nail services and prices in Aubrey</h1>"),
+            ("services", "Eyelashes · 60 min</span><span class=\"cash\">$150</span>"),
             ("gallery", r#"id="look-nails-34""#),
             ("about-us", "<h1 class=\"section-title\">A nail salon in Aubrey"),
             ("contact-us", "9:30 AM – 7:30 PM"),

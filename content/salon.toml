@@ -212,6 +212,15 @@ items = [
 ]
 
 [[menu]]
+id = "lashes"
+name = "Lashes"
+intro = "Eyelash extensions and clusters. To book online, choose Waxing on the booking page, then your lash service."
+items = [
+  { name = "Eyelashes · 60 min", price = "150" },
+  { name = "Eyelash clusters", price = "50" },
+]
+
+[[menu]]
 id = "kids"
 name = "Kids (under 10)"
 intro = "Manicures, pedicures and polish for children under 10."
