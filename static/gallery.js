@@ -12,6 +12,8 @@
   const more = $('look-more');
   const status = $('look-status');
   let looks = [...grid.querySelectorAll('.look')];
+  const ideaBox = $('look-ideas'); // computer-made pictures, never mixed with the photos
+  const ideas = [...(ideaBox?.querySelectorAll('.look') ?? [])];
   const groups = (look) => look.dataset.in.split(' ');
 
   // The group for the current holiday or season leads, with its photos first.
@@ -36,6 +38,8 @@
     const shown = expanded ? found : found.slice(0, pageSize());
     looks.forEach((l) => { l.hidden = !shown.includes(l); });
     filters.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+    ideas.forEach((l) => { l.hidden = !groups(l).includes(filter); });
+    if (ideaBox) ideaBox.hidden = ideas.every((l) => l.hidden);
     more.hidden = shown.length === found.length;
     more.textContent = `Show all ${found.length} looks`;
     return found;
@@ -58,6 +62,8 @@
   let at = 0;
   let current = null;
   const img = $('viewer-img');
+  const note = $('viewer-note');
+  const photoNote = note.textContent;
 
   function show(i) {
     at = (i + list.length) % list.length;
@@ -65,18 +71,28 @@
     const photo = current.querySelector('img');
     img.src = current.href;
     img.alt = photo.alt;
-    $('viewer-count').textContent = `${at + 1} of ${list.length}`;
+    const idea = ideas.includes(current);
+    $('viewer-count').textContent = `${idea ? 'Design idea ' : ''}${at + 1} of ${list.length}`;
+    note.textContent = idea
+      ? 'This is a computer-made picture, not a photo of our work. Show it to your technician: your set will look a little different, and the price depends on length and design.'
+      : photoNote;
     $('viewer-name').textContent = current.querySelector('.look-name').textContent;
-    $('viewer-text').textContent = photo.alt;
+    $('viewer-text').textContent = photo.alt.replace(/^Design idea: /, '');
     $('viewer-shape').textContent = current.dataset.shape;
     $('viewer-shade').style.setProperty('--s', current.dataset.shade);
     $('viewer-share').textContent = 'Share this look';
     history.replaceState(history.state, '', `#${current.id}`);
     new Image().src = list[(at + 1) % list.length].href;
   }
+  const fromLink = () => [...looks, ...ideas].find((l) => `#${l.id}` === location.hash);
   function open(look) {
-    list = matching();
-    if (!list.includes(look)) list = looks;
+    if (ideas.includes(look)) {
+      if (look.hidden) { [filter] = groups(look); render(); }
+      list = ideas.filter((l) => !l.hidden);
+    } else {
+      list = matching();
+      if (!list.includes(look)) list = looks;
+    }
     if (!viewer.open) viewer.showModal();
     document.documentElement.classList.add('viewer-open');
     viewer.scrollTop = 0;
@@ -92,21 +108,21 @@
     current?.focus();
   });
   window.addEventListener('popstate', () => {
-    const look = looks.find((l) => `#${l.id}` === location.hash);
+    const look = fromLink();
     if (look) open(look);
     else {
       if (viewer.open) viewer.close();
       history.scrollRestoration = 'auto';
     }
   });
-  grid.addEventListener('click', (e) => {
+  [grid, ideaBox].forEach((box) => box?.addEventListener('click', (e) => {
     const look = e.target.closest('.look');
     if (!look || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     history.scrollRestoration = 'manual'; // stay at this photo when coming back
     history.pushState({ look: true }, '', `#${look.id}`);
     open(look);
-  });
+  }));
   $('viewer-prev').addEventListener('click', () => show(at - 1));
   $('viewer-next').addEventListener('click', () => show(at + 1));
   $('viewer-back').addEventListener('click', () => viewer.close());
@@ -153,6 +169,6 @@
 
   render();
   // A shared link, like #look-nails-14, opens that photo.
-  const shared = looks.find((l) => `#${l.id}` === location.hash);
+  const shared = fromLink();
   if (shared) open(shared);
 })();

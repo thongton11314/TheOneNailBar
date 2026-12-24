@@ -579,3 +579,49 @@ in = ["halloween"]
 alt = "Stiletto nails with red drip design"
 shade_name = "Berry"
 shade = "#8f1238"
+
+# Design ideas: computer-made pictures, not photos of the salon's work. They show
+# under their own heading, after the real photos of the group in `in`, always with
+# a "Design idea" label. Same fields as [[gallery]]. When the salon has done one of
+# these sets, add the real photo to [[gallery]] and delete the idea here.
+# Waiting for a nail tech to confirm the designs. Uncomment the confirmed ones to show them.
+# [[idea]]
+# file = "idea-soft-french.jpg"
+# name = "Soft micro French"
+# shape = "Almond"
+# in = ["wedding"]
+# alt = "Sheer pink nails with a thin white French tip"
+# shade_name = "Sheer pink"
+# shade = "#efc9bd"
+# [[idea]]
+# file = "idea-milky-white.jpg"
+# name = "Milky white"
+# shape = "Almond"
+# in = ["wedding"]
+# alt = "Glossy milky white nails with no art"
+# shade_name = "Milky white"
+# shade = "#f3e9e3"
+# [[idea]]
+# file = "idea-pearl.jpg"
+# name = "Pearl accents"
+# shape = "Almond"
+# in = ["wedding"]
+# alt = "Soft nude nails with one small pearl each and a pearl arc on the ring finger"
+# shade_name = "Soft nude"
+# shade = "#efd8cf"
+# [[idea]]
+# file = "idea-something-blue.jpg"
+# name = "Something blue"
+# shape = "Almond"
+# in = ["wedding"]
+# alt = "Sheer pink French nails with one small blue gem on the ring finger"
+# shade_name = "Dusty blue"
+# shade = "#a9bfd6"
+# [[idea]]
+# file = "idea-glazed.jpg"
+# name = "Light pearl chrome"
+# shape = "Almond"
+# in = ["wedding"]
+# alt = "Pale pink nails with a light pearl chrome shine"
+# shade_name = "Pearl pink"
+# shade = "#ead6d6"
