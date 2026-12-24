@@ -26,7 +26,7 @@
   <meta property="og:url" content="{{ c.salon.site_url }}/">
   <meta property="og:site_name" content="{{ c.salon.name }}">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v={{ version }}">
   <script type="application/ld+json">{{ json_ld|safe }}</script>
 </head>
 <body>
@@ -249,11 +249,15 @@
         </div>
         <p class="center look-more"><button type="button" class="btn btn-line" id="look-more" hidden></button></p>
         <dialog class="look-viewer" id="look-viewer" aria-labelledby="viewer-name">
+          <div class="viewer-bar">
+            <button type="button" id="viewer-back"><span aria-hidden="true">&#8249;</span> Back to the collection</button>
+            <button type="button" id="viewer-close" aria-label="Close">&times;</button>
+          </div>
           <div class="viewer-inner">
             <div class="viewer-photo"><img id="viewer-img" alt=""></div>
             <div class="viewer-copy">
               <p class="viewer-count" id="viewer-count"></p>
-              <h3 id="viewer-name"></h3>
+              <h3 id="viewer-name" tabindex="-1" autofocus></h3>
               <p class="viewer-text" id="viewer-text"></p>
               <p class="viewer-shape">Shape: <span id="viewer-shape"></span></p>
               <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Book this look</a>
@@ -265,7 +269,6 @@
             </div>
             <button type="button" class="viewer-nav viewer-prev" id="viewer-prev" aria-label="Previous look">&#8249;</button>
             <button type="button" class="viewer-nav viewer-next" id="viewer-next" aria-label="Next look">&#8250;</button>
-            <button type="button" class="viewer-close" id="viewer-close" aria-label="Close">&times;</button>
           </div>
         </dialog>
         <p class="center gallery-cta">
@@ -368,8 +371,8 @@
   </nav>
 
   <script type="application/json" id="theme-data">{{ theme_json|safe }}</script>
-  <script src="pour.js"></script>
-  <script src="script.js"></script>
-  <script src="gallery.js"></script>
+  <script src="pour.js?v={{ version }}"></script>
+  <script src="script.js?v={{ version }}"></script>
+  <script src="gallery.js?v={{ version }}"></script>
 </body>
 </html>
