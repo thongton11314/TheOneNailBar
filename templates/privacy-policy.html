@@ -1,13 +1,15 @@
-{% extends "simple.html" %}
-{% block title %}Privacy Policy for {{ s.name }}{% endblock %}
+{% extends "page.html" %}
+{% block title %}Privacy Policy for {{ c.salon.name }}{% endblock %}
+{% block og_title %}Privacy Policy for {{ c.salon.name }}{% endblock %}
 {% block path %}privacy-policy{% endblock %}
-{% block description %}Privacy Policy for {{ s.name }}, {{ s.city_line }}.{% endblock %}
+{% block og_path %}privacy-policy{% endblock %}
+{% block description %}Privacy Policy for {{ c.salon.name }}, {{ c.salon.city_line }}.{% endblock %}
 {% block content %}
     {# The salon's legal text, from its earlier site, updated in December 2026 to cover the website. Change it only when the salon asks. Section 9 is the text message wording; the terms rely on it. #}
-    <article class="container legal">
-      <h1>Privacy Policy for {{ s.name }}</h1>
+    <article class="container legal page-top">
+      <h1>Privacy Policy for {{ c.salon.name }}</h1>
       <p><strong>Effective Date:</strong> 12/24/26</p>
-      <p>At The One Nail Bar, we are committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy outlines how we collect, use, and safeguard the information you provide when using our website, {{ s.site_url }}, our online booking page, or our mobile application, The One Nail Bar.</p>
+      <p>At The One Nail Bar, we are committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy outlines how we collect, use, and safeguard the information you provide when using our website, {{ c.salon.site_url }}, our online booking page, or our mobile application, The One Nail Bar.</p>
       <h2>1. Information We Collect</h2>
       <h3>1.1 Personal Information</h3>
       <p>When you use ABC Salon System at The One Nail Bar, we may collect personal information that you voluntarily provide, such as your name, email address, phone number, and any other information you choose to share with us. This includes the name, phone number, and appointment details you enter when you book online, and anything you tell us when you call or email.</p>
@@ -49,6 +51,6 @@
       <p>All the above categories exclude text messaging opt-in data and consent; this information will not be shared with third parties.</p>
       <p><strong>SMS Opt-In Sharing Policy:</strong> We will not share your SMS opt-in data with third parties for purposes unrelated to providing services. Your SMS opt-in status may be shared only with third parties that help us deliver messages, such as platform providers, phone companies, and messaging vendors.</p>
       <h2>10. Contact Us</h2>
-      <p>If you have any questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact us at: <a href="contact-us">Contact Us</a>, <a href="tel:{{ s.phone_tel }}">{{ s.phone_display }}</a>, or <a href="mailto:{{ s.email }}">{{ s.email }}</a>.</p>
+      <p>If you have any questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact us at: <a href="contact-us">Contact Us</a>, <a href="tel:{{ c.salon.phone_tel }}">{{ c.salon.phone_display }}</a>, or <a href="mailto:{{ c.salon.email }}">{{ c.salon.email }}</a>.</p>
     </article>
 {% endblock %}

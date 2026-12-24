@@ -272,14 +272,18 @@ struct QrCodePage<'a> {
 #[derive(Template)]
 #[template(path = "privacy-policy.html")]
 struct PrivacyPage<'a> {
-    s: &'a Salon,
+    c: &'a Content,
+    json_ld: &'a str,
+    theme_json: &'a str,
     version: &'a str,
 }
 
 #[derive(Template)]
 #[template(path = "terms-of-service.html")]
 struct TermsPage<'a> {
-    s: &'a Salon,
+    c: &'a Content,
+    json_ld: &'a str,
+    theme_json: &'a str,
     version: &'a str,
 }
 
@@ -560,8 +564,8 @@ fn build(out_dir: &Path) -> Result<(), String> {
             .render(),
         ),
         ("qr-code", QrCodePage { s, version }.render()),
-        ("privacy-policy", PrivacyPage { s, version }.render()),
-        ("terms-of-service", TermsPage { s, version }.render()),
+        ("privacy-policy", PrivacyPage { c: &c, json_ld, theme_json, version }.render()),
+        ("terms-of-service", TermsPage { c: &c, json_ld, theme_json, version }.render()),
     ];
 
     if out_dir.exists() {
@@ -680,6 +684,17 @@ mod tests {
             assert!(html.contains(text) && html.contains(&format!("styles.css?v={version}")), "{page}");
         }
         assert!(html.contains(r#"href="privacy-policy""#) && html.contains(r#"href="terms-of-service""#));
+        // Every page but the QR one has the same menu.
+        let menu = |page: &str| {
+            let sub = fs::read_to_string(dir.join(format!("{page}.html"))).unwrap();
+            let nav = sub.split("<nav id=\"site-nav\"").nth(1).unwrap_or_else(|| panic!("{page} has no menu"));
+            nav.split("</nav>").next().unwrap().to_string()
+        };
+        for page in ["services", "gallery", "about-us", "contact-us", "privacy-policy", "terms-of-service"] {
+            assert_eq!(menu(page), menu("index"), "{page}");
+        }
+        // Links to /#about still land on the home page's short story.
+        assert!(html.contains(r#"<section id="about""#) && html.contains("Read our story"));
         // Pages search engines know from the earlier site.
         let sitemap = fs::read_to_string(dir.join("sitemap.xml")).unwrap();
         for (page, text) in [

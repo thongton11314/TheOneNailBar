@@ -23,25 +23,7 @@
   <script type="application/ld+json">{{ json_ld|safe }}</script>
 </head>
 <body class="page">
-  <header class="site-header dark">
-    <div class="container header-inner">
-      <a class="logo" href="./" aria-label="{{ c.salon.name }}, home">
-        <img src="assets/logo.png" alt="{{ c.salon.name }}" width="62" height="50">
-      </a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-        <span></span><span></span><span></span>
-      </button>
-      <nav id="site-nav" class="site-nav">
-        <a href="./">Home</a>
-        <a href="services">Services</a>
-        <a href="gallery">Gallery</a>
-        <a href="about-us">About</a>
-        <a href="contact-us">Contact</a>
-        <a href="tel:{{ c.salon.phone_tel }}" class="nav-phone">{{ c.salon.phone_display }}</a>
-        <a class="btn btn-gold btn-small" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Reserve</a>
-      </nav>
-    </div>
-  </header>
+  {% include "parts/header.html" %}
 
   <main id="top">
 {%- block content %}{% endblock %}

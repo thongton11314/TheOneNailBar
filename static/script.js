@@ -246,7 +246,15 @@ if (theme) {
   const hero = document.querySelector('.hero');
   const booking = document.querySelector('.hero .btn-gold')?.href ?? '#';
   const data = JSON.parse(themeEl.textContent);
-  const startDelights = () => import(`./delight.js${VERSION}`).then((m) => m.startDelights(theme, data, { booking })).catch(() => {});
+  // The extras make the top section taller. Someone who opened a link such as
+  // /#about would then stop short of it, so go there again unless they've moved.
+  let moved = false;
+  for (const e of ['wheel', 'touchstart', 'keydown', 'mousedown']) addEventListener(e, () => { moved = true; }, { once: true, passive: true });
+  const spot = location.hash && document.getElementById(location.hash.slice(1));
+  const startDelights = () => import(`./delight.js${VERSION}`).then((m) => {
+    m.startDelights(theme, data, { booking });
+    if (spot?.matches('section') && !moved) spot.scrollIntoView();
+  }).catch(() => {});
   if (!hero) { /* the extras belong to the home page */ }
   else if ('requestIdleCallback' in window) requestIdleCallback(startDelights, { timeout: 2000 });
   else setTimeout(startDelights, 800);

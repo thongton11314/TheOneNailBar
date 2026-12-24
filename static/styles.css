@@ -263,6 +263,7 @@ h3 { font-variation-settings: "opsz" 16; line-height: 1.2; letter-spacing: 0; }
 .about-inner { display: grid; grid-template-columns: 1.1fr .9fr; gap: 2.4rem 5rem; align-items: center; }
 .about-inner p { color: var(--soft); font-size: 1.1rem; }
 .about-photo { grid-column: 2; grid-row: 1 / 3; width: 100%; border-radius: 50% 50% 0 0 / 40% 40% 0 0; }
+.about-more { margin: 2rem 0 0; }
 .features { list-style: none; margin: 0; padding: 0; display: grid; }
 .features li { border-top: 1px solid var(--rule); padding: 1.3rem 0; display: grid; }
 .features strong { font-variation-settings: "opsz" 12; font-family: var(--serif); font-size: 1.5rem; font-weight: 400; }
@@ -514,11 +515,11 @@ address { font-style: normal; font-size: 1.3rem; line-height: 1.5; margin-bottom
 ::selection { background: var(--c); color: var(--on); }
 @media (max-width: 760px) { .gift-tag { display: none; } }
 
-/* Small pages: the QR code page, privacy policy and terms (templates/simple.html) */
+/* The QR code page (templates/simple.html), and the text of the privacy policy and terms */
 .simple-header { display: grid; place-items: center; padding: 1.2rem 0; }
 .simple-header img { height: 80px; width: auto; }
 .simple .site-footer { padding: 2.4rem 0; }
-.legal { max-width: 46rem; padding: clamp(2.5rem, 7vw, 5rem) 0; }
+.legal { max-width: 46rem; padding-bottom: clamp(2.5rem, 7vw, 5rem); }
 .legal h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
 .legal h2 { font-size: 1.7rem; margin-top: 2.6rem; }
 .legal h3 { font-size: 1.3rem; margin-top: 1.8rem; }
