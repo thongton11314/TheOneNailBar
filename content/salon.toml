@@ -18,6 +18,9 @@ instagram = "https://www.instagram.com/theonenailbar.aubrey"
 yelp = "https://yelp.com/biz/the-one-nail-bar-aubrey"
 # Opens the salon on Google Maps, where its reviews are.
 google_reviews_url = "https://maps.app.goo.gl/AmzdXw3QiQVCTDkJ8"
+# The rating shown on /about-us. Round the count down, so it stays true as reviews come in.
+google_rating = "4.9"
+google_review_count = "1,200+"
 # Open a new review. Used on the page the salon's QR code opens (/qr-code).
 google_write_review_url = "https://g.page/r/CeSTeqq7XjTXEAI/review"
 yelp_write_review_url = "https://www.yelp.com/writeareview/biz/mPHHqtQVw-04LjCVJu9UoA"

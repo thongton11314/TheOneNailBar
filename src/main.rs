@@ -50,6 +50,8 @@ struct Salon {
     yelp: String,
     card_fee_percent: f64,
     google_reviews_url: String,
+    google_rating: String,
+    google_review_count: String,
     google_write_review_url: String,
     yelp_write_review_url: String,
     gift_card_url: Option<String>,
@@ -693,10 +695,8 @@ mod tests {
             assert!(sub.contains(&format!(r#"rel="canonical" href="https://theonenailbaraubrey.com/{page}""#)), "{page}");
             assert!(sitemap.contains(&format!("/{page}</loc>")) && html.contains(&format!(r#"href="{page}""#)), "{page}");
         }
-        // The live rating stays hidden until the Worker answers, and no number is written into the page.
         let about = fs::read_to_string(dir.join("about-us.html")).unwrap();
-        assert!(about.contains(r#"id="google-rating" hidden"#) && about.contains(&format!("rating.js?v={version}")));
-        assert!(about.contains(r#"<span id="rating-value"></span>"#));
+        assert!(about.contains("stars from 1,200+ Google reviews"));
         for link in about.split("href=\"gallery#").skip(1).map(|l| l.split('"').next().unwrap()) {
             assert!(html.contains(&format!(r#"id="{link}""#)), "{link} is not in the gallery");
         }

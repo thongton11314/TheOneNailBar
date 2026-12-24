@@ -94,9 +94,7 @@
           <a class="text-link" href="services#policy-guarantee">Read our guarantee</a>
         </div>
         <div class="story-reviews">
-          {# static/rating.js fills this in with the live numbers. Until it can, visitors just see the link. #}
-          <p class="google-rating" id="google-rating" hidden><strong><span id="rating-value"></span><span class="rating-star" aria-hidden="true">&#9733;</span></strong><span id="rating-count"></span></p>
-          <p class="story-text" id="rating-fallback">The best people to tell you about us are your neighbors.</p>
+          <p class="google-rating"><strong>{{ c.salon.google_rating }}<span class="rating-star" aria-hidden="true">&#9733;</span></strong>stars from {{ c.salon.google_review_count }} Google reviews</p>
           <a class="btn btn-line" href="{{ c.salon.google_reviews_url }}" target="_blank" rel="noopener">Read our Google reviews</a>
         </div>
       </div>
@@ -112,5 +110,3 @@
       </div>
     </section>
 {% endblock %}
-{% block scripts %}
-  <script src="rating.js?v={{ version }}"></script>{% endblock %}
