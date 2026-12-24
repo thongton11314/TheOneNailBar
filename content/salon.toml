@@ -297,13 +297,13 @@ ask = "How much is a Gel-X set in Aubrey?"
 answer = "Cash prices are {Gel-X short} for short, {Gel-X medium} for medium and {Gel-X long} for long. A refill starts at {Gel-X refill}."
 [[question]]
 ask = "How long does a full set take?"
-answer = ""
+answer = "It depends on the day, so please ask us when you book or call."
 [[question]]
 ask = "Can you take a group?"
-answer = ""
+answer = "Yes, up to 25 people at a time. We recommend calling ahead so we can plan for you."
 [[question]]
 ask = "Do you take walk-ins?"
-answer = ""
+answer = "Yes, walk-ins are welcome."
 [[question]]
 ask = "Can I bring a photo of the nails I want?"
 answer = "Yes. Show it to your nail artist, or pick a set from our gallery. The price depends on length and design."

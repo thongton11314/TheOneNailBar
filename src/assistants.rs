@@ -136,7 +136,7 @@ pub fn llms_txt(c: &Content) -> Result<String, String> {
     out += &format!(
         "\n## Weddings, proms and groups\n\n\
          - Wedding sets: {base}/gallery#wedding\n- Prom sets: {base}/gallery#prom\n\
-         - Coming as a group, such as a bridal party or a birthday? Call {} before booking.\n",
+         - Coming as a group, such as a bridal party or a birthday? We recommend calling ahead: {}.\n",
         s.phone_display
     );
 
