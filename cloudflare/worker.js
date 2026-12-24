@@ -14,10 +14,9 @@ const OLD_PAGES = {
   '/sitemap_index.xml': '/sitemap.xml',
 };
 
-// Still served by the old WordPress host (the domain's A record): the page the
-// salon's QR code opens, and the policies that its app and text messages rely on.
-// These stop working if that hosting is cancelled, so move them here first.
-const ON_WORDPRESS = /^\/(qr-code|privacy-policy|terms-of-service)\/?$|^\/wp-/;
+// Pages the salon's QR codes, app and text messages link to. The site has them
+// without a slash at the end, so an address with one is sent there.
+const SLASH = /^\/(qr-code|privacy-policy|terms-of-service)\/+$/;
 
 export default {
   async fetch(request) {
@@ -25,13 +24,13 @@ export default {
     if (url.hostname === `www.${HOST}` || (url.hostname === HOST && url.protocol === 'http:')) {
       return Response.redirect(`https://${HOST}${url.pathname}${url.search}`, 301);
     }
-    // On a Worker route, this goes straight to the A record's host.
-    if (ON_WORDPRESS.test(url.pathname)) return fetch(request);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     }
     const old = OLD_PAGES[url.pathname.replace(/\/+$/, '')];
     if (old) return Response.redirect(url.origin + old, 302);
+    const slash = url.pathname.match(SLASH);
+    if (slash) return Response.redirect(`${url.origin}/${slash[1]}${url.search}`, 301);
 
     const headers = new Headers();
     for (const name of ['accept', 'if-none-match', 'if-modified-since', 'range']) {

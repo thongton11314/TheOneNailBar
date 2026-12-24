@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{% endblock %}">
+  <link rel="canonical" href="{{ s.site_url }}/{% block path %}{% endblock %}">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <meta name="theme-color" content="#120b0d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Rethink+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v={{ version }}">
+</head>
+<body class="{% block body_class %}simple{% endblock %}">
+  <header class="simple-header dark">
+    <a href="./" aria-label="{{ s.name }}, home"><img src="assets/logo.png" alt="{{ s.name }}" width="99" height="80"></a>
+  </header>
+  <main>
+{%- block content %}{% endblock %}
+  </main>
+  <footer class="site-footer dark">
+    <div class="container footer-inner">
+      <p>{{ s.name }} &middot; {{ s.city_line }}</p>
+      <nav class="socials" aria-label="Policies">
+        <a href="privacy-policy">Privacy Policy</a>
+        <a href="terms-of-service">Terms of Service</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
