@@ -12,8 +12,9 @@
   const more = $('look-more');
   const status = $('look-status');
   let looks = [...grid.querySelectorAll('.look')];
-  const ideaBox = $('look-ideas'); // computer-made pictures, never mixed with the photos
-  const ideas = [...(ideaBox?.querySelectorAll('.look') ?? [])];
+  // Computer-made pictures, in their own sets, never mixed with the photos
+  const ideaSets = [...document.querySelectorAll('.look-ideas')];
+  const ideas = ideaSets.flatMap((s) => [...s.querySelectorAll('.look')]);
   const groups = (look) => look.dataset.in.split(' ');
 
   // The group for the current holiday or season leads, with its photos first.
@@ -28,6 +29,9 @@
     grid.append(...looks);
   }
 
+  // A look's story belongs to its first group, so it stays out of the others.
+  const tellsStory = (l) => Boolean(l.dataset.story) && ['all', groups(l)[0]].includes(filter);
+
   const pageSize = () => (window.matchMedia('(max-width: 760px)').matches ? 8 : 12);
   let filter = 'all';
   let expanded = false;
@@ -37,9 +41,13 @@
     const found = matching();
     const shown = expanded ? found : found.slice(0, pageSize());
     looks.forEach((l) => { l.hidden = !shown.includes(l); });
+    [...looks, ...ideas].forEach((l) => {
+      const moment = l.querySelector('.look-moment');
+      if (moment) moment.hidden = filter === 'all' || !tellsStory(l);
+    });
     filters.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
     ideas.forEach((l) => { l.hidden = !groups(l).includes(filter); });
-    if (ideaBox) ideaBox.hidden = ideas.every((l) => l.hidden);
+    ideaSets.forEach((s) => { s.hidden = !s.querySelector('.look:not([hidden])'); });
     more.hidden = shown.length === found.length;
     more.textContent = `Show all ${found.length} looks`;
     return found;
@@ -78,6 +86,14 @@
       : photoNote;
     $('viewer-name').textContent = current.querySelector('.look-name').textContent;
     $('viewer-text').textContent = photo.alt.replace(/^Design idea: /, '');
+    const story = tellsStory(current);
+    viewer.classList.toggle('has-story', story);
+    $('viewer-story').hidden = !story;
+    $('viewer-text').hidden = story;
+    if (story) {
+      $('viewer-moment').textContent = current.querySelector('.look-moment').textContent;
+      $('viewer-tale').textContent = current.dataset.story;
+    }
     $('viewer-shape').textContent = current.dataset.shape;
     $('viewer-shade').style.setProperty('--s', current.dataset.shade);
     $('viewer-share').textContent = 'Share this look';
@@ -88,7 +104,7 @@
   function open(look) {
     if (ideas.includes(look)) {
       if (look.hidden) { [filter] = groups(look); render(); }
-      list = ideas.filter((l) => !l.hidden);
+      list = ideas.filter((l) => !l.hidden && l.parentElement === look.parentElement);
     } else {
       list = matching();
       if (!list.includes(look)) list = looks;
@@ -115,7 +131,7 @@
       history.scrollRestoration = 'auto';
     }
   });
-  [grid, ideaBox].forEach((box) => box?.addEventListener('click', (e) => {
+  [grid, ...ideaSets].forEach((box) => box.addEventListener('click', (e) => {
     const look = e.target.closest('.look');
     if (!look || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();

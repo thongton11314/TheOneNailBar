@@ -26,7 +26,7 @@ struct Content {
     gallery: Vec<Photo>,
     /// Computer-made design ideas, always labeled and kept apart from `gallery`.
     #[serde(default)]
-    idea: Vec<Photo>,
+    ideas: Vec<IdeaSet>,
     lash_styles: Vec<LashStyle>,
     waxing: Waxing,
     offer: Option<Offer>,
@@ -149,6 +149,17 @@ struct Photo {
     alt: String,
     shade: String,
     shade_name: String,
+    /// A short story about the look and its title, shown with the photo's first group.
+    moment: Option<String>,
+    story: Option<String>,
+}
+
+/// Design ideas that show together under one heading.
+#[derive(Deserialize)]
+struct IdeaSet {
+    name: String,
+    text: Option<String>,
+    look: Vec<Photo>,
 }
 
 impl Photo {
@@ -449,10 +460,13 @@ fn build(out_dir: &Path) -> Result<(), String> {
         .map_err(|e| format!("reading content/seasons.toml: {e}"))?;
     let theme = seasons::Seasons::parse(&raw)?;
 
-    for p in c.gallery.iter().chain(&c.idea) {
+    for p in c.gallery.iter().chain(c.ideas.iter().flat_map(|s| &s.look)) {
         seasons::hex_color(&p.shade).map_err(|e| format!("content/salon.toml: {}: {e}", p.file))?;
         if !Path::new("static/assets/gallery").join(&p.file).exists() {
             return Err(format!("content/salon.toml: {} is not in static/assets/gallery/", p.file));
+        }
+        if p.moment.is_some() != p.story.is_some() {
+            return Err(format!("content/salon.toml: {} needs both `moment` and `story`, or neither", p.file));
         }
         if p.groups.is_empty() {
             return Err(format!("content/salon.toml: {} needs at least one collection", p.file));
