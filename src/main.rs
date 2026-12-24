@@ -21,7 +21,7 @@ struct Content {
     signature: Vec<Signature>,
     menu: Vec<MenuCategory>,
     drinks: Vec<Drink>,
-    policy: Policy,
+    policy: Vec<PolicyGroup>,
     collection: Vec<Collection>,
     gallery: Vec<Photo>,
     /// Computer-made design ideas, always labeled and kept apart from `gallery`.
@@ -107,7 +107,11 @@ struct Drink {
 }
 
 #[derive(Deserialize)]
-struct Policy {
+struct PolicyGroup {
+    id: String,
+    name: String,
+    /// Menu category that also shows these lines.
+    show_with: Option<String>,
     items: Vec<String>,
 }
 
@@ -491,6 +495,11 @@ fn build(out_dir: &Path) -> Result<(), String> {
     if c.lash_styles.is_empty() {
         return Err("content/salon.toml: add at least one [[lash_styles]] entry".into());
     }
+    for g in &c.policy {
+        if let Some(id) = g.show_with.as_ref().filter(|id| !c.menu.iter().any(|m| &m.id == *id)) {
+            return Err(format!("content/salon.toml: policy {}: unknown menu category \"{id}\"", g.id));
+        }
+    }
     let wax_menu = menu
         .iter()
         .find(|cat| cat.id == "waxing")
@@ -684,6 +693,14 @@ mod tests {
             assert_eq!(sub.matches("<h1").count(), 1, "{page} needs one main heading");
             assert!(sub.contains(&format!(r#"rel="canonical" href="https://theonenailbaraubrey.com/{page}""#)), "{page}");
             assert!(sitemap.contains(&format!("/{page}</loc>")) && html.contains(&format!(r#"href="{page}""#)), "{page}");
+        }
+        // The policy is the last section, and the waxing notes also sit with the waxing prices.
+        for page in ["index", "services"] {
+            let sub = fs::read_to_string(dir.join(format!("{page}.html"))).unwrap();
+            let last = &sub[sub.rfind("<section").unwrap()..];
+            assert!(last.contains("Good to know") && last.contains("No refunds are issued."), "{page}");
+            assert!(last.contains(r#"id="policy-guarantee""#) && sub.contains(r##"href="#policy-guarantee""##), "{page}");
+            assert_eq!(sub.matches("reactions or irritation from waxing").count(), 2, "{page}");
         }
         // JSON-LD must be valid enough to contain the business type and price range.
         assert!(html.contains(r#""@type":"NailSalon""#) && html.contains(r#""priceRange":"$$""#));

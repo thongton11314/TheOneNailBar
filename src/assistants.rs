@@ -129,9 +129,12 @@ pub fn llms_txt(c: &Content) -> Result<String, String> {
         );
     }
 
-    out += "\n## Salon policy\n\n";
-    for p in &c.policy.items {
-        out += &format!("- {p}\n");
+    out += "\n## Salon policy\n";
+    for group in &c.policy {
+        out += &format!("\n### {}\n\n", group.name);
+        for p in &group.items {
+            out += &format!("- {p}\n");
+        }
     }
     Ok(out)
 }

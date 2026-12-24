@@ -260,13 +260,28 @@ text = "rum, blue curaçao, pineapple and coconut cream"
 name = "Strawberry Margarita"
 text = "tequila, triple sec, lime and fresh strawberries"
 
-[policy]
+# The salon policy, shown at the bottom of the page in groups that open on a tap.
+# `show_with` also prints a group's lines under that menu category (its id).
+[[policy]]
+id = "guarantee"
+name = "Our guarantee"
 items = [
   "All services are guaranteed. If you are not satisfied, we will redo the service the same day.",
-  "No refunds are issued.",
   "If a nail breaks because of a technician error within 8 days, contact us for a free repair appointment.",
+]
+[[policy]]
+id = "health"
+name = "Health & waxing"
+show_with = "waxing"
+items = [
   "Please tell your technician about any medical conditions before your service (for example diabetes or blood thinners).",
   "We are not responsible for reactions or irritation from waxing for clients using medication or acne creams.",
+]
+[[policy]]
+id = "prices"
+name = "Prices & refunds"
+items = [
+  "No refunds are issued.",
   "Please ask for prices on any additional services.",
   "We reserve the right to refuse service to anyone.",
 ]
