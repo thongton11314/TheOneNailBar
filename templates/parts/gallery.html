@@ -7,27 +7,27 @@
         <p class="sr-only" id="look-status" role="status"></p>
         <div class="gallery-grid">
           {%- for p in c.gallery %}
-          <a class="look" id="look-{{ p.id() }}" href="assets/gallery/{{ p.file }}" data-in="{{ p.groups.join(" ") }}" data-shape="{{ p.shape }}" data-shade="{{ p.shade }}" data-shade-name="{{ p.shade_name }}">
+          <a class="look" id="look-{{ p.id() }}" href="assets/gallery/{{ p.file }}" data-in="{{ p.groups.join(" ") }}" data-shape="{{ p.shape }}" data-shade="{{ p.shade }}" data-shade-name="{{ p.shade_name }}"{% if let Some(s) = p.story %} data-story="{{ s }}"{% endif %}>
             <span class="look-photo"><img src="assets/gallery/{{ p.file }}" alt="{{ p.alt }}" loading="lazy" width="720" height="900"></span>
-            <span class="look-name">{{ p.name }}</span>
+            <span class="look-name">{{ p.name }}</span>{% if let Some(m) = p.moment %}<span class="look-moment">{{ m }}</span>{% endif %}
           </a>
           {%- endfor %}
         </div>
         <p class="center look-more"><button type="button" class="btn btn-line" id="look-more" hidden></button></p>
-        {%- if !c.idea.is_empty() %}
-        <div class="look-ideas" id="look-ideas">
-          <h3>Design ideas</h3>
-          <p class="section-sub">Computer-made pictures to help you plan with your technician. They aren&rsquo;t photos of our work.</p>
+        {%- for set in c.ideas %}
+        <div class="look-ideas">
+          <h3>{{ set.name }}</h3>
+          <p class="section-sub">{% if let Some(t) = set.text %}{{ t }} {% endif %}Computer-made pictures to help you plan with your technician. They aren&rsquo;t photos of our work.</p>
           <div class="gallery-grid">
-            {%- for p in c.idea %}
-            <a class="look" id="look-{{ p.id() }}" href="assets/gallery/{{ p.file }}" data-in="{{ p.groups.join(" ") }}" data-shape="{{ p.shape }}" data-shade="{{ p.shade }}" data-shade-name="{{ p.shade_name }}">
+            {%- for p in set.look %}
+            <a class="look" id="look-{{ p.id() }}" href="assets/gallery/{{ p.file }}" data-in="{{ p.groups.join(" ") }}" data-shape="{{ p.shape }}" data-shade="{{ p.shade }}" data-shade-name="{{ p.shade_name }}"{% if let Some(s) = p.story %} data-story="{{ s }}"{% endif %}>
               <span class="look-photo"><img src="assets/gallery/{{ p.file }}" alt="Design idea: {{ p.alt }}" loading="lazy" width="720" height="900"><span class="look-tag">Design idea</span></span>
-              <span class="look-name">{{ p.name }}</span>
+              <span class="look-name">{{ p.name }}</span>{% if let Some(m) = p.moment %}<span class="look-moment">{{ m }}</span>{% endif %}
             </a>
             {%- endfor %}
           </div>
         </div>
-        {%- endif %}
+        {%- endfor %}
         <dialog class="look-viewer" id="look-viewer" aria-labelledby="viewer-name">
           <div class="viewer-bar">
             <button type="button" id="viewer-back"><span aria-hidden="true">&#8249;</span> Back to the collection</button>
@@ -38,6 +38,7 @@
             <div class="viewer-copy">
               <p class="viewer-count" id="viewer-count"></p>
               <h3 id="viewer-name" tabindex="-1" autofocus></h3>
+              <div class="viewer-story" id="viewer-story" hidden><p id="viewer-moment"></p><p id="viewer-tale"></p></div>
               <p class="viewer-text" id="viewer-text"></p>
               <p class="viewer-shape">Shape: <span id="viewer-shape"></span></p>
               <a class="btn btn-gold" href="{{ c.salon.booking_url }}" target="_blank" rel="noopener">Book this look</a>
