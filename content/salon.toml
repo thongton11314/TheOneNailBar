@@ -275,6 +275,12 @@ items = [
 # `when` lists the seasons or holidays (ids from content/seasons.toml) during
 # which a group moves to the front, with its photos first.
 [[collection]]
+id = "wedding"
+name = "Wedding"
+[[collection]]
+id = "prom"
+name = "Prom"
+[[collection]]
 id = "christmas"
 name = "Christmas & winter"
 when = ["christmas"]
@@ -305,7 +311,7 @@ name = "Sparkle"
 file = "nails-24.jpg"
 name = "Crystal V French"
 shape = "Stiletto"
-in = ["french", "sparkle"]
+in = ["wedding", "prom", "french", "sparkle"]
 alt = "White V-shaped French stiletto nails with crystals at the base"
 shade_name = "Bridal white"
 shade = "#f7f2f0"
@@ -321,7 +327,7 @@ shade = "#1f8fd0"
 file = "nails-30.jpg"
 name = "Red hibiscus"
 shape = "Coffin"
-in = ["flowers"]
+in = ["prom", "flowers"]
 alt = "Red and nude coffin nails with hibiscus flowers"
 shade_name = "Hibiscus"
 shade = "#e01512"
@@ -329,7 +335,7 @@ shade = "#e01512"
 file = "nails-31.jpg"
 name = "Pink swirl"
 shape = "Stiletto"
-in = ["art"]
+in = ["prom", "art"]
 alt = "Pink stiletto nails with nude swirls"
 shade_name = "Bubblegum"
 shade = "#f3a6cf"
@@ -337,7 +343,7 @@ shade = "#f3a6cf"
 file = "nails-29.jpg"
 name = "White blossom French"
 shape = "Square"
-in = ["flowers", "french"]
+in = ["wedding", "flowers", "french"]
 alt = "White French nails with 3D pink flowers and gold vines"
 shade_name = "Blossom"
 shade = "#f6c3d0"
@@ -345,7 +351,7 @@ shade = "#f6c3d0"
 file = "nails-09.jpg"
 name = "Mint and gold French"
 shape = "Square"
-in = ["french", "sparkle"]
+in = ["prom", "french", "sparkle"]
 alt = "Mint shimmer nails with a raised gold French outline"
 shade_name = "Deep mint"
 shade = "#0b7463"
@@ -353,7 +359,7 @@ shade = "#0b7463"
 file = "nails-27.jpg"
 name = "Red ombré"
 shape = "Coffin"
-in = ["french"]
+in = ["prom", "french"]
 alt = "Long coffin nails fading from pink to deep red"
 shade_name = "Red velvet"
 shade = "#8e0f12"
@@ -361,7 +367,7 @@ shade = "#8e0f12"
 file = "nails-02.jpg"
 name = "Rhinestone tips"
 shape = "Coffin"
-in = ["sparkle", "french"]
+in = ["wedding", "prom", "sparkle", "french"]
 alt = "Nude nails with sparkling rhinestone tips"
 shade_name = "Ballet"
 shade = "#f2b3c1"
@@ -369,7 +375,7 @@ shade = "#f2b3c1"
 file = "nails-25.jpg"
 name = "Classic white French"
 shape = "Coffin"
-in = ["french"]
+in = ["wedding", "french"]
 alt = "Long coffin nails with crisp white French tips"
 shade_name = "Milk white"
 shade = "#efece9"
@@ -401,7 +407,7 @@ shade = "#1c5f96"
 file = "nails-34.jpg"
 name = "Confetti tips"
 shape = "Coffin"
-in = ["sparkle", "french"]
+in = ["wedding", "prom", "sparkle", "french"]
 alt = "Milky nails with clear tips full of opal confetti"
 shade_name = "Opal"
 shade = "#d9c6dc"
@@ -417,7 +423,7 @@ shade = "#5e1220"
 file = "nails-26.jpg"
 name = "Red French with gold"
 shape = "Square"
-in = ["french"]
+in = ["prom", "french"]
 alt = "Deep red French tips with a gold line accent"
 shade_name = "Brick"
 shade = "#7d1a12"
@@ -573,3 +579,49 @@ in = ["halloween"]
 alt = "Stiletto nails with red drip design"
 shade_name = "Berry"
 shade = "#8f1238"
+
+# Design ideas: computer-made pictures, not photos of the salon's work. They show
+# under their own heading, after the real photos of the group in `in`, always with
+# a "Design idea" label. Same fields as [[gallery]]. When the salon has done one of
+# these sets, add the real photo to [[gallery]] and delete the idea here.
+# Waiting for a nail tech to confirm the designs. Uncomment the confirmed ones to show them.
+# [[idea]]
+# file = "idea-soft-french.jpg"
+# name = "Soft micro French"
+# shape = "Almond"
+# in = ["wedding"]
+# alt = "Sheer pink nails with a thin white French tip"
+# shade_name = "Sheer pink"
+# shade = "#efc9bd"
+# [[idea]]
+# file = "idea-milky-white.jpg"
+# name = "Milky white"
+# shape = "Almond"
+# in = ["wedding"]
+# alt = "Glossy milky white nails with no art"
+# shade_name = "Milky white"
+# shade = "#f3e9e3"
+# [[idea]]
+# file = "idea-pearl.jpg"
+# name = "Pearl accents"
+# shape = "Almond"
+# in = ["wedding"]
+# alt = "Soft nude nails with one small pearl each and a pearl arc on the ring finger"
+# shade_name = "Soft nude"
+# shade = "#efd8cf"
+# [[idea]]
+# file = "idea-something-blue.jpg"
+# name = "Something blue"
+# shape = "Almond"
+# in = ["wedding"]
+# alt = "Sheer pink French nails with one small blue gem on the ring finger"
+# shade_name = "Dusty blue"
+# shade = "#a9bfd6"
+# [[idea]]
+# file = "idea-glazed.jpg"
+# name = "Light pearl chrome"
+# shape = "Almond"
+# in = ["wedding"]
+# alt = "Pale pink nails with a light pearl chrome shine"
+# shade_name = "Pearl pink"
+# shade = "#ead6d6"

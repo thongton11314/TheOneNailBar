@@ -24,6 +24,9 @@ struct Content {
     policy: Policy,
     collection: Vec<Collection>,
     gallery: Vec<Photo>,
+    /// Computer-made design ideas, always labeled and kept apart from `gallery`.
+    #[serde(default)]
+    idea: Vec<Photo>,
     lash_styles: Vec<LashStyle>,
     waxing: Waxing,
     offer: Option<Offer>,
@@ -446,7 +449,7 @@ fn build(out_dir: &Path) -> Result<(), String> {
         .map_err(|e| format!("reading content/seasons.toml: {e}"))?;
     let theme = seasons::Seasons::parse(&raw)?;
 
-    for p in &c.gallery {
+    for p in c.gallery.iter().chain(&c.idea) {
         seasons::hex_color(&p.shade).map_err(|e| format!("content/salon.toml: {}: {e}", p.file))?;
         if !Path::new("static/assets/gallery").join(&p.file).exists() {
             return Err(format!("content/salon.toml: {} is not in static/assets/gallery/", p.file));
@@ -675,6 +678,12 @@ mod tests {
         let llms = fs::read_to_string(dir.join("llms.txt")).unwrap();
         assert!(llms.contains("- Heaven Touch Manicure: $57. ") && llms.contains("- Full set: $45+\n"));
         assert!(llms.contains("assets/gallery/nails-34.jpg") && llms.contains("- Sunday: 11:00 AM to 6:00 PM"));
+        // Design ideas are labeled and never listed as the salon's work.
+        for page in ["index", "gallery"] {
+            let sub = fs::read_to_string(dir.join(format!("{page}.html"))).unwrap();
+            assert_eq!(sub.matches("gallery/idea-").count(), 2 * sub.matches(">Design idea</span>").count(), "{page}");
+        }
+        assert!(!llms.contains("idea-") && !html.contains("theonenailbaraubrey.com/assets/gallery/idea-"));
         let poppy = fs::read_to_string(dir.join(".well-known/poppy.json")).unwrap();
         assert!(poppy.contains(r#""domain": "theonenailbaraubrey.com""#) && poppy.contains(r#""web": {}"#));
     }
