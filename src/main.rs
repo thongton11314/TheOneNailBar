@@ -16,6 +16,8 @@ use std::{env, fs, io, path::Path, process};
 struct Content {
     salon: Salon,
     hours: Vec<Hours>,
+    #[serde(default)]
+    closed: Vec<Closed>,
     stats: Vec<Stat>,
     ritual: Vec<RitualStep>,
     signature: Vec<Signature>,
@@ -64,6 +66,14 @@ struct Hours {
     day: String,
     opens: String,
     closes: String,
+}
+
+/// A day the salon is closed, and what the top of every page says on it.
+#[derive(Deserialize)]
+struct Closed {
+    /// Like "2026-12-25". `static/script.js` compares it with the date in Aubrey.
+    date: String,
+    notice: String,
 }
 
 #[derive(Deserialize)]
@@ -353,6 +363,18 @@ fn display_time(hhmm: &str) -> Result<String, String> {
     Ok(format!("{h12}:{m} {suffix}"))
 }
 
+/// Whether the text is a date written like "2026-12-25".
+fn is_date(s: &str) -> bool {
+    let parts: Vec<&str> = s.split('-').collect();
+    let number = |i: usize, len: usize| {
+        parts.get(i).filter(|p| p.len() == len && p.bytes().all(|b| b.is_ascii_digit())).and_then(|p| p.parse::<u32>().ok())
+    };
+    parts.len() == 3
+        && number(0, 4).is_some()
+        && number(1, 2).is_some_and(|m| (1..=12).contains(&m))
+        && number(2, 2).is_some_and(|d| (1..=31).contains(&d))
+}
+
 fn url_encode(s: &str) -> String {
     s.bytes()
         .map(|b| match b {
@@ -399,8 +421,19 @@ fn build_json_ld(c: &Content) -> Result<String, String> {
             )
         })
         .collect();
+    // Opening and closing at 00:00 is how search engines are told "closed all day".
+    let closed: Vec<String> = c
+        .closed
+        .iter()
+        .map(|d| {
+            let date = json_str(&d.date);
+            format!(
+                r#"{{"@type":"OpeningHoursSpecification","validFrom":{date},"validThrough":{date},"opens":"00:00","closes":"00:00"}}"#
+            )
+        })
+        .collect();
     Ok(format!(
-        r#"{{"@context":"https://schema.org","@type":"NailSalon","name":{},"url":{},"image":{},"logo":{},"priceRange":{},"hasMap":{},"areaServed":"Aubrey, TX","telephone":{},"email":{},"address":{{"@type":"PostalAddress","streetAddress":{},"addressLocality":{},"addressRegion":{},"postalCode":{},"addressCountry":"US"}},"openingHoursSpecification":[{}],"sameAs":[{},{},{}]{}}}"#,
+        r#"{{"@context":"https://schema.org","@type":"NailSalon","name":{},"url":{},"image":{},"logo":{},"priceRange":{},"hasMap":{},"areaServed":"Aubrey, TX","telephone":{},"email":{},"address":{{"@type":"PostalAddress","streetAddress":{},"addressLocality":{},"addressRegion":{},"postalCode":{},"addressCountry":"US"}},"openingHoursSpecification":[{}],"specialOpeningHoursSpecification":[{}],"sameAs":[{},{},{}]{}}}"#,
         json_str(&s.name),
         json_str(&s.site_url),
         json_str(&format!("{}/assets/salon-interior.jpg", s.site_url)),
@@ -414,6 +447,7 @@ fn build_json_ld(c: &Content) -> Result<String, String> {
         json_str(region),
         json_str(zip),
         hours.join(","),
+        closed.join(","),
         json_str(&s.facebook),
         json_str(&s.instagram),
         json_str(&s.yelp),
@@ -480,6 +514,12 @@ fn build(out_dir: &Path) -> Result<(), String> {
             Ok(PricedCategory { id: &cat.id, name: &cat.name, intro: cat.intro.as_deref(), rows })
         })
         .collect::<Result<Vec<_>, String>>()?;
+
+    for d in &c.closed {
+        if !is_date(&d.date) {
+            return Err(format!("content/salon.toml: closed date \"{}\" should look like 2026-12-25", d.date));
+        }
+    }
 
     let hours = c
         .hours
@@ -685,6 +725,14 @@ mod tests {
         assert_eq!(display_time("09:30").unwrap(), "9:30 AM");
         assert_eq!(display_time("19:30").unwrap(), "7:30 PM");
         assert_eq!(display_time("12:00").unwrap(), "12:00 PM");
+    }
+
+    #[test]
+    fn checks_closed_dates() {
+        assert!(is_date("2026-12-25"));
+        for bad in ["12/25/2026", "2026-13-01", "2026-12-32", "2026-1-1", "2026-12-25-1", ""] {
+            assert!(!is_date(bad), "{bad:?}");
+        }
     }
 
     #[test]

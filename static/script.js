@@ -51,10 +51,33 @@ if (location.hostname === 'theonenailbaraubrey.com') {
 // Footer year
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// Highlight today's row in the hours table (rows run Monday..Sunday)
-const rows = document.querySelectorAll('.hours tbody tr');
-const dayIndex = (new Date().getDay() + 6) % 7; // JS: 0 = Sunday
-if (rows[dayIndex]) rows[dayIndex].classList.add('today');
+// Today in Aubrey: highlight its row in the hours table (rows run Monday..Sunday),
+// and on a day the salon is closed, show the notice at the top of the page
+// ([[closed]] in content/salon.toml). Checked again when a visitor comes back to
+// an open page, so yesterday's notice doesn't stay.
+const rows = [...document.querySelectorAll('.hours tbody tr')];
+const usualHours = rows.map((row) => row.cells[1].textContent);
+const notices = [...document.querySelectorAll('.closed-notice')];
+const fitNotice = () => {
+  const height = notices.reduce((sum, el) => sum + el.offsetHeight, 0);
+  document.documentElement.style.setProperty('--notice', `${height}px`);
+};
+function showToday() {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  notices.forEach((el) => { el.hidden = el.dataset.date !== today; });
+  const closed = notices.some((el) => !el.hidden);
+  const dayIndex = (new Date(`${today}T12:00Z`).getUTCDay() + 6) % 7; // JS: 0 = Sunday
+  rows.forEach((row, i) => {
+    row.classList.toggle('today', i === dayIndex);
+    row.cells[1].textContent = closed && i === dayIndex ? 'Closed' : usualHours[i];
+  });
+  fitNotice();
+}
+showToday();
+document.addEventListener('visibilitychange', showToday);
+window.addEventListener('pageshow', showToday);
+window.addEventListener('resize', fitNotice);
+document.fonts?.ready.then(fitNotice);
 
 // ---- Falling effect over the top section (snow, petals, leaves, sparkles, hearts, embers) ----
 const FX = {
