@@ -74,6 +74,7 @@ python3 -m http.server -d dist 8000   # preview at http://localhost:8000
 - **Change a price:** edit the `price` of the item in `content/salon.toml`. Write `"45+"` for "starting at $45". Card prices are worked out automatically from `card_fee_percent` (currently 1.85%, matching the salon's current menu).
 - **Add a service:** add a line to the right `[[menu]]` block's `items`. Add `text = "..."` for a description.
 - **Change hours:** edit the `[[hours]]` entries (24-hour time).
+- **Closed for a day:** add a `[[closed]]` entry with the `date` (like `"2026-12-25"`) and the `notice` to show. It appears on top of every page on that date in Aubrey, and goes away by itself. Search engines and AI assistants are told too.
 - **New season's nails:** see "Seasons and holidays" below.
 - **Gallery:** put a JPG in `static/assets/gallery/` (about 720×900) and add a `[[gallery]]` entry with a short `alt` description, plus `shade_name` and `shade` (the polish color in the photo, such as `"#0b7463"`).
 

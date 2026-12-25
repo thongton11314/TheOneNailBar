@@ -100,6 +100,9 @@ pub fn llms_txt(c: &Content) -> Result<String, String> {
     for h in &c.hours {
         out += &format!("- {}: {} to {}\n", h.day, display_time(&h.opens)?, display_time(&h.closes)?);
     }
+    for d in &c.closed {
+        out += &format!("- {}: closed all day\n", d.date);
+    }
     out += "- Holiday hours can differ. Call to check.\n";
 
     out += &format!(

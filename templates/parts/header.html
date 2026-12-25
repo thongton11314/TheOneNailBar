@@ -1,4 +1,7 @@
 <header class="site-header dark">
+    {%- for d in c.closed %}
+    <p class="closed-notice" data-date="{{ d.date }}" hidden>{{ d.notice }}</p>
+    {%- endfor %}
     <div class="container header-inner">
       <a class="logo" href="./" aria-label="{{ c.salon.name }}, home">
         <img src="assets/logo.png" alt="{{ c.salon.name }}" width="62" height="50">
