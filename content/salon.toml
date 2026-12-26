@@ -66,10 +66,10 @@ opens = "11:00"
 closes = "18:00"
 
 # Days the salon is closed. On that date (Aubrey time) every page shows `notice` at the
-# top and the hours say "Closed". Both go away by themselves when the day ends.
-[[closed]]
-date = "2026-12-25"
-notice = "Closed today, December 25. We reopen tomorrow at 9:00 AM."
+# top and the hours say "Closed". Both go away by themselves when the day ends. For example:
+# [[closed]]
+# date = "2026-12-25"
+# notice = "Closed today, December 25. We reopen tomorrow at 9:00 AM."
 
 [[stats]]
 value = "20+"
