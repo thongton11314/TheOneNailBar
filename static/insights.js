@@ -92,6 +92,25 @@
       tile('Visits', num(visits), change(visits, sum('from', 'before'), first.visits))}${
       tile('Visits that led to a tap', rate === null ? '–' : `${rate}%`, rate === null ? 'Shows after 20 visits' : `${rate} of every 100 visits tapped Reserve or the phone number`)}</div>`;
 
+    // Interest, out of the visits counted since this began.
+    const interest = (when) => {
+      const n = Object.fromEntries(items('visit').map((r) => [r.item, r[when]]));
+      const all = n.start ?? 0;
+      return { all, stayed: n.stayed ?? 0, pages: n.pages ?? 0, left: Math.max(0, all - (n.engaged ?? 0)) };
+    };
+    const [seen, seenBefore] = [interest('now'), interest('before')];
+    const part = (n, of) => Math.round((n / of) * 100);
+    const kinds = [['Stayed 30 seconds or longer', seen.stayed], ['Looked at more than one page', seen.pages], ['Left quickly without doing anything', seen.left]];
+    let stay = '';
+    if (seen.all >= 20) {
+      const [now, then] = [part(seen.stayed, seen.all), seenBefore.all >= 20 && whole(first.interest) ? part(seenBefore.stayed, seenBefore.all) : null];
+      stay = `${now}% of visits stayed 30 seconds or longer${then === null ? '' : now === then ? `, the same as ${earlier}` : `, ${now > then ? 'up' : 'down'} from ${then}% ${earlier}`}.`;
+    }
+    const interested = card('Are visitors interested?', `${first.interest > start ? `Counted from ${date(first.interest, { month: 'long', day: 'numeric' })}. ` : ''}A visit can be in both of the first two. “Left quickly” means under 30 seconds, one page, and no taps.`, seen.all ? `
+      ${stay ? `<p class="lead">${stay}</p>` : ''}
+      <table><thead><tr><th scope="col">Out of ${many(seen.all, 'visit')}</th><th scope="col">Visits</th>${stay ? '<th scope="col">Share</th>' : ''}</tr></thead><tbody>${kinds.map(([name, n]) =>
+        `<tr><th scope="row">${name}<span class="bar" style="width:${Math.min(100, (n / seen.all) * 100)}%"></span></th><td>${num(n)}</td>${stay ? `<td>${part(n, seen.all)}%</td>` : ''}</tr>`).join('')}</tbody></table>` : '<p class="empty">Nothing yet.</p>', 'wide');
+
     let trend = '';
     if (days > 1) {
       const list = Array.from({ length: days }, (_, i) => new Date(Date.parse(`${start}T12:00Z`) + i * 864e5).toISOString().slice(0, 10));
@@ -176,7 +195,7 @@
       <p>${off ? 'Your own visits in this browser are not counted.' : 'Your own visits are counted too. You can leave out this browser.'}</p>
       <button type="button" id="count-off">${off ? 'Count my visits again' : "Don't count my visits here"}</button></section>`;
 
-    main.innerHTML = summary + tiles + trend + `<div class="cards wide">${sources + cities + where + pages + menu + photos + questions + times + others}</div>` + health + about;
+    main.innerHTML = summary + tiles + interested + trend + `<div class="cards wide">${sources + cities + where + pages + menu + photos + questions + times + others}</div>` + health + about;
     document.getElementById('count-off').addEventListener('click', () => {
       try { if (off) localStorage.removeItem('count-off'); else localStorage.setItem('count-off', '1'); } catch { /* private browsing */ }
       show(data);
