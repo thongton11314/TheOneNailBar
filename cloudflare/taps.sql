@@ -10,8 +10,9 @@ CREATE TABLE IF NOT EXISTS taps (
   PRIMARY KEY (day, page, kind)
 ) WITHOUT ROWID;
 
--- Everything else: visits by what brought them ('from'), hour and device, page
--- views, and the services, photos and questions people open (COUNTS in worker.js).
+-- Everything else: visits by what brought them ('from'), hour, device and
+-- estimated city, page views, and the services, photos and questions people open
+-- (COUNTS in worker.js).
 CREATE TABLE IF NOT EXISTS counts (
   day TEXT NOT NULL,
   kind TEXT NOT NULL,

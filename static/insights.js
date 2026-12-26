@@ -109,6 +109,17 @@
     const ledBy = Object.fromEntries(items('led').map((r) => [r.item, r.now]));
     const sources = card('Where visitors come from', 'And how many of those visits tapped Reserve or the phone number.',
       ranked(['From', 'Visits', 'Tapped'], from.map((r) => [FROM[r.item], r.now, ledBy[r.item] ?? 0])));
+    const cityTaps = Object.fromEntries(items('cityled').map((r) => [r.item, r.now]));
+    const last = (r) => r.item === 'Other' || r.item === 'Unknown';
+    const towns = items('city').filter((r) => r.now).sort((a, b) => last(a) - last(b) || b.now - a.now);
+    // The 10 busiest cities; the rest join "Other".
+    const shown = towns.filter((r) => !last(r)).slice(0, 10);
+    const rest = towns.filter((r) => r.item !== 'Unknown' && !shown.includes(r));
+    const cityRows = shown.map((r) => [r.item.replace(/, TX$/, ''), r.now, cityTaps[r.item] ?? 0]);
+    if (rest.length) cityRows.push([shown.length ? 'Other cities' : 'Cities with 1 or 2 visits', add(rest.map((r) => r.now)), add(rest.map((r) => cityTaps[r.item] ?? 0))]);
+    towns.filter((r) => r.item === 'Unknown').forEach((r) => cityRows.push(['Unknown', r.now, cityTaps.Unknown ?? 0]));
+    const cities = card('Where visitors are', "Estimated from the internet connection. Phones often show a bigger city nearby, such as Dallas. “Tapped” means Reserve or the phone number.",
+      ranked(['City', 'Visits', 'Tapped'], cityRows));
     const tapPages = Object.entries(PAGES).map(([page, name]) => [name, tapSum('book', (t) => t.page === page), tapSum('call', (t) => t.page === page)])
       .filter((r) => r[1] + r[2]).sort((a, b) => b[1] + b[2] - a[1] - a[2]);
     const where = card('Where they tap', 'The page people were on.', ranked(['Page', 'Booking', 'Phone'], tapPages, { empty: 'No booking or phone taps yet.', tone: 'book' }));
@@ -146,7 +157,7 @@
       <p>${off ? 'Your own visits in this browser are not counted.' : 'Your own visits are counted too. You can leave out this browser.'}</p>
       <button type="button" id="count-off">${off ? 'Count my visits again' : "Don't count my visits here"}</button></section>`;
 
-    main.innerHTML = summary + tiles + trend + `<div class="cards wide">${sources + where + pages + menu + photos + questions + times + others}</div>` + about;
+    main.innerHTML = summary + tiles + trend + `<div class="cards wide">${sources + cities + where + pages + menu + photos + questions + times + others}</div>` + about;
     document.getElementById('count-off').addEventListener('click', () => {
       try { if (off) localStorage.removeItem('count-off'); else localStorage.setItem('count-off', '1'); } catch { /* private browsing */ }
       show(data);
