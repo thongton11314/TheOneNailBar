@@ -193,7 +193,7 @@
         <p class="google-rating"><strong>{{ c.salon.google_rating }}<span class="rating-star" aria-hidden="true">&#9733;</span></strong>stars from {{ c.salon.google_review_count }} Google reviews</p>
         <p class="section-sub center">See what our clients say, and tell us about your visit. Every review helps a neighbor find us.</p>
         <div class="hero-actions review-actions">
-          <a class="btn btn-line" href="{{ c.salon.google_reviews_url }}" target="_blank" rel="noopener">Reviews on Google</a>
+          <a class="btn btn-line" data-tap="review" href="{{ c.salon.google_reviews_url }}" target="_blank" rel="noopener">Reviews on Google</a>
           <a class="btn btn-line" href="{{ c.salon.yelp }}" target="_blank" rel="noopener">Reviews on Yelp</a>
         </div>
       </div>
@@ -231,6 +231,7 @@
   <script type="application/json" id="theme-data">{{ theme_json|safe }}</script>
   <script src="pour.js?v={{ version }}"></script>
   <script src="script.js?v={{ version }}"></script>
+  <script src="count.js?v={{ version }}"></script>
   <script src="gallery.js?v={{ version }}"></script>
 </body>
 </html>

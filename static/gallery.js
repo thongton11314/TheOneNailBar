@@ -99,6 +99,7 @@
     $('viewer-shade').style.setProperty('--s', current.dataset.shade);
     $('viewer-share').textContent = 'Share this look';
     history.replaceState(history.state, '', `#${current.id}`);
+    document.dispatchEvent(new CustomEvent('look', { detail: current.id.replace('look-', '') })); // for count.js
     new Image().src = list[(at + 1) % list.length].href;
   }
   const fromLink = () => [...looks, ...ideas].find((l) => `#${l.id}` === location.hash);

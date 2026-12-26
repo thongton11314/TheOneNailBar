@@ -3,7 +3,7 @@
         <h2 class="section-title center">Common questions</h2>
         <div class="question-list">
           {%- for q in c.question %}
-          <details>
+          <details data-question="{{ q.id() }}">
             <summary><h3>{{ q.ask }}</h3></summary>
             <p>{{ q.answer }}</p>
           </details>

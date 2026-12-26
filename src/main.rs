@@ -126,6 +126,20 @@ struct Question {
     answer: String,
 }
 
+impl Question {
+    /// "Do you take walk-ins?" -> "do-you-take-walk-ins", used to count openings.
+    fn id(&self) -> String {
+        let words: Vec<String> = self
+            .ask
+            .to_lowercase()
+            .split(|ch: char| !ch.is_ascii_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(String::from)
+            .collect();
+        words.join("-").chars().take(60).collect()
+    }
+}
+
 #[derive(Deserialize)]
 struct PolicyGroup {
     id: String,
@@ -277,6 +291,30 @@ struct ContactPage<'a> {
     theme_json: &'a str,
     version: &'a str,
     own_page: bool,
+}
+
+/// The salon's private page of visitor numbers. The Worker shows it at /taps.
+#[derive(Template)]
+#[template(path = "insights.html")]
+struct InsightsPage<'a> {
+    names: String,
+    version: &'a str,
+}
+
+/// The names behind the ids that static/count.js sends.
+fn count_names(c: &Content) -> String {
+    let list = |pairs: Vec<(String, String)>| {
+        let pairs: Vec<String> = pairs.iter().map(|(k, v)| format!("{}:{v}", json_str(k))).collect();
+        format!("{{{}}}", pairs.join(","))
+    };
+    let looks = c.gallery.iter().chain(c.ideas.iter().flat_map(|s| &s.look));
+    format!(
+        r#"{{"service":{},"group":{},"question":{},"look":{}}}"#,
+        list(c.menu.iter().map(|m| (m.id.clone(), json_str(&m.name))).collect()),
+        list(c.collection.iter().map(|k| (k.id.clone(), json_str(&k.name))).collect()),
+        list(c.question.iter().map(|q| (q.id(), json_str(&q.ask))).collect()),
+        list(looks.map(|p| (p.id().to_string(), format!("[{},{}]", json_str(&p.name), json_str(&p.file)))).collect()),
+    )
 }
 
 /// The page the salon's printed QR codes open.
@@ -637,6 +675,7 @@ fn build(out_dir: &Path) -> Result<(), String> {
             .render(),
         ),
         ("qr-code", QrCodePage { s, version }.render()),
+        ("insights", InsightsPage { names: count_names(&c), version }.render()),
         ("privacy-policy", PrivacyPage { c: &c, json_ld, theme_json, version }.render()),
         ("terms-of-service", TermsPage { c: &c, json_ld, theme_json, version }.render()),
     ];
@@ -750,7 +789,7 @@ mod tests {
         assert!(html.contains("hero-pour") && html.contains(r##""color":"#a30d2d""##) && html.contains(r##"data-shade="#0b7463""##));
         assert!(dir.join("pour.js").exists());
         let version = code_version(Path::new("static")).unwrap();
-        for file in ["styles.css", "pour.js", "script.js", "gallery.js"] {
+        for file in ["styles.css", "pour.js", "script.js", "count.js", "gallery.js"] {
             assert!(html.contains(&format!("\"{file}?v={version}\"")), "{file} needs a version");
         }
         assert!(html.contains(r#"data-filter="christmas""#) && html.contains(r#"id="look-nails-34""#));
@@ -804,6 +843,14 @@ mod tests {
             assert!(last.contains(r#"id="policy-guarantee""#) && sub.contains(r##"href="#policy-guarantee""##), "{page}");
             assert_eq!(sub.matches("reactions or irritation from waxing").count(), 2, "{page}");
         }
+        // The private numbers page: names for what is counted, and out of search engines.
+        let insights = fs::read_to_string(dir.join("insights.html")).unwrap();
+        assert!(insights.contains("noindex") && !sitemap.contains("insights") && !html.contains("insights"));
+        assert!(insights.contains(r#""waxing":"Waxing & Brows""#) && insights.contains(r#""nails-34":["#));
+        let services = fs::read_to_string(dir.join("services.html")).unwrap();
+        assert!(insights.contains(r#""do-you-take-walk-ins":"Do you take walk-ins?""#));
+        assert!(services.contains(r#"data-question="do-you-take-walk-ins""#));
+        assert!(fs::read_to_string(dir.join("qr-code.html")).unwrap().contains("count.js?v="));
         // JSON-LD must be valid enough to contain the business type and price range.
         assert!(html.contains(r#""@type":"NailSalon""#) && html.contains(r#""priceRange":"$$""#));
         assert!(html.contains(r#""@type":"ReserveAction""#) && html.contains(r#""minPrice":45,"#));
