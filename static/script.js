@@ -37,17 +37,6 @@ document.querySelectorAll('a[href^="#policy-"]').forEach((link) => link.addEvent
   document.querySelector(link.hash).open = true;
 }));
 
-// Count taps on the booking and phone links: only which kind and on which page
-// (see cloudflare/worker.js). The preview and the GitHub address don't count.
-const bookingHref = document.querySelector('.site-nav .btn')?.href;
-if (location.hostname === 'theonenailbaraubrey.com') {
-  document.addEventListener('click', (e) => {
-    const link = e.target.closest?.('a[href]');
-    const kind = link?.protocol === 'tel:' ? 'call' : link?.href === bookingHref ? 'book' : '';
-    if (kind) navigator.sendBeacon?.('/tap', `${kind} ${location.pathname}`);
-  }, true);
-}
-
 // Footer year
 document.getElementById('year').textContent = new Date().getFullYear();
 

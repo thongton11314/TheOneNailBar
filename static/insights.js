@@ -1,0 +1,172 @@
+// The salon's private numbers page. The Worker serves it at /taps?key=... and
+// gives the totals at /taps/data (see cloudflare/worker.js).
+(() => {
+  const main = document.getElementById('insights');
+  const names = JSON.parse(document.getElementById('names').textContent);
+  const key = new URLSearchParams(location.search).get('key');
+  const buttons = [...document.querySelectorAll('.period button')];
+  const PAGES = {
+    '/': 'Home', '/services': 'Services', '/gallery': 'Gallery', '/about-us': 'About', '/contact-us': 'Contact',
+    '/qr-code': 'QR code page', '/privacy-policy': 'Privacy policy', '/terms-of-service': 'Terms',
+  };
+  const FROM = {
+    google: 'Google', search: 'Other search engines', instagram: 'Instagram', facebook: 'Facebook',
+    assistant: 'AI assistants', qr: 'Your QR codes', ad: 'Ads', yelp: 'Yelp', other: 'Other websites', direct: 'Typed in or unknown',
+  };
+  const OTHER = { map: 'Directions', review: 'Reviews', instagram: 'Instagram', facebook: 'Facebook', yelp: 'Yelp', email: 'Email' };
+  const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const HOURS = [['Before 9 AM', 0, 9], ['9–12', 9, 12], ['12–3', 12, 15], ['3–6', 15, 18], ['6–9', 18, 21], ['After 9 PM', 21, 24]];
+
+  const esc = (text) => String(text).replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+  const num = (n) => n.toLocaleString('en-US');
+  const many = (n, one, more = `${one}s`) => `${num(n)} ${n === 1 ? one : more}`;
+  const date = (day, options = { month: 'short', day: 'numeric' }) => new Date(`${day}T12:00Z`).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+  const add = (rows) => rows.reduce((sum, row) => sum + row, 0);
+  const card = (title, note, body, wide = '') => `<section class="card ${wide}"><h2>${title}</h2>${note ? `<p class="note">${note}</p>` : ''}${body}</section>`;
+
+  function ranked(head, rows, { empty = 'Nothing yet.', tone = '' } = {}) {
+    if (!rows.length) return `<p class="empty">${empty}</p>`;
+    const most = Math.max(...rows.map((row) => row[1]));
+    return `<table><thead><tr>${head.map((h, i) => `<th scope="col"${i > 1 ? ' class="wrap"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([name, ...values]) =>
+      `<tr><th scope="row">${esc(name)}<span class="bar ${tone}" style="width:${most ? (values[0] / most) * 100 : 0}%"></span></th>${values.map((n) => `<td>${num(n)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+
+  function columns(days, series, low = '') {
+    const sums = days.map((_, i) => add(series.map((s) => s.values[i])));
+    const most = Math.max(1, ...sums);
+    const label = (i) => (days.length <= 7 || i === sums.indexOf(most) ? num(sums[i]) : '');
+    const bars = days.map((day, i) => `<div title="${date(day)}: ${series.map((s) => `${s.values[i]} ${s.name}`).join(', ')}"><b>${label(i)}</b>${
+      [...series].reverse().filter((s) => s.values[i]).map((s) => `<i class="${s.tone}" style="height:${(s.values[i] / most) * 82}%"></i>`).join('')}</div>`).join('');
+    const axis = days.length <= 7
+      ? `<div class="days">${days.map((day) => `<span>${date(day, { weekday: 'short' })}</span>`).join('')}</div>`
+      : `<div class="days long">${[0, 10, 20, 29].map((i) => `<span>${date(days[i])}</span>`).join('')}</div>`;
+    return `<div class="columns ${low}">${bars}</div>${axis}`;
+  }
+
+  function show(data) {
+    const { days, today, start, first } = data;
+    const period = { 1: 'today', 7: 'in the last 7 days', 30: 'in the last 30 days' }[days];
+    const earlier = { 1: 'yesterday', 7: 'in the 7 days before', 30: 'in the 30 days before' }[days];
+    const tapSum = (kind, keep = () => true) => add(data.taps.filter((t) => t.kind === kind && t.day >= start && keep(t)).map((t) => t.n));
+    const tapBefore = (kind) => add(data.taps.filter((t) => t.kind === kind && t.day < start).map((t) => t.n));
+    const items = (kind) => data.items.filter((r) => r.kind === kind);
+    const sum = (kind, when) => add(items(kind).map((r) => r[when]));
+    // Named and sorted; an id the site no longer has is left out.
+    const top = (kind, label, most = 99) => items(kind).filter((r) => r.now && label[r.item]).sort((a, b) => b.now - a.now).slice(0, most);
+
+    const visits = sum('from', 'now');
+    const led = sum('led', 'now');
+    const book = tapSum('book');
+    const call = tapSum('call');
+    // An earlier period only compares when it was counted in full.
+    const whole = (since) => since && data.before > since;
+    const change = (now, then, since) => {
+      if (days === 1) return whole(since) ? `Yesterday: ${num(then)}` : '';
+      if (!whole(since)) return '';
+      return now === then ? `Same as ${earlier}` : `${now > then ? 'Up' : 'Down'} from ${num(then)} ${earlier}`;
+    };
+    const rate = visits >= 20 ? Math.round((led / visits) * 100) : null;
+    const from = top('from', FROM);
+    const services = top('service', names.service);
+    const looks = top('look', names.look, 6);
+
+    // The short version, in words
+    const say = [`<b>${many(book, 'booking tap')}</b> and <b>${many(call, 'phone tap')}</b> ${period}${visits && first.visits < start ? `, from ${many(visits, 'visit')}` : ''}.`];
+    const then = tapBefore('book') + tapBefore('call');
+    if (days > 1 && whole(first.taps)) {
+      say[0] += book + call === then ? ` That's the same as ${earlier}.` : ` That's ${num(Math.abs(book + call - then))} ${book + call > then ? 'more' : 'fewer'} than ${earlier}.`;
+    }
+    const likes = [];
+    if (visits >= 20) {
+      const best = from.filter((r) => r.item !== 'direct')[0];
+      if (best) likes.push(`Most visitors we can trace came from ${FROM[best.item] === 'Ads' ? 'your ads' : FROM[best.item].replace('Your', 'your')}.`);
+      if (services[0]) likes.push(`${esc(names.service[services[0].item])} got the most attention on the price list.`);
+      if (looks[0]) likes.push(`The most opened photo was ${esc(names.look[looks[0].item][0])}.`);
+    } else likes.push('There are too few visits so far to say more. The picture gets clearer with time.');
+    const summary = `<section class="card summary wide"><p>${say[0]}</p><p>${likes.join(' ')}</p></section>`;
+
+    const tile = (name, value, note, tone, big = '') => `<div class="card tile ${big}"><p>${tone ? `<span class="key ${tone}"></span>` : ''}${name}</p><strong>${value}</strong><p class="note">${note}</p></div>`;
+    const tiles = `<div class="tiles wide">${
+      tile('Booking taps', num(book), change(book, tapBefore('book'), first.taps), 'book', 'main')}${
+      tile('Phone taps', num(call), change(call, tapBefore('call'), first.taps), 'call', 'main')}${
+      tile('Visits', num(visits), change(visits, sum('from', 'before'), first.visits))}${
+      tile('Visits that led to a tap', rate === null ? '–' : `${rate}%`, rate === null ? 'Shows after 20 visits' : `${rate} of every 100 visits tapped Reserve or the phone number`)}</div>`;
+
+    let trend = '';
+    if (days > 1) {
+      const list = Array.from({ length: days }, (_, i) => new Date(Date.parse(`${start}T12:00Z`) + i * 864e5).toISOString().slice(0, 10));
+      const byDay = (kind) => list.map((day) => tapSum(kind, (t) => t.day === day));
+      const seen = list.map((day) => add(data.visits.filter((v) => v.day === day).map((v) => v.n)));
+      const [books, calls] = [byDay('book'), byDay('call')];
+      trend = card('Day by day', '', `
+        <div class="legend"><span><span class="key book"></span>Booking taps</span><span><span class="key call"></span>Phone taps</span></div>
+        ${columns(list, [{ name: 'booking', tone: 'book', values: books }, { name: 'phone', tone: 'call', values: calls }])}
+        <h3>Visits</h3>${columns(list, [{ name: 'visits', tone: '', values: seen }], 'low')}
+        <details><summary>See every day as a list</summary><table><thead><tr><th scope="col">Day</th><th scope="col">Booking</th><th scope="col">Phone</th><th scope="col">Visits</th></tr></thead><tbody>${
+          list.map((day, i) => `<tr><th scope="row">${date(day, { weekday: 'short', month: 'short', day: 'numeric' })}</th><td>${books[i]}</td><td>${calls[i]}</td><td>${seen[i]}</td></tr>`).reverse().join('')}</tbody></table></details>`, 'wide');
+    }
+
+    const ledBy = Object.fromEntries(items('led').map((r) => [r.item, r.now]));
+    const sources = card('Where visitors come from', 'And how many of those visits tapped Reserve or the phone number.',
+      ranked(['From', 'Visits', 'Tapped'], from.map((r) => [FROM[r.item], r.now, ledBy[r.item] ?? 0])));
+    const tapPages = Object.entries(PAGES).map(([page, name]) => [name, tapSum('book', (t) => t.page === page), tapSum('call', (t) => t.page === page)])
+      .filter((r) => r[1] + r[2]).sort((a, b) => b[1] + b[2] - a[1] - a[2]);
+    const where = card('Where they tap', 'The page people were on.', ranked(['Page', 'Booking', 'Phone'], tapPages, { empty: 'No booking or phone taps yet.', tone: 'book' }));
+    const pages = card('Most viewed pages', '', ranked(['Page', 'Views'], top('page', PAGES).map((r) => [PAGES[r.item], r.now])));
+    const menu = card('Services they look at', 'Tapped on the price list, or kept on screen for 3 seconds or more.',
+      ranked(['Service', 'Times'], services.map((r) => [names.service[r.item], r.now])));
+    const photos = card('Nail sets they open', '', (looks.length ? `<ol class="looks">${looks.map((r) => {
+      const [name, file] = names.look[r.item];
+      return `<li><img src="assets/gallery/${esc(file)}" alt="" loading="lazy">${esc(name)}<b>${many(r.now, 'time')}</b></li>`;
+    }).join('')}</ol>` : '<p class="empty">No photos opened yet.</p>')
+      + `<h3>Groups they choose</h3>${ranked(['Group', 'Times'], top('group', names.group, 5).map((r) => [names.group[r.item], r.now]))}`);
+    const questions = card('Questions they open', '', ranked(['Question', 'Times'], top('question', names.question).map((r) => [names.question[r.item], r.now]), { empty: 'No questions opened yet.' }));
+    const others = card('Other taps', '', ranked(['Tap', 'Times'], Object.entries(OTHER).map(([kind, name]) => [name, tapSum(kind)]).filter((r) => r[1]).sort((a, b) => b[1] - a[1]), { empty: 'No other taps yet.' }));
+
+    const cell = (day, [, lo, hi]) => add(data.hours.filter((h) => Number(h.weekday) === day && h.hour >= lo && h.hour < hi).map((h) => h.n));
+    const busiest = Math.max(1, ...WEEK.flatMap((_, day) => HOURS.map((h) => cell(day, h))));
+    const phone = add(items('device').filter((r) => r.item === 'phone').map((r) => r.now));
+    const devices = sum('device', 'now');
+    const times = card('Busy times', 'Visits by day and hour in Aubrey, over the last 30 days. Darker means busier.', `
+      <table class="hours"><thead><tr><th></th>${HOURS.map(([name]) => `<th scope="col">${name}</th>`).join('')}</tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 0].map((day) =>
+        `<tr><th scope="row">${WEEK[day]}</th>${HOURS.map((h) => {
+          const n = cell(day, h);
+          const share = n / busiest;
+          return `<td style="background:color-mix(in srgb, #a30d2d ${Math.round(4 + share * 86)}%, #fff);color:${share > 0.5 ? '#fff' : '#171012'}">${n || ''}</td>`;
+        }).join('')}</tr>`).join('')}</tbody></table>
+      ${devices ? `<h3>Phone or computer</h3><p>${Math.round((phone / devices) * 100)}% of visits ${period} were on a phone or tablet.</p>` : ''}`);
+
+    const ever = Object.fromEntries(data.ever.map((r) => [r.kind, r.n]));
+    let off = false;
+    try { off = Boolean(localStorage.getItem('count-off')); } catch { /* private browsing */ }
+    const about = `<section class="card about wide"><h2>About these numbers</h2>
+      ${first.taps ? `<p>Since ${date(first.taps, { month: 'long', day: 'numeric', year: 'numeric' })}: ${many(ever.book ?? 0, 'booking tap')} and ${many(ever.call ?? 0, 'phone tap')}.${first.visits ? ` Visits and everything else count from ${date(first.visits, { month: 'long', day: 'numeric', year: 'numeric' })}.` : ''}</p>` : ''}
+      <p>A tap opens the booking page or the phone. It doesn't show whether someone finished booking, so compare it with your bookings in ABC. The same person can visit and tap more than once.</p>
+      <p>“Typed in or unknown” also covers apps that don't say where a link came from.</p>
+      <p>${off ? 'Your own visits in this browser are not counted.' : 'Your own visits are counted too. You can leave out this browser.'}</p>
+      <button type="button" id="count-off">${off ? 'Count my visits again' : "Don't count my visits here"}</button></section>`;
+
+    main.innerHTML = summary + tiles + trend + `<div class="cards wide">${sources + where + pages + menu + photos + questions + times + others}</div>` + about;
+    document.getElementById('count-off').addEventListener('click', () => {
+      try { if (off) localStorage.removeItem('count-off'); else localStorage.setItem('count-off', '1'); } catch { /* private browsing */ }
+      show(data);
+    });
+  }
+
+  const say = (text) => { main.innerHTML = `<p class="card wide">${text}</p>`; };
+  async function load(days) {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days)));
+    main.classList.add('busy');
+    try {
+      const answer = await fetch(`/taps/data?key=${encodeURIComponent(key)}&days=${days}`);
+      show(await answer.json());
+    } catch (error) {
+      console.error(error);
+      say('The numbers could not be loaded. Please try again in a minute.');
+    }
+    main.classList.remove('busy');
+  }
+  if (!key) { say('Please open this page with your private link.'); return; }
+  buttons.forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.days))));
+  load(7);
+})();
