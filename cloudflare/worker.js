@@ -36,6 +36,9 @@ const inAubrey = (options) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Amer
 const salonDay = () => inAubrey({ year: 'numeric', month: '2-digit', day: '2-digit' });
 const daysBefore = (day, n) => new Date(Date.parse(`${day}T12:00Z`) - n * 864e5).toISOString().slice(0, 10);
 
+// The city Cloudflare estimates from the connection, like "Aubrey, TX".
+const cityOf = ({ city, country, regionCode } = {}) => (city ? `${city}, ${country === 'US' && regionCode ? regionCode : country}`.slice(0, 60) : 'Unknown');
+
 async function count(request, env) {
   if (request.headers.get('origin') !== `https://${HOST}`) return new Response(null, { status: 400 });
   if (BOTS.test(request.headers.get('user-agent') ?? '')) return new Response(null, { status: 204 });
@@ -49,7 +52,11 @@ async function count(request, env) {
       if (TAPS.includes(kind) && PAGES.includes(item)) add.push(tap.bind(day, item, kind));
       else if (Object.hasOwn(COUNTS, kind) && COUNTS[kind](item)) add.push(other.bind(day, kind, item));
       else return new Response(null, { status: 400 });
-      if (kind === 'from') add.push(other.bind(day, 'hour', inAubrey({ hour: '2-digit', hourCycle: 'h23' })));
+      if (kind === 'from') {
+        add.push(other.bind(day, 'hour', inAubrey({ hour: '2-digit', hourCycle: 'h23' })));
+        add.push(other.bind(day, 'city', cityOf(request.cf)));
+      }
+      if (kind === 'led') add.push(other.bind(day, 'cityled', cityOf(request.cf)));
     }
     await env.DB.batch(add);
   } catch (error) {
@@ -73,7 +80,16 @@ async function totals(url, env) {
     all("SELECT kind, SUM(n) AS n FROM taps WHERE kind IN ('book', 'call') GROUP BY kind"),
     all("SELECT (SELECT MIN(day) FROM taps) AS taps, (SELECT MIN(day) FROM counts) AS visits"),
   ]);
-  const [taps, items, visits, hours, ever, [first]] = answers.map((answer) => answer.results);
+  const [taps, counted, visits, hours, ever, [first]] = answers.map((answer) => answer.results);
+  // A city with fewer than 3 visits is only shown as part of "Other".
+  const known = new Set(counted.filter((r) => r.kind === 'city' && r.now >= 3).map((r) => r.item));
+  const items = counted.filter((r) => !r.kind.startsWith('city'));
+  for (const kind of ['city', 'cityled']) {
+    const rows = counted.filter((r) => r.kind === kind);
+    items.push(...rows.filter((r) => known.has(r.item)));
+    const now = rows.filter((r) => !known.has(r.item)).reduce((n, r) => n + r.now, 0);
+    if (now) items.push({ kind, item: 'Other', now, before: 0 });
+  }
   return Response.json({ days, today, start, before, taps, items, visits, hours, ever, first }, { headers: PRIVATE });
 }
 const PRIVATE = { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' };
