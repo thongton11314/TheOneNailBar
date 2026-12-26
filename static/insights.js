@@ -147,6 +147,25 @@
         }).join('')}</tr>`).join('')}</tbody></table>
       ${devices ? `<h3>Phone or computer</h3><p>${Math.round((phone / devices) * 100)}% of visits ${period} were on a phone or tablet.</p>` : ''}`);
 
+    // Speed and failures, both counted from the day the first speed came in.
+    const SPEEDS = { fast: 'Within 2 seconds', fair: '2 to 4 seconds', slow: 'Over 4 seconds' };
+    const speeds = Object.keys(SPEEDS).map((kind) => [SPEEDS[kind], sum(kind, 'now')]);
+    const opened = add(speeds.map((r) => r[1]));
+    const fast = opened ? Math.floor((speeds[0][1] / opened) * 100) : 0;
+    const views = (kind, page) => add(items(kind).filter((r) => r.item === page).map((r) => r.now));
+    const slowPages = Object.keys(PAGES).filter((page) => {
+      const all = add(Object.keys(SPEEDS).map((kind) => views(kind, page)));
+      return all >= 10 && views('fast', page) / all < 0.75;
+    });
+    const failed = top('failed', PAGES);
+    const health = card('Website health', first.speed > start ? `Counted from ${date(first.speed, { month: 'long', day: 'numeric' })}.` : '', opened || failed.length ? `
+      <h3>How fast pages start to show</h3>
+      ${opened >= 20 ? `<p>${fast >= 90 ? 'Fast. ' : fast >= 75 ? 'Mostly fast. ' : 'Slower than it should be. '}${fast}% of page views started to show within 2 seconds.</p>` : ''}
+      ${slowPages.length ? `<p>Slowest: ${slowPages.map((page) => PAGES[page]).join(', ')}.</p>` : ''}
+      ${ranked(['Time', 'Page views'], opened ? speeds : [])}
+      <h3>Pages that failed to open</h3>
+      ${ranked(['Page', 'Times'], failed.map((r) => [PAGES[r.item], r.now]), { empty: `None ${period}.` })}` : '<p class="empty">Nothing yet.</p>', 'wide');
+
     const ever = Object.fromEntries(data.ever.map((r) => [r.kind, r.n]));
     let off = false;
     try { off = Boolean(localStorage.getItem('count-off')); } catch { /* private browsing */ }
@@ -157,7 +176,7 @@
       <p>${off ? 'Your own visits in this browser are not counted.' : 'Your own visits are counted too. You can leave out this browser.'}</p>
       <button type="button" id="count-off">${off ? 'Count my visits again' : "Don't count my visits here"}</button></section>`;
 
-    main.innerHTML = summary + tiles + trend + `<div class="cards wide">${sources + cities + where + pages + menu + photos + questions + times + others}</div>` + about;
+    main.innerHTML = summary + tiles + trend + `<div class="cards wide">${sources + cities + where + pages + menu + photos + questions + times + others}</div>` + health + about;
     document.getElementById('count-off').addEventListener('click', () => {
       try { if (off) localStorage.removeItem('count-off'); else localStorage.setItem('count-off', '1'); } catch { /* private browsing */ }
       show(data);

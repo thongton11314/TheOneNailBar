@@ -30,6 +30,9 @@ const COUNTS = {
   look: (item) => /^[a-z0-9-]{1,40}$/.test(item),
   group: (item) => /^[a-z0-9-]{1,40}$/.test(item),
   question: (item) => /^[a-z0-9-]{1,60}$/.test(item),
+  fast: (item) => PAGES.includes(item), // how soon the page started to show
+  fair: (item) => PAGES.includes(item),
+  slow: (item) => PAGES.includes(item),
 };
 const BOTS = /bot|crawl|spider|headless|lighthouse|preview/i;
 const inAubrey = (options) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', ...options }).format(Date.now());
@@ -65,6 +68,17 @@ async function count(request, env) {
   return new Response(null, { status: 204 });
 }
 
+// A page of the site that GitHub Pages didn't give a visitor.
+async function failed(request, page, env) {
+  if (!PAGES.includes(page) || BOTS.test(request.headers.get('user-agent') ?? '')) return;
+  console.error('page failed', page);
+  try {
+    await env.DB.prepare("INSERT INTO counts (day, kind, item, n) VALUES (?, 'failed', ?, 1) ON CONFLICT DO UPDATE SET n = n + 1").bind(salonDay(), page).run();
+  } catch (error) {
+    console.error('not counted', error);
+  }
+}
+
 // The totals for the last 1, 7 or 30 days in Aubrey, and for as many days before.
 async function totals(url, env) {
   const days = [1, 7, 30].find((n) => String(n) === url.searchParams.get('days')) ?? 7;
@@ -78,7 +92,7 @@ async function totals(url, env) {
     all("SELECT day, SUM(n) AS n FROM counts WHERE kind = 'from' AND day >= ? GROUP BY day", before),
     all("SELECT strftime('%w', day) AS weekday, item AS hour, SUM(n) AS n FROM counts WHERE kind = 'hour' AND day >= ? GROUP BY 1, 2", daysBefore(today, 29)),
     all("SELECT kind, SUM(n) AS n FROM taps WHERE kind IN ('book', 'call') GROUP BY kind"),
-    all("SELECT (SELECT MIN(day) FROM taps) AS taps, (SELECT MIN(day) FROM counts) AS visits"),
+    all("SELECT (SELECT MIN(day) FROM taps) AS taps, (SELECT MIN(day) FROM counts) AS visits, (SELECT MIN(day) FROM counts WHERE kind IN ('fast', 'fair', 'slow')) AS speed"),
   ]);
   const [taps, counted, visits, hours, ever, [first]] = answers.map((answer) => answer.results);
   // A city with fewer than 3 visits is only shown as part of "Other".
@@ -95,7 +109,7 @@ async function totals(url, env) {
 const PRIVATE = { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === `www.${HOST}` || (url.hostname === HOST && url.protocol === 'http:')) {
       return Response.redirect(`https://${HOST}${url.pathname}${url.search}`, 301);
@@ -123,7 +137,14 @@ export default {
     // file right away instead of keeping the old one for hours.
     const version = url.searchParams.get('v') ?? '';
     const query = /^[0-9a-f]{16}$/.test(version) ? `?v=${version}` : '';
-    const page = await fetch(ORIGIN + url.pathname + query, { method: request.method, headers, redirect: 'manual' });
+    let page;
+    try {
+      page = await fetch(ORIGIN + url.pathname + query, { method: request.method, headers, redirect: 'manual' });
+    } catch (error) {
+      ctx.waitUntil(failed(request, url.pathname, env));
+      throw error;
+    }
+    if (page.status >= 400) ctx.waitUntil(failed(request, url.pathname, env));
     // Any other address that doesn't exist goes to the home page. The query is
     // kept, because Google Ads puts its click ID there.
     if (page.status === 404 && request.headers.get('accept')?.includes('text/html')) {

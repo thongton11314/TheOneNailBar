@@ -1,7 +1,7 @@
 // Counts what visitors do, as totals only (cloudflare/worker.js adds them up and
 // /taps shows them): visits and what brought them, pages, booking, phone and other
-// taps, and the services, photos and questions that get attention. No cookies and
-// nothing about who did what. For the length of a visit, the tab remembers only
+// taps, the services, photos and questions that get attention, and how soon pages
+// start to show. No cookies and nothing about who did what. For the length of a visit, the tab remembers only
 // what kind of website brought it. The preview and the GitHub address don't count,
 // and neither does a phone the salon switched off on the /taps page.
 (() => {
@@ -51,6 +51,21 @@
       lines.push(`from ${from}`, `device ${matchMedia('(hover: none) and (pointer: coarse)').matches ? 'phone' : 'computer'}`);
     }
     send(lines);
+    speed();
+  }
+  // How soon the first text or picture showed. A tab opened in the background
+  // shows late for another reason, so it is left out.
+  function speed() {
+    if (document.visibilityState !== 'visible') return;
+    try {
+      new PerformanceObserver((list, observer) => {
+        const paint = list.getEntriesByName('first-contentful-paint')[0];
+        if (!paint) return;
+        observer.disconnect();
+        const wait = paint.startTime - (performance.getEntriesByType('navigation')[0]?.activationStart ?? 0);
+        send([`${wait <= 2000 ? 'fast' : wait <= 4000 ? 'fair' : 'slow'} ${page}`]);
+      }).observe({ type: 'paint', buffered: true });
+    } catch { /* an older browser */ }
   }
   if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
   else start();
