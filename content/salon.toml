@@ -392,6 +392,54 @@ alt = "Pink stiletto nails with nude swirls"
 shade_name = "Bubblegum"
 shade = "#f3a6cf"
 [[gallery]]
+file = "nails-42.jpg"
+name = "White blossom and pearl drops"
+shape = "Almond"
+in = ["wedding", "flowers", "art"]
+alt = "Milky pink almond nails with 3D white flowers, raised drops and gold edges"
+shade_name = "Blossom milk"
+shade = "#e6d3da"
+[[gallery]]
+file = "nails-53.jpg"
+name = "Retro orange waves"
+shape = "Coffin"
+in = ["art", "french"]
+alt = "Pink coffin nails with orange, cream and brown wave tips"
+shade_name = "Retro orange"
+shade = "#e8622a"
+[[gallery]]
+file = "nails-50.jpg"
+name = "Evil eye"
+shape = "Stiletto"
+in = ["art"]
+alt = "Navy stiletto nails with evil eyes and gold stars"
+shade_name = "Evil eye blue"
+shade = "#26346f"
+[[gallery]]
+file = "nails-77.jpg"
+name = "Pink vines and flowers"
+shape = "Coffin"
+in = ["prom", "flowers", "sparkle"]
+alt = "Pink and white coffin nails with 3D flowers, gold vines and crystals"
+shade_name = "Pink vine"
+shade = "#ea7fc4"
+[[gallery]]
+file = "nails-44.jpg"
+name = "Blue tip and dots"
+shape = "Almond"
+in = ["art", "french"]
+alt = "Almond nails with blue tips, black dots on white and a silver line"
+shade_name = "Cobalt"
+shade = "#3f56c4"
+[[gallery]]
+file = "nails-61.jpg"
+name = "Blue flower French"
+shape = "Square"
+in = ["french", "flowers"]
+alt = "Long square nails with white tips and blue dotted flowers"
+shade_name = "Porcelain blue"
+shade = "#2c4fb0"
+[[gallery]]
 file = "nails-29.jpg"
 name = "White blossom French"
 shape = "Square"
@@ -410,6 +458,38 @@ alt = "Mint shimmer nails with a raised gold French outline"
 shade_name = "Deep mint"
 shade = "#0b7463"
 [[gallery]]
+file = "nails-47.jpg"
+name = "Soft pink French with pearls"
+shape = "Almond"
+in = ["wedding", "prom", "french"]
+alt = "Pink almond nails with white French tips and a row of tiny pearls on one nail"
+shade_name = "Magnolia"
+shade = "#e2b0b8"
+[[gallery]]
+file = "nails-38.jpg"
+name = "Autumn abstract"
+shape = "Stiletto"
+in = ["art"]
+alt = "Stiletto nails with cream, orange and brown shapes outlined in gold"
+shade_name = "Caramel"
+shade = "#d58a45"
+[[gallery]]
+file = "nails-74.jpg"
+name = "White French with pink petals"
+shape = "Square"
+in = ["prom", "flowers", "french"]
+alt = "Long white French nails with pink and white 3D flowers and gold centers"
+shade_name = "Pink petal"
+shade = "#efc0d2"
+[[gallery]]
+file = "nails-55.jpg"
+name = "Burgundy and gold leaf"
+shape = "Coffin"
+in = ["art"]
+alt = "Matte burgundy, rose and cream nails with gold leaves"
+shade_name = "Matte burgundy"
+shade = "#5a2a35"
+[[gallery]]
 file = "nails-27.jpg"
 name = "Red ombré"
 shape = "Coffin"
@@ -427,6 +507,30 @@ moment = "The first dance"
 story = "The room goes dark for the first dance, and a hand comes to rest on a shoulder. With every slow turn, the stones find the light."
 shade_name = "Ballet"
 shade = "#f2b3c1"
+[[gallery]]
+file = "nails-72.jpg"
+name = "French with pink flower"
+shape = "Almond"
+in = ["wedding", "prom", "french", "flowers"]
+alt = "White French almond nails with a pink 3D flower on each ring finger"
+shade_name = "Cherry blossom"
+shade = "#eebccb"
+[[gallery]]
+file = "nails-70.jpg"
+name = "Neon tortoiseshell"
+shape = "Square"
+in = ["art", "french"]
+alt = "Neon lime square nails with tortoiseshell patches"
+shade_name = "Neon tortoise"
+shade = "#c3e01f"
+[[gallery]]
+file = "nails-43.jpg"
+name = "White lace swirl"
+shape = "Coffin"
+in = ["wedding", "art"]
+alt = "Nude coffin nails with white hearts and swirls and tiny gold studs"
+shade_name = "Lace white"
+shade = "#efe6e0"
 [[gallery]]
 file = "nails-25.jpg"
 name = "Classic white French"
@@ -488,6 +592,214 @@ alt = "Deep red French tips with a gold line accent"
 shade_name = "Brick"
 shade = "#7d1a12"
 [[gallery]]
+file = "nails-35.jpg"
+name = "Sunset swoop"
+shape = "Stiletto"
+in = ["art"]
+alt = "Nude stiletto nails with orange and black swooping tips"
+shade_name = "Amber flame"
+shade = "#e0701f"
+[[gallery]]
+file = "nails-36.jpg"
+name = "Copper leopard and crystals"
+shape = "Square"
+in = ["art", "sparkle", "french"]
+alt = "Square nails with copper leopard tips and a line of crystals"
+shade_name = "Copper"
+shade = "#a8502c"
+[[gallery]]
+file = "nails-37.jpg"
+name = "White French with 3D flower"
+shape = "Coffin"
+in = ["wedding", "prom", "french", "flowers"]
+alt = "White French coffin nails with a white 3D flower on each ring finger"
+shade_name = "Petal white"
+shade = "#f4ebe9"
+[[gallery]]
+file = "nails-39.jpg"
+name = "Gold shimmer"
+shape = "Stiletto"
+in = ["prom", "sparkle"]
+alt = "Long stiletto nails in shimmering gold"
+shade_name = "Liquid gold"
+shade = "#b8963f"
+[[gallery]]
+file = "nails-40.jpg"
+name = "Pink French"
+shape = "Square"
+in = ["prom", "french"]
+alt = "Glossy nude square nails with soft pink French tips"
+shade_name = "Pink lilac"
+shade = "#d9a0c4"
+[[gallery]]
+file = "nails-41.jpg"
+name = "Olive shimmer and flowers"
+shape = "Almond"
+in = ["flowers", "sparkle"]
+alt = "Olive shimmer almond nails with silver-edged flowers"
+shade_name = "Olive shimmer"
+shade = "#7d8156"
+[[gallery]]
+file = "nails-45.jpg"
+name = "Mauve shimmer and gold"
+shape = "Stiletto"
+in = ["flowers", "art", "sparkle"]
+alt = "Mauve shimmer stiletto nails with a 3D flower and gold chrome detail"
+shade_name = "Mauve shimmer"
+shade = "#8e4a57"
+[[gallery]]
+file = "nails-49.jpg"
+name = "Olive and silver"
+shape = "Almond"
+in = ["art"]
+alt = "Glossy olive almond nails with a silver chrome accent"
+shade_name = "Olive"
+shade = "#7a8a2e"
+[[gallery]]
+file = "nails-51.jpg"
+name = "Marigold drops"
+shape = "Almond"
+in = ["art"]
+alt = "Golden orange almond nails with raised dots"
+shade_name = "Marigold drop"
+shade = "#d48a16"
+[[gallery]]
+file = "nails-52.jpg"
+name = "White marble swirl"
+shape = "Coffin"
+in = ["art", "wedding"]
+alt = "Nude coffin nails with flowing white swirls"
+shade_name = "Marble white"
+shade = "#eee3dd"
+[[gallery]]
+file = "nails-54.jpg"
+name = "Pearl chrome stiletto"
+shape = "Stiletto"
+in = ["prom", "sparkle", "french"]
+alt = "Pink stiletto nails fading into pearl chrome tips"
+shade_name = "Pearl chrome"
+shade = "#d5d8cf"
+[[gallery]]
+file = "nails-57.jpg"
+name = "Smoky quartz"
+shape = "Almond"
+in = ["art", "french"]
+alt = "Sheer teal, brown and rose almond nails with black tips"
+shade_name = "Smoky teal"
+shade = "#4f7f78"
+[[gallery]]
+file = "nails-59.jpg"
+name = "Sharp white French"
+shape = "Stiletto"
+in = ["wedding", "prom", "french"]
+alt = "Pink stiletto nails with bright white V-shaped French tips"
+shade_name = "Bright white"
+shade = "#f5f1f1"
+[[gallery]]
+file = "nails-60.jpg"
+name = "Black, zebra and crystals"
+shape = "Stiletto"
+in = ["art", "sparkle"]
+alt = "Black and white stiletto nails with zebra stripes, crystals and raised black texture"
+shade_name = "Onyx"
+shade = "#18171a"
+[[gallery]]
+file = "nails-62.jpg"
+name = "Green swirl and gold"
+shape = "Coffin"
+in = ["art"]
+alt = "Coffin nails with light and dark green swirls outlined in gold"
+shade_name = "Forest swirl"
+shade = "#2f6b4a"
+[[gallery]]
+file = "nails-63.jpg"
+name = "Blush stiletto"
+shape = "Stiletto"
+in = ["prom", "french"]
+alt = "Long stiletto nails in one soft blush pink"
+shade_name = "Blush"
+shade = "#eeb0a6"
+[[gallery]]
+file = "nails-64.jpg"
+name = "Pink croc"
+shape = "Coffin"
+in = ["art"]
+alt = "Long white coffin nails with a pink crocodile pattern"
+shade_name = "Croc pink"
+shade = "#e36a9a"
+[[gallery]]
+file = "nails-65.jpg"
+name = "Pink with crystal clusters"
+shape = "Coffin"
+in = ["prom", "sparkle"]
+alt = "Long pink coffin nails with a crystal cluster on one nail"
+shade_name = "Pink satin"
+shade = "#ec9db4"
+[[gallery]]
+file = "nails-66.jpg"
+name = "Black and silver pearls"
+shape = "Square"
+in = ["art", "sparkle"]
+alt = "Black square nails with silver pearls and white brush-stroke tips"
+shade_name = "Black patent"
+shade = "#17171b"
+[[gallery]]
+file = "nails-67.jpg"
+name = "Green wave French"
+shape = "Almond"
+in = ["art", "french"]
+alt = "Nude almond nails with bright and dark green wave tips"
+shade_name = "Lime wave"
+shade = "#6fae2c"
+[[gallery]]
+file = "nails-68.jpg"
+name = "Peach and leopard"
+shape = "Square"
+in = ["art"]
+alt = "Long peach square nails with a leopard print accent"
+shade_name = "Peach"
+shade = "#f2a58c"
+[[gallery]]
+file = "nails-69.jpg"
+name = "Midnight texture"
+shape = "Almond"
+in = ["art", "sparkle"]
+alt = "Deep navy almond nails with a raised, glossy texture"
+shade_name = "Deep navy"
+shade = "#17205c"
+[[gallery]]
+file = "nails-71.jpg"
+name = "Pink zigzag and gold bows"
+shape = "Square"
+in = ["art", "prom"]
+alt = "Square nails with pink and white wavy tips and gold bow charms"
+shade_name = "Candy pink"
+shade = "#ee8fc0"
+[[gallery]]
+file = "nails-75.jpg"
+name = "Red and tortoiseshell"
+shape = "Stiletto"
+in = ["art", "french"]
+alt = "Red and tortoiseshell stiletto nails with red French tips"
+shade_name = "Lipstick red"
+shade = "#d3141c"
+[[gallery]]
+file = "nails-76.jpg"
+name = "Copper flame chrome"
+shape = "Almond"
+in = ["art", "sparkle"]
+alt = "Shiny red and gold chrome nails with a flame-like pattern"
+shade_name = "Flame chrome"
+shade = "#b5432b"
+[[gallery]]
+file = "nails-78.jpg"
+name = "French with pink accent flower"
+shape = "Almond"
+in = ["french", "flowers"]
+alt = "White French almond nails with one small pink flower"
+shade_name = "Garden pink"
+shade = "#e98bb0"
+[[gallery]]
 file = "nails-33.jpg"
 name = "Red and black marble"
 shape = "Almond"
@@ -495,6 +807,30 @@ in = ["halloween", "art"]
 alt = "Black almond nails with red shimmer marble"
 shade_name = "Lava"
 shade = "#a3121c"
+[[gallery]]
+file = "nails-46.jpg"
+name = "Red gift bow"
+shape = "Stiletto"
+in = ["christmas"]
+alt = "Red and white Christmas nails with bows, snowflakes and candy stripes"
+shade_name = "Gift bow red"
+shade = "#8f1020"
+[[gallery]]
+file = "nails-58.jpg"
+name = "Snowman and reindeer"
+shape = "Almond"
+in = ["christmas"]
+alt = "Tan winter nails with a snowman, a reindeer, a sweater knit and dripping icing"
+shade_name = "Gingerbread"
+shade = "#d3a066"
+[[gallery]]
+file = "nails-56.jpg"
+name = "Silver winter night"
+shape = "Coffin"
+in = ["christmas", "sparkle"]
+alt = "Silver shimmer nails with white bows, snowflakes and stars"
+shade_name = "Winter silver"
+shade = "#b3aaa8"
 [[gallery]]
 file = "nails-13.jpg"
 name = "Christmas mix"
@@ -607,6 +943,22 @@ in = ["christmas", "art"]
 alt = "Red and gold swirl nails with stars on frosted green"
 shade_name = "Garnet"
 shade = "#8c2318"
+[[gallery]]
+file = "nails-48.jpg"
+name = "Pink ghosts"
+shape = "Coffin"
+in = ["halloween", "art"]
+alt = "Pink Halloween nails with a ghost, a scary mask, cobwebs and stitches"
+shade_name = "Ghostly pink"
+shade = "#ea6fae"
+[[gallery]]
+file = "nails-73.jpg"
+name = "Ghosts and roses"
+shape = "Square"
+in = ["halloween", "french"]
+alt = "White-tipped Halloween nails with a little ghost and cobwebs"
+shade_name = "Ghost white"
+shade = "#efe8ec"
 [[gallery]]
 file = "nails-04.jpg"
 name = "Ruby web"
