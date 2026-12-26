@@ -2,10 +2,10 @@
 //   sparkle_cursor  gold glitter follows the mouse; a tap bursts sparkles on phones
 //   countdown_to    "7 days until Christmas" tag in the top section
 //   gift            a gift to tap open (box, envelope, pumpkin, flower, shell,
-//                   acorn, snowglobe), revealing one of the season's designs
+//                   acorn, snowglobe, champagne), revealing one of the season's designs
 //   pile            snow, petals, leaves, hearts, glitter or cobwebs slowly
 //                   collect on the buttons
-//   surprise        butterfly, fireflies, leaf, snowflake, cupid or bats on the
+//   surprise        butterfly, fireflies, leaf, snowflake, cupid, bats or firework on the
 //                   top photo, to spot and tap
 // Loaded only after the page is ready. Everything respects reduced motion.
 
@@ -115,6 +115,9 @@ const GIFTS = {
   snowglobe: `<path d="M14,52 L50,52 L46,60 L18,60 Z" fill="url(#gb)"/><circle cx="32" cy="32" r="21" fill="rgba(200,225,245,.25)" stroke="#e8f2fb" stroke-width="1.5"/>
     <path d="M32,20 L40,38 L24,38 Z" fill="#2f7a4c"/><rect x="30" y="38" width="4" height="5" fill="#8a4a22"/><ellipse cx="32" cy="46" rx="16" ry="4" fill="#ffffff"/>
     <g class="gift-lid"><circle cx="22" cy="24" r="1.4" fill="#fff"/><circle cx="40" cy="20" r="1.2" fill="#fff"/><circle cx="44" cy="32" r="1.4" fill="#fff"/><circle cx="20" cy="36" r="1.1" fill="#fff"/><circle cx="30" cy="16" r="1" fill="#fff"/><path d="M24,16 C26,13 30,12 33,12" stroke="#fff" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/></g>`,
+  champagne: `<path d="M27,20 L37,20 L37,28 C38,33 43,35 43,42 L43,57 Q43,60 40,60 L24,60 Q21,60 21,57 L21,42 C21,35 26,33 27,28 Z" fill="#234a38"/>
+    <path d="M27,18 L37,18 L37,28 C38,31 40,33 41,35 L23,35 C24,33 26,31 27,28 Z" fill="url(#gb)"/><rect x="21" y="42" width="22" height="11" fill="#fbf0d0"/><path d="M32,43.5 L33.2,46.4 L36.2,46.6 L33.9,48.5 L34.6,51.5 L32,49.9 L29.4,51.5 L30.1,48.5 L27.8,46.6 L30.8,46.4 Z" fill="#b98f45"/>
+    <g class="gift-lid"><path d="M28,18 L28.5,11 L35.5,11 L36,18 Z" fill="#c99a6a"/><path d="M26.5,11 Q26.5,5 32,5 Q37.5,5 37.5,11 Z" fill="#dcb285"/></g>`,
 };
 
 function gift(kind, designs, booking, { title, cta, name }) {
@@ -201,6 +204,12 @@ const SURPRISES = {
     path: (t, w, h) => ({ x: -140 + t * (w + 280), y: h * 0.28 - Math.sin(t * Math.PI) * h * 0.08, r: -Math.cos(t * Math.PI) * 6 }),
     trail: 'heart',
   },
+  // Climbs from the bottom and bursts just below the poured polish, or when tapped.
+  firework: {
+    html: `<svg viewBox="0 0 24 60"><defs><linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c27a"/><stop offset="1" stop-color="#e3c27a" stop-opacity="0"/></linearGradient></defs><path d="M9,12 L15,12 L12,60 Z" fill="url(#fw)"/><path d="M12,0 L14.6,8 L23,11 L14.6,14 L12,22 L9.4,14 L1,11 L9.4,8 Z" fill="#d4ad62"/></svg>`,
+    size: 26, duration: 2.6, every: 13, burstKind: 'dot', finale: true,
+    path: (t, w, h, at) => ({ x: w * (0.15 + at * 0.7), y: h - h * 0.45 * (1 - (1 - t) ** 2), r: 0 }),
+  },
 };
 
 function crosser(hero, kind) {
@@ -220,19 +229,29 @@ function crosser(hero, kind) {
     hero.append(el);
     const w = hero.clientWidth;
     const h = hero.clientHeight;
+    const at = Math.random(); // where across the photo, for paths that use it
     const t0 = performance.now();
     let done = false;
     let lastTrail = 0;
     el.addEventListener('click', (e) => {
       done = true;
-      burst(e.clientX, e.clientY, { count: 16, kind: def.burstKind, spread: 90 });
+      if (def.finale) finale();
+      else burst(e.clientX, e.clientY, { count: 16, kind: def.burstKind, spread: 90 });
       el.remove();
     });
+    function finale() {
+      const r = el.getBoundingClientRect();
+      for (const [count, spread] of [[22, 130], [14, 70]]) burst(r.left + r.width / 2, r.top + 10, { count, kind: def.burstKind, spread });
+    }
     function step(now) {
       if (done) return;
       const t = (now - t0) / 1000 / def.duration;
-      if (t >= 1) { el.remove(); return; }
-      const p = def.path(t, w, h);
+      if (t >= 1) {
+        if (def.finale && visible) finale();
+        el.remove();
+        return;
+      }
+      const p = def.path(t, w, h, at);
       el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.r}deg)`;
       if (def.trail && now - lastTrail > 90) {
         lastTrail = now;

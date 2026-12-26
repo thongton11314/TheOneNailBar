@@ -29,9 +29,9 @@
 # Extras (all optional; a holiday's value wins over its season's):
 #   flyby      a big piece crossing the top section now and then: sleigh, witch
 #   surprise   something small to spot and tap: butterfly, fireflies, leaf,
-#              snowflake, cupid, bats
+#              snowflake, cupid, bats, firework
 #   gift       a gift to tap open that reveals one of the designs: box,
-#              envelope, pumpkin, flower, shell, acorn, snowglobe
+#              envelope, pumpkin, flower, shell, acorn, snowglobe, champagne
 #              (gift_title and gift_cta change its words)
 #   pile       slowly collects on the buttons: snow, petals, leaves, hearts,
 #              glitter, cobwebs
@@ -222,6 +222,33 @@ shades = [
 ]
 designs = ["holiday-mix", "christmas-lights", "peppermint-snow", "plaid-sparkle"]
 
+# Counts down to January 1, so the tag disappears by itself on January 2.
+[[holiday]]
+id = "new-year"
+name = "New Year's"
+start = "12-27"
+end = "01-02"
+effect = "sparkles"
+accent = "#e3c27a"
+greeting = "Ring in the New Year"
+hero_word = "glitter"
+surprise = "firework"
+gift = "champagne"
+gift_title = "Cheers to the New Year"
+gift_cta = "Book your New Year's nails"
+pile = "glitter"
+countdown_to = "01-01"
+countdown_text = "until the New Year"
+countdown_cta = "Book your New Year's nails"
+shades = [
+  { name = "Champagne", color = "#dcc08a" },
+  { name = "Midnight", color = "#1b2340" },
+  { name = "Rose gold", color = "#c98b7b" },
+  { name = "Silver", color = "#c9ccd3" },
+  { name = "Black tie", color = "#1c1719" },
+]
+designs = ["midnight-gold", "champagne-fade", "gold-french", "black-tie"]
+
 
 # ---------------------------------------------------------------- Designs
 # `fingers` lists one pattern per nail: index, middle, ring, pinky, thumb.
@@ -376,6 +403,31 @@ id = "plaid-sparkle"
 name = "Plaid & sparkle"
 swatch = "linear-gradient(90deg, transparent 40%, #1d5a36 40% 55%, transparent 55%), linear-gradient(0deg, #f6e9df 40%, #b3122b 40% 55%, #f6e9df 55%)"
 fingers = ["plaid:red", "rhinestones", "plaid:green", "french:green", "rhinestones"]
+
+# New Year's. Kept simple: solid polish, glitter and French tips, no hand-painted art.
+[[design]]
+id = "midnight-gold"
+name = "Midnight & gold glitter"
+swatch = "linear-gradient(135deg, #1b2340 0 50%, #d4af37 50%)"
+fingers = ["solid:#1b2340", "solid:#1b2340", "sparkle:#d4af37", "solid:#1b2340", "solid:#1b2340"]
+
+[[design]]
+id = "champagne-fade"
+name = "Champagne glitter fade"
+swatch = "linear-gradient(0deg, #f1cbb8, #d8b45e)"
+fingers = ["ombre:#f1cbb8,#d8b45e", "ombre:#f1cbb8,#d8b45e", "ombre:#f1cbb8,#d8b45e", "ombre:#f1cbb8,#d8b45e", "ombre:#f1cbb8,#d8b45e"]
+
+[[design]]
+id = "gold-french"
+name = "Gold glitter French"
+swatch = "linear-gradient(180deg, #d4af37 0 42%, #f1cbb8 42%)"
+fingers = ["french:#d4af37", "french:#d4af37", "french:#d4af37", "french:#d4af37", "french:#d4af37"]
+
+[[design]]
+id = "black-tie"
+name = "Black & silver glitter"
+swatch = "linear-gradient(135deg, #1c1719 0 50%, #c9ccd3 50%)"
+fingers = ["solid:#1c1719", "solid:#1c1719", "sparkle:#c9ccd3", "solid:#1c1719", "solid:#1c1719"]
 
 # Halloween
 [[design]]
