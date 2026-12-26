@@ -1,9 +1,11 @@
 // Counts what visitors do, as totals only (cloudflare/worker.js adds them up and
 // /taps shows them): visits and what brought them, pages, booking, phone and other
-// taps, the services, photos and questions that get attention, and how soon pages
-// start to show. No cookies and nothing about who did what. For the length of a visit, the tab remembers only
-// what kind of website brought it. The preview and the GitHub address don't count,
-// and neither does a phone the salon switched off on the /taps page.
+// taps, the services, photos and questions that get attention, how soon pages start
+// to show, and whether a visit stays or leaves quickly. No cookies and nothing about
+// who did what. For the length of a visit, the tab remembers only what kind of
+// website brought it, its seconds on screen (up to 30) and what it was
+// counted for. The preview and the GitHub address don't count, and neither does a
+// phone the salon switched off on the /taps page.
 (() => {
   const HOST = 'theonenailbaraubrey.com';
   const read = (store, key) => { try { return window[store].getItem(key); } catch { return null; } };
@@ -15,6 +17,24 @@
   const send = (lines) => navigator.sendBeacon?.('/tap', lines.join('\n'));
   // Attention counts once per page view, taps every time.
   const once = (line) => { if (!sent.has(line)) { sent.add(line); send([line]); } };
+
+  // ---- Is the visitor interested? ----
+  // Each is counted once per visit. A visit that is never 'engaged' left quickly.
+  function mark(item) {
+    const had = read('sessionStorage', 'visit')?.split(' ');
+    if (!had) return;
+    const add = [...new Set([item, 'engaged'])].filter((name) => !had.includes(name));
+    if (!add.length) return;
+    write('visit', [...had, ...add].join(' '));
+    send(add.map((name) => `visit ${name}`));
+  }
+  // Seconds on screen, over all pages of the visit.
+  const clock = setInterval(() => {
+    if (document.visibilityState !== 'visible' || !read('sessionStorage', 'visit')) return;
+    const seconds = Number(read('sessionStorage', 'seconds')) + 1;
+    write('seconds', seconds);
+    if (seconds >= 30) { clearInterval(clock); mark('stayed'); }
+  }, 1000);
 
   // ---- What brought the visitor ----
   const FROM = [
@@ -48,9 +68,14 @@
       const from = source(host);
       write('from', from);
       write('led', '');
+      write('visit', 'start');
+      write('seconds', 0);
       lines.push(`from ${from}`, `device ${matchMedia('(hover: none) and (pointer: coarse)').matches ? 'phone' : 'computer'}`);
+      // Without storage a visit can't be followed, and would look like it left.
+      if (read('sessionStorage', 'visit')) lines.push('visit start');
     }
     send(lines);
+    if (inside) mark('pages');
     speed();
   }
   // How soon the first text or picture showed. A tab opened in the background
@@ -94,6 +119,7 @@
       }
       send(lines);
     }
+    if (e.target.closest?.('a, button, summary, input, canvas')) mark('engaged');
     const tab = e.target.closest?.('.menu-tabs a');
     if (tab) once(`service ${tab.hash.slice(1)}`);
     const filter = e.target.closest?.('.look-filters button');

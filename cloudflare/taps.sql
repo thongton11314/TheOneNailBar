@@ -12,8 +12,8 @@ CREATE TABLE IF NOT EXISTS taps (
 
 -- Everything else: visits by what brought them ('from'), hour, device and
 -- estimated city, page views, the services, photos and questions people open
--- (COUNTS in worker.js), how soon pages show ('fast', 'fair', 'slow'), and pages
--- that didn't open ('failed').
+-- (COUNTS in worker.js), how soon pages show ('fast', 'fair', 'slow'), pages that
+-- didn't open ('failed'), and whether visits stay or leave quickly ('visit').
 CREATE TABLE IF NOT EXISTS counts (
   day TEXT NOT NULL,
   kind TEXT NOT NULL,

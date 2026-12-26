@@ -33,6 +33,8 @@ const COUNTS = {
   fast: (item) => PAGES.includes(item), // how soon the page started to show
   fair: (item) => PAGES.includes(item),
   slow: (item) => PAGES.includes(item),
+  // Each at most once per visit. 'engaged' is any of: stayed, opened a second page, tapped something.
+  visit: (item) => ['start', 'stayed', 'pages', 'engaged'].includes(item),
 };
 const BOTS = /bot|crawl|spider|headless|lighthouse|preview/i;
 const inAubrey = (options) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', ...options }).format(Date.now());
@@ -92,7 +94,7 @@ async function totals(url, env) {
     all("SELECT day, SUM(n) AS n FROM counts WHERE kind = 'from' AND day >= ? GROUP BY day", before),
     all("SELECT strftime('%w', day) AS weekday, item AS hour, SUM(n) AS n FROM counts WHERE kind = 'hour' AND day >= ? GROUP BY 1, 2", daysBefore(today, 29)),
     all("SELECT kind, SUM(n) AS n FROM taps WHERE kind IN ('book', 'call') GROUP BY kind"),
-    all("SELECT (SELECT MIN(day) FROM taps) AS taps, (SELECT MIN(day) FROM counts) AS visits, (SELECT MIN(day) FROM counts WHERE kind IN ('fast', 'fair', 'slow')) AS speed"),
+    all("SELECT (SELECT MIN(day) FROM taps) AS taps, (SELECT MIN(day) FROM counts) AS visits, (SELECT MIN(day) FROM counts WHERE kind IN ('fast', 'fair', 'slow')) AS speed, (SELECT MIN(day) FROM counts WHERE kind = 'visit') AS interest"),
   ]);
   const [taps, counted, visits, hours, ever, [first]] = answers.map((answer) => answer.results);
   // A city with fewer than 3 visits is only shown as part of "Other".
