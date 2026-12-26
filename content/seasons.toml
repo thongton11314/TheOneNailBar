@@ -247,7 +247,7 @@ shades = [
   { name = "Silver", color = "#c9ccd3" },
   { name = "Black tie", color = "#1c1719" },
 ]
-designs = ["midnight-fireworks", "champagne-toast", "gold-french", "black-tie"]
+designs = ["midnight-gold", "champagne-fade", "gold-french", "black-tie"]
 
 
 # ---------------------------------------------------------------- Designs
@@ -259,7 +259,6 @@ designs = ["midnight-fireworks", "champagne-toast", "gold-french", "black-tie"]
 #   snowflake:#bg     plaid:red|green|fall   leaf  tortoise  palm  cherry
 #   candy  peppermint  rhinestones  bulb:#colour  mint  blossom  crackle  studs
 #   skull  vine  blackfrench  ghostface  slime  web:#colour  spooky-glitter
-#   firework:#bg      clock:#bg          bubbles:#bg
 # `swatch` is the CSS background for the round button under the display.
 
 # Spring
@@ -405,30 +404,30 @@ name = "Plaid & sparkle"
 swatch = "linear-gradient(90deg, transparent 40%, #1d5a36 40% 55%, transparent 55%), linear-gradient(0deg, #f6e9df 40%, #b3122b 40% 55%, #f6e9df 55%)"
 fingers = ["plaid:red", "rhinestones", "plaid:green", "french:green", "rhinestones"]
 
-# New Year's
+# New Year's. Kept simple: solid polish, glitter and French tips, no hand-painted art.
 [[design]]
-id = "midnight-fireworks"
-name = "Fireworks at midnight"
-swatch = "radial-gradient(circle at 34% 34%, #fff1c4 0 7%, #d4af37 7% 17%, transparent 18%), radial-gradient(circle at 68% 66%, #ffffff 0 5%, #d4af37 5% 13%, transparent 14%), #1b2340"
-fingers = ["firework:#1b2340", "clock:#1b2340", "sparkle:#d4af37", "firework:#1b2340", "chrome:#d4af37"]
+id = "midnight-gold"
+name = "Midnight & gold glitter"
+swatch = "linear-gradient(135deg, #1b2340 0 50%, #d4af37 50%)"
+fingers = ["solid:#1b2340", "solid:#1b2340", "sparkle:#d4af37", "solid:#1b2340", "solid:#1b2340"]
 
 [[design]]
-id = "champagne-toast"
-name = "Champagne toast"
-swatch = "radial-gradient(circle at 35% 62%, #fffaf0 0 9%, transparent 10%), radial-gradient(circle at 62% 38%, #fffaf0 0 12%, transparent 13%), linear-gradient(0deg, #c9a25a, #f3e3bd)"
-fingers = ["bubbles:#dcc08a", "sparkle:#dcc08a", "bubbles:#dcc08a", "ombre:#f1cbb8,#d4af37", "sparkle:#dcc08a"]
+id = "champagne-fade"
+name = "Champagne glitter fade"
+swatch = "linear-gradient(0deg, #f1cbb8, #d8b45e)"
+fingers = ["ombre:#f1cbb8,#d8b45e", "ombre:#f1cbb8,#d8b45e", "ombre:#f1cbb8,#d8b45e", "ombre:#f1cbb8,#d8b45e", "ombre:#f1cbb8,#d8b45e"]
 
 [[design]]
 id = "gold-french"
 name = "Gold glitter French"
 swatch = "linear-gradient(180deg, #d4af37 0 42%, #f1cbb8 42%)"
-fingers = ["french:#d4af37", "french:#d4af37", "sparkle:#d4af37", "french:#d4af37", "french:#d4af37"]
+fingers = ["french:#d4af37", "french:#d4af37", "french:#d4af37", "french:#d4af37", "french:#d4af37"]
 
 [[design]]
 id = "black-tie"
-name = "Black tie & silver"
-swatch = "linear-gradient(135deg, #1c1719 0 48%, #ffffff 48% 54%, #c9ccd3 54%)"
-fingers = ["solid:#1c1719", "chrome:#c9ccd3", "firework:#1c1719", "sparkle:#c9ccd3", "solid:#1c1719"]
+name = "Black & silver glitter"
+swatch = "linear-gradient(135deg, #1c1719 0 50%, #c9ccd3 50%)"
+fingers = ["solid:#1c1719", "solid:#1c1719", "sparkle:#c9ccd3", "solid:#1c1719", "solid:#1c1719"]
 
 # Halloween
 [[design]]
