@@ -15,7 +15,7 @@ p { margin: 0; }
 main { display: grid; gap: 1rem; transition: opacity .2s; }
 main.busy { opacity: .5; }
 .card { background: #fff; border-radius: 12px; padding: 1.1rem 1.1rem 1.2rem; min-width: 0; }
-.note + table { margin-top: .7rem; }
+.note + table, h3 ~ p + table { margin-top: .7rem; }
 .cards { display: grid; gap: 1rem; }
 .summary p { font-size: 1.12rem; line-height: 1.5; }
 .summary p + p { margin-top: .6rem; }
