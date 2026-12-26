@@ -7,9 +7,10 @@ use serde::Deserialize;
 use std::collections::HashSet;
 
 pub const EFFECTS: [&str; 7] = ["snow", "petals", "leaves", "sparkles", "hearts", "embers", "none"];
-pub const SURPRISES: [&str; 7] = ["butterfly", "fireflies", "leaf", "snowflake", "cupid", "bats", "none"];
+pub const SURPRISES: [&str; 8] = ["butterfly", "fireflies", "leaf", "snowflake", "cupid", "bats", "firework", "none"];
 pub const FLYBYS: [&str; 3] = ["sleigh", "witch", "none"];
-pub const GIFTS: [&str; 8] = ["box", "envelope", "pumpkin", "flower", "shell", "acorn", "snowglobe", "none"];
+pub const GIFTS: [&str; 9] =
+    ["box", "envelope", "pumpkin", "flower", "shell", "acorn", "snowglobe", "champagne", "none"];
 pub const PILES: [&str; 7] = ["snow", "petals", "leaves", "hearts", "glitter", "cobwebs", "none"];
 pub const SERVICES: [&str; 3] = ["nails", "lashes", "waxing"];
 

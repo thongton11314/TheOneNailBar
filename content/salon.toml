@@ -348,6 +348,7 @@ when = ["summer"]
 [[collection]]
 id = "sparkle"
 name = "Sparkle"
+when = ["new-year"]
 
 # Photos live in static/assets/gallery/ (portrait, 4:5, about 900x1125) and show
 # in this order. Only use photos of sets done at the salon. `in` lists the groups

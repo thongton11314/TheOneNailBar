@@ -509,6 +509,7 @@ address { font-style: normal; font-size: 1.3rem; line-height: 1.5; margin-bottom
 .flyby .fb-bat { transform-box: fill-box; transform-origin: 50% 50%; animation: batflap .22s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
 @keyframes batflap { to { transform: scaleY(.35); } }
 .crosser-bats .bat-wing { transform-box: fill-box; transform-origin: 50% 50%; animation: batflap .2s ease-in-out infinite alternate; }
+.gift-box.gift-champagne.open .gift-lid { transform: translate(9px, -14px) rotate(28deg); }
 .gift-box.gift-snowglobe.open .gift-lid { transform: translateY(6px); }
 
 
