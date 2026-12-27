@@ -81,15 +81,16 @@ async function failed(request, page, env) {
   }
 }
 
-// The totals for the last 1, 7 or 30 days in Aubrey, and for as many days before.
+// The totals for a number of days in Aubrey, up to today, and for as many days before.
 async function totals(url, env) {
-  const days = [1, 7, 30].find((n) => String(n) === url.searchParams.get('days')) ?? 7;
+  const days = [1, 7, 30, 90, 180, 365].find((n) => String(n) === url.searchParams.get('days')) ?? 7;
   const today = salonDay();
   const start = daysBefore(today, days - 1);
   const before = daysBefore(today, 2 * days - 1);
   const all = (sql, ...values) => env.DB.prepare(sql).bind(...values);
   const answers = await env.DB.batch([
-    all('SELECT day, page, kind, n FROM taps WHERE day >= ?', before),
+    // Only booking and phone taps are shown by day. The rest is added up, so a year stays small.
+    all("SELECT CASE WHEN day < ? THEN ? WHEN kind IN ('book', 'call') THEN day ELSE ? END AS day, page, kind, SUM(n) AS n FROM taps WHERE day >= ? GROUP BY 1, 2, 3", start, before, start, before),
     all('SELECT kind, item, SUM(CASE WHEN day >= ? THEN n ELSE 0 END) AS now, SUM(CASE WHEN day < ? THEN n ELSE 0 END) AS before FROM counts WHERE day >= ? GROUP BY kind, item', start, start, before),
     all("SELECT day, SUM(n) AS n FROM counts WHERE kind = 'from' AND day >= ? GROUP BY day", before),
     all("SELECT strftime('%w', day) AS weekday, item AS hour, SUM(n) AS n FROM counts WHERE kind = 'hour' AND day >= ? GROUP BY 1, 2", daysBefore(today, 29)),
