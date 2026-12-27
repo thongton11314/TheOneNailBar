@@ -146,7 +146,7 @@ h3 { font-variation-settings: "opsz" 16; line-height: 1.2; letter-spacing: 0; }
 .menu-tabs a:hover { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 1px; text-decoration-color: var(--leaf); }
 .menu-grid { columns: 2; column-gap: 6rem; }
 .menu-card { break-inside: avoid; margin-bottom: 4.5rem; scroll-margin-top: 170px; }
-.menu-card h3 { font-size: 2.3rem; margin-bottom: .4rem; }
+.menu-card h2, .menu-card h3 { font-size: 2.3rem; margin-bottom: .4rem; }
 .price-head, .price-list li { display: grid; grid-template-columns: 1fr 64px 84px; gap: .75rem; align-items: baseline; }
 .price-head { color: var(--soft); font-size: .95rem; padding-bottom: .5rem; border-bottom: 1px solid var(--leaf); }
 .price-head span:not(:first-child), .price-list .cash, .price-list .card { text-align: right; font-variant-numeric: tabular-nums; }
@@ -562,7 +562,7 @@ address { font-style: normal; font-size: 1.3rem; line-height: 1.5; margin-bottom
 .page-actions { justify-content: center; margin: 0 0 3rem; }
 .page-end { margin: 3.5rem 0 0; }
 .menu-intro { color: var(--soft); margin: 0 0 1.2rem; }
-.menu-card h4 { font: 400 1.5rem/1.2 var(--serif); margin: 1.8rem 0 .4rem; }
+.menu-card .menu-sub { font: 400 1.5rem/1.2 var(--serif); margin: 1.8rem 0 .4rem; }
 .lash-list { list-style: none; margin: 0 0 1rem; padding: 0; }
 .lash-list li { padding: .8rem 0; border-top: 1px solid var(--rule); color: var(--soft); }
 .lash-list strong { display: block; font-weight: 500; color: var(--ink); }

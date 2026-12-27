@@ -140,6 +140,7 @@ highlights = ["Eyebrows", "Full face", "Underarms", "Full legs", "Brazilian"]
 [[menu]]
 id = "manicure"
 name = "Manicure"
+title = "Manicures"
 intro = "From a simple soak, shape and polish to a full spa manicure with paraffin, a collagen glove mask and a hand and shoulder massage. Add gel polish for longer-lasting shine."
 items = [
   { name = "Heaven Touch Manicure", price = "57", text = "Our most indulgent manicure: nail and cuticle care, paraffin and hot towel wrap, a rich mask with collagen gloves, and an extended hand and shoulder massage." },
@@ -152,7 +153,8 @@ items = [
 [[menu]]
 id = "pedicure"
 name = "Pedicure"
-intro = "Spa pedicures from 30 to 75 minutes, each with nail care, exfoliation and massage. The longer ones add hot stones, paraffin and a mask."
+title = "Spa Pedicures"
+intro = "We offer spa pedicures at our Aubrey salon, from a 30-minute refresh to the 75-minute Heaven Touch. Each one has nail care and exfoliation, and the longer ones add hot stones, paraffin and a mask. Walk-ins are welcome."
 items = [
   { name = "Heaven Touch Pedicure · 75 min", price = "105", text = "The ultimate spa pedicure: milky honey soak, fresh-orange exfoliation, mask with hot towel wrap, paraffin, hot stone massage and a foot steamer with essential oils. Served with a cup of milk and a dry ice show." },
   { name = "Velvet Touch Pedicure · 60 min", price = "87", text = "Calming lavender jelly soak, nail care, callus removal, fresh-orange exfoliation, mask, paraffin, hot stones and an aromatic candle oil massage." },
@@ -164,6 +166,7 @@ items = [
 [[menu]]
 id = "acrylic"
 name = "Acrylic"
+title = "Acrylic Nails"
 intro = "Acrylic adds length and strength in the shape you choose. Come back for a fill as your nails grow."
 items = [
   { name = "Full set", price = "45+" },
@@ -181,7 +184,8 @@ items = [
 [[menu]]
 id = "gel-x"
 name = "Gel-X & Builder Gel"
-intro = "Gel-X uses soft gel tips that cover the whole nail, for length without acrylic. Builder gel is a thicker gel that shapes and strengthens the nail."
+title = "Gel-X & Builder Gel Nails"
+intro = "We offer Gel-X nails in short, medium and long, plus builder gel full sets and fill-ins. Gel-X uses soft gel tips that cover the whole nail, for length without acrylic. Builder gel is a thicker gel that shapes and strengthens the nail."
 items = [
   { name = "Gel-X short", price = "70" },
   { name = "Gel-X medium", price = "75" },
@@ -194,6 +198,7 @@ items = [
 [[menu]]
 id = "dip"
 name = "Dip Powder"
+title = "Dip Powder Nails"
 intro = "Dip powder builds color in thin layers of fine powder, for a strong finish that cures without a UV lamp."
 items = [
   { name = "Dip", price = "45" },
@@ -204,7 +209,8 @@ items = [
 [[menu]]
 id = "waxing"
 name = "Waxing & Brows"
-intro = "Brow shaping and tinting, plus waxing for the face and body."
+title = "Waxing & Eyebrows"
+intro = "Eyebrow waxing and tinting, lip, chin and full face waxing, and body waxing: underarms, arms, legs, stomach, back, chest, bikini and Brazilian."
 items = [
   { name = "Eyebrow tinting", price = "25" },
   { name = "Eyebrows", price = "12" },
@@ -227,7 +233,8 @@ items = [
 [[menu]]
 id = "lashes"
 name = "Lashes"
-intro = "Eyelash extensions and clusters. To book online, choose Waxing on the booking page, then your lash service."
+title = "Eyelash Extensions"
+intro = "Eyelash extensions in classic, hybrid and volume styles, and eyelash clusters. To book online, choose Waxing on the booking page, then your lash service."
 items = [
   { name = "Eyelashes · 60 min", price = "150" },
   { name = "Eyelash clusters", price = "50" },
@@ -305,6 +312,21 @@ items = [
 [[question]]
 ask = "How much is a Gel-X set in Aubrey?"
 answer = "Cash prices are {Gel-X short} for short, {Gel-X medium} for medium and {Gel-X long} for long. A refill starts at {Gel-X refill}."
+[[question]]
+ask = "How much are builder gel nails?"
+answer = "A builder gel full set is {Builder gel full set} cash. A fill-in starts at {Builder gel fill-in}."
+[[question]]
+ask = "Should I choose Gel-X, builder gel or acrylic?"
+answer = "Gel-X adds length with soft gel tips, without acrylic. Builder gel shapes and strengthens the nail. Acrylic adds length and strength in the shape you choose, and has the lowest starting price, at {Full set} for a full set. Not sure? Ask your nail artist."
+[[question]]
+ask = "How much is a pedicure, and which one should I choose?"
+answer = "For a quick refresh, Garden Glow takes 30 minutes and is {Garden Glow Pedicure · 30 min} cash. Ocean Breeze (40 minutes, {Ocean Breeze Pedicure · 40 min}) adds a foot massage, hot stones and paraffin. Velvet Touch (60 minutes, {Velvet Touch Pedicure · 60 min}) adds a lavender jelly soak, a mask and a candle oil massage. Heaven Touch (75 minutes, {Heaven Touch Pedicure · 75 min}) is our longest, with a milky honey soak and a foot steamer."
+[[question]]
+ask = "How much are eyelash extensions in Aubrey?"
+answer = "Eyelash extensions are {Eyelashes · 60 min} cash and take about 60 minutes. Eyelash clusters are {Eyelash clusters}."
+[[question]]
+ask = "How much is waxing in Aubrey?"
+answer = "Eyebrows are {Eyebrows} cash and a full face is {Full face}. Underarms start at {Underarms}, bikini at {Bikini} and Brazilian at {Brazilian}."
 [[question]]
 ask = "How long does a full set take?"
 answer = "It depends on the day, so please ask us when you book or call."
