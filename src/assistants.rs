@@ -94,7 +94,7 @@ pub fn llms_txt(c: &Content) -> Result<String, String> {
     let mut out = format!(
         "# {}\n\n> {}. Manicures, pedicures, acrylic, Gel-X, dip powder, nail art, lashes and waxing.\n\n\
          - Address: {}, {}\n- Nearby towns: {}\n- Phone: {}\n- Email: {}\n- Map: {}\n- Reviews: {} stars from {} Google reviews ({}), and Yelp ({})\n\n## Hours\n\n",
-        s.name, s.tagline, s.street, s.city_line, [&s.nearby[..], &s.nearby_wider].concat().join(", "), s.phone_display, s.email, s.maps_url,
+        s.name, s.tagline, s.street, s.city_line, [&s.cities[..], &s.neighbors].concat().join(", "), s.phone_display, s.email, s.maps_url,
         s.google_rating, s.google_review_count, s.google_reviews_url, s.yelp
     );
     for h in &c.hours {

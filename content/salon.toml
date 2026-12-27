@@ -13,10 +13,11 @@ booking_url = "https://lk.macmarketing.us/theonenailbaraubrey-booking"
 maps_url = "https://maps.app.goo.gl/AmzdXw3QiQVCTDkJ8"
 maps_embed_query = "26565 E University Dr Suite 500, Aubrey, TX 76227"
 site_url = "https://theonenailbaraubrey.com"
-# The closest towns, nearest first, all within 5 miles. Shown on /contact-us and told to search engines.
-nearby = ["Providence Village", "Paloma Creek", "Cross Roads", "Oak Point", "Savannah", "Krugerville", "Little Elm"]
-# Larger towns up to about 15 miles away, nearest first. Used in the same places.
-nearby_wider = ["Corinth", "Denton", "Frisco", "Prosper", "The Colony", "Pilot Point", "Lewisville", "Celina", "Flower Mound", "Sanger"]
+# Cities up to about 15 miles away, in the order the salon wants to reach them.
+# Shown on /contact-us and told to search engines.
+cities = ["Little Elm", "Denton", "Frisco", "Prosper", "Celina", "Lewisville", "Flower Mound", "The Colony", "Corinth", "Pilot Point", "Sanger"]
+# The small towns next to the salon, nearest first. Used in the same places.
+neighbors = ["Providence Village", "Paloma Creek", "Cross Roads", "Oak Point", "Savannah", "Krugerville"]
 # Where the salon is on Google Maps: latitude, longitude.
 location = [33.2230725, -96.9678121]
 facebook = "https://www.facebook.com/TheOneNailBar/"

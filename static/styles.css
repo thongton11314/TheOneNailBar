@@ -295,7 +295,7 @@ h3 { font-variation-settings: "opsz" 16; line-height: 1.2; letter-spacing: 0; }
 address { font-style: normal; font-size: 1.3rem; line-height: 1.5; margin-bottom: 1rem; }
 .contact-lines { line-height: 2; }
 .hours-title { font-size: 1.9rem; margin-top: 3.4rem; }
-.towns-wider { margin-top: .8rem; }
+.towns { margin-top: .8rem; }
 .hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .hours th, .hours td { text-align: left; padding: .7rem 0; border-top: 1px solid var(--rule); font-weight: 400; }
 .hours td { text-align: right; }

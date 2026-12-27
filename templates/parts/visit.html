@@ -26,8 +26,9 @@
           </table>
           {%- if own_page %}
           <h2 class="hours-title">Nearby towns</h2>
-          <p>We are on US 380 (E University Dr) in Aubrey, a short drive from {% for town in c.salon.nearby %}{% if loop.last %} and {% else if !loop.first %}, {% endif %}{{ town }}{% endfor %}.</p>
-          <p class="towns-wider">We also welcome guests from {{ c.salon.nearby_wider|join(", ") }} and nearby areas.</p>
+          <p>We are on US 380 (E University Dr) in Aubrey, about 30 miles north of Dallas.</p>
+          <p class="towns">We welcome guests from {{ c.salon.cities|join(", ") }} and nearby areas.</p>
+          <p class="towns">Our closest neighbors are {% for town in c.salon.neighbors %}{% if loop.last %} and {% else if !loop.first %}, {% endif %}{{ town }}{% endfor %}.</p>
           {%- endif %}
         </div>
         <div class="map">
