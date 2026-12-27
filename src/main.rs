@@ -48,8 +48,8 @@ struct Salon {
     maps_url: String,
     maps_embed_query: String,
     site_url: String,
-    nearby: Vec<String>,
-    nearby_wider: Vec<String>,
+    cities: Vec<String>,
+    neighbors: Vec<String>,
     location: (f64, f64),
     facebook: String,
     instagram: String,
@@ -466,7 +466,7 @@ fn build_json_ld(c: &Content) -> Result<String, String> {
         })
         .collect();
     let towns: Vec<String> = std::iter::once(city)
-        .chain(s.nearby.iter().chain(&s.nearby_wider).map(String::as_str))
+        .chain(s.cities.iter().chain(&s.neighbors).map(String::as_str))
         .map(|town| format!(r#"{{"@type":"City","name":{}}}"#, json_str(&format!("{town}, {region}"))))
         .collect();
     // Opening and closing at 00:00 is how search engines are told "closed all day".
@@ -838,7 +838,7 @@ mod tests {
             ("gallery", r#"id="look-nails-34""#),
             ("about-us", "<h1 class=\"section-title\">A nail salon in Aubrey"),
             ("contact-us", "9:30 AM – 7:30 PM"),
-            ("contact-us", "We also welcome guests from Corinth, Denton, Frisco,"),
+            ("contact-us", "We welcome guests from Little Elm, Denton, Frisco,"),
         ] {
             let sub = fs::read_to_string(dir.join(format!("{page}.html"))).unwrap();
             assert!(sub.contains(text), "{page}");
