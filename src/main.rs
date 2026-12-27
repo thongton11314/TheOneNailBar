@@ -103,6 +103,8 @@ struct Signature {
 struct MenuCategory {
     id: String,
     name: String,
+    /// The heading on /services, in the words people search for. Without it, `name` is used.
+    title: Option<String>,
     /// A sentence or two about the category, shown on /services.
     intro: Option<String>,
     items: Vec<MenuItem>,
@@ -220,6 +222,7 @@ struct PriceRow<'a> {
 struct PricedCategory<'a> {
     id: &'a str,
     name: &'a str,
+    title: &'a str,
     intro: Option<&'a str>,
     rows: Vec<PriceRow<'a>>,
 }
@@ -558,7 +561,7 @@ fn build(out_dir: &Path) -> Result<(), String> {
                     })
                 })
                 .collect::<Result<Vec<_>, String>>()?;
-            Ok(PricedCategory { id: &cat.id, name: &cat.name, intro: cat.intro.as_deref(), rows })
+            Ok(PricedCategory { id: &cat.id, name: &cat.name, title: cat.title.as_deref().unwrap_or(&cat.name), intro: cat.intro.as_deref(), rows })
         })
         .collect::<Result<Vec<_>, String>>()?;
 
@@ -827,7 +830,9 @@ mod tests {
         // Pages search engines know from the earlier site.
         let sitemap = fs::read_to_string(dir.join("sitemap.xml")).unwrap();
         for (page, text) in [
-            ("services", "<h1 class=\"section-title center\">Nail services and prices in Aubrey</h1>"),
+            ("services", "<h1 class=\"section-title center\">Nails, lashes and waxing in Aubrey</h1>"),
+            ("services", "<h2>Eyelash Extensions</h2>"),
+            ("services", "Eyelash extensions are $150 cash"),
             ("services", "Eyelashes · 60 min</span><span class=\"cash\">$150</span>"),
             ("gallery", r#"id="look-nails-34""#),
             ("about-us", "<h1 class=\"section-title\">A nail salon in Aubrey"),

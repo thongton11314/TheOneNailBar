@@ -6,7 +6,7 @@
         <div class="menu-grid">
           {%- for cat in menu %}
           <article class="menu-card" id="{{ cat.id }}">
-            <h3>{{ cat.name }}</h3>
+            {% if intros %}<h2>{{ cat.title }}</h2>{% else %}<h3>{{ cat.name }}</h3>{% endif %}
             {%- if intros %}{% if let Some(t) = cat.intro %}
             <p class="menu-intro">{{ t }}</p>
             {%- endif %}{% endif %}
@@ -17,7 +17,7 @@
               {%- endfor %}
             </ul>
             {%- if intros && cat.id == "lashes" %}
-            <h4>Lash styles</h4>
+            <h3 class="menu-sub">Lash styles</h3>
             <ul class="lash-list">
               {%- for l in c.lash_styles %}
               <li><strong>{{ l.name }}</strong> {{ l.text }}</li>
