@@ -48,6 +48,8 @@ struct Salon {
     maps_url: String,
     maps_embed_query: String,
     site_url: String,
+    nearby: Vec<String>,
+    location: (f64, f64),
     facebook: String,
     instagram: String,
     yelp: String,
@@ -459,6 +461,10 @@ fn build_json_ld(c: &Content) -> Result<String, String> {
             )
         })
         .collect();
+    let towns: Vec<String> = std::iter::once(city)
+        .chain(s.nearby.iter().map(String::as_str))
+        .map(|town| format!(r#"{{"@type":"City","name":{}}}"#, json_str(&format!("{town}, {region}"))))
+        .collect();
     // Opening and closing at 00:00 is how search engines are told "closed all day".
     let closed: Vec<String> = c
         .closed
@@ -471,13 +477,16 @@ fn build_json_ld(c: &Content) -> Result<String, String> {
         })
         .collect();
     Ok(format!(
-        r#"{{"@context":"https://schema.org","@type":"NailSalon","name":{},"url":{},"image":{},"logo":{},"priceRange":{},"hasMap":{},"areaServed":"Aubrey, TX","telephone":{},"email":{},"address":{{"@type":"PostalAddress","streetAddress":{},"addressLocality":{},"addressRegion":{},"postalCode":{},"addressCountry":"US"}},"openingHoursSpecification":[{}],"specialOpeningHoursSpecification":[{}],"sameAs":[{},{},{}]{}}}"#,
+        r#"{{"@context":"https://schema.org","@type":"NailSalon","name":{},"url":{},"image":{},"logo":{},"priceRange":{},"hasMap":{},"areaServed":[{}],"geo":{{"@type":"GeoCoordinates","latitude":{},"longitude":{}}},"telephone":{},"email":{},"address":{{"@type":"PostalAddress","streetAddress":{},"addressLocality":{},"addressRegion":{},"postalCode":{},"addressCountry":"US"}},"openingHoursSpecification":[{}],"specialOpeningHoursSpecification":[{}],"sameAs":[{},{},{}]{}}}"#,
         json_str(&s.name),
         json_str(&s.site_url),
         json_str(&format!("{}/assets/salon-interior.jpg", s.site_url)),
         json_str(&format!("{}/assets/logo.png", s.site_url)),
         json_str(&s.price_range),
         json_str(&s.maps_url),
+        towns.join(","),
+        s.location.0,
+        s.location.1,
         json_str(&s.phone_tel),
         json_str(&s.email),
         json_str(street),
@@ -823,6 +832,7 @@ mod tests {
             ("gallery", r#"id="look-nails-34""#),
             ("about-us", "<h1 class=\"section-title\">A nail salon in Aubrey"),
             ("contact-us", "9:30 AM – 7:30 PM"),
+            ("contact-us", "Krugerville, Little Elm and nearby areas."),
         ] {
             let sub = fs::read_to_string(dir.join(format!("{page}.html"))).unwrap();
             assert!(sub.contains(text), "{page}");

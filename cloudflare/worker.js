@@ -127,6 +127,8 @@ export default {
       return new Response(page.body, { status: page.status, headers: { 'content-type': 'text/html; charset=utf-8', ...PRIVATE } });
     }
     if (url.pathname === '/sitemap_index.xml') return Response.redirect(`${url.origin}/sitemap.xml`, 301);
+    // The old site's menu was a picture, which Google still shows.
+    if (/^\/wp-content\/.*the-one-menu[^/]*$/i.test(url.pathname)) return Response.redirect(`${url.origin}/services`, 301);
     const slash = url.pathname.match(SLASH);
     if (slash) return Response.redirect(`${url.origin}/${slash[1]}${url.search}`, 301);
 
