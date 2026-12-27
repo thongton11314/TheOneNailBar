@@ -31,22 +31,44 @@
       `<tr><th scope="row">${esc(name)}<span class="bar ${tone}" style="width:${most ? (values[0] / most) * 100 : 0}%"></span></th>${values.map((n) => `<td>${num(n)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
 
-  function columns(days, series, low = '') {
-    const sums = days.map((_, i) => add(series.map((s) => s.values[i])));
+  // Bars for `spans` of days, each { name, short } with its values in `series`.
+  function columns(spans, series, low = '') {
+    const sums = spans.map((_, i) => add(series.map((s) => s.values[i])));
     const most = Math.max(1, ...sums);
-    const label = (i) => (days.length <= 7 || i === sums.indexOf(most) ? num(sums[i]) : '');
-    const bars = days.map((day, i) => `<div title="${date(day)}: ${series.map((s) => `${s.values[i]} ${s.name}`).join(', ')}"><b>${label(i)}</b>${
+    const label = (i) => (spans.length <= 7 || i === sums.indexOf(most) ? num(sums[i]) : '');
+    const bars = spans.map((span, i) => `<div title="${span.name}: ${series.map((s) => `${s.values[i]} ${s.name}`).join(', ')}"><b>${label(i)}</b>${
       [...series].reverse().filter((s) => s.values[i]).map((s) => `<i class="${s.tone}" style="height:${(s.values[i] / most) * 82}%"></i>`).join('')}</div>`).join('');
-    const axis = days.length <= 7
-      ? `<div class="days">${days.map((day) => `<span>${date(day, { weekday: 'short' })}</span>`).join('')}</div>`
-      : `<div class="days long">${[0, 10, 20, 29].map((i) => `<span>${date(days[i])}</span>`).join('')}</div>`;
-    return `<div class="columns ${low}">${bars}</div>${axis}`;
+    const last = spans.length - 1;
+    const marks = last < 7 ? spans : [0, last / 3, (last * 2) / 3, last].map((i) => spans[Math.round(i)]);
+    return `<div class="columns ${low}">${bars}</div><div class="days ${last < 7 ? '' : 'long'}">${marks.map((span) => `<span>${span.short}</span>`).join('')}</div>`;
+  }
+
+  // The days from `from` to `to`, one by one, or by week or month when there are many.
+  // Weeks end today, so the first one can be shorter.
+  function split(from, to) {
+    const days = [];
+    for (let t = Date.parse(`${from}T12:00Z`); t <= Date.parse(`${to}T12:00Z`); t += 864e5) days.push(new Date(t).toISOString().slice(0, 10));
+    if (days.length <= 31) {
+      const short = days.length <= 7 ? { weekday: 'short' } : undefined;
+      return ['day', days.map((day) => ({ days: [day], name: date(day, { weekday: 'short', month: 'short', day: 'numeric' }), short: date(day, short) }))];
+    }
+    const unit = days.length <= 180 ? 'week' : 'month';
+    const groups = new Map();
+    days.forEach((day, i) => {
+      const group = unit === 'week' ? Math.floor((days.length - 1 - i) / 7) : day.slice(0, 7);
+      groups.set(group, [...(groups.get(group) ?? []), day]);
+    });
+    return [unit, [...groups.values()].map((list) => ({
+      days: list,
+      name: unit === 'month' ? date(list[0], { month: 'long', year: 'numeric' }) : list.length > 1 ? `${date(list[0])} – ${date(list.at(-1))}` : date(list[0]),
+      short: date(list[0], unit === 'month' ? { month: 'short' } : undefined),
+    }))];
   }
 
   function show(data) {
     const { days, today, start, first } = data;
-    const period = { 1: 'today', 7: 'in the last 7 days', 30: 'in the last 30 days' }[days];
-    const earlier = { 1: 'yesterday', 7: 'in the 7 days before', 30: 'in the 30 days before' }[days];
+    const period = { 1: 'today', 7: 'in the last 7 days', 30: 'in the last 30 days', 90: 'in the last 90 days', 180: 'in the last 180 days', 365: 'in the last year' }[days];
+    const earlier = { 1: 'yesterday', 7: 'in the 7 days before', 30: 'in the 30 days before', 90: 'in the 90 days before', 180: 'in the 180 days before', 365: 'in the year before' }[days];
     const tapSum = (kind, keep = () => true) => add(data.taps.filter((t) => t.kind === kind && t.day >= start && keep(t)).map((t) => t.n));
     const tapBefore = (kind) => add(data.taps.filter((t) => t.kind === kind && t.day < start).map((t) => t.n));
     const items = (kind) => data.items.filter((r) => r.kind === kind);
@@ -113,16 +135,26 @@
 
     let trend = '';
     if (days > 1) {
-      const list = Array.from({ length: days }, (_, i) => new Date(Date.parse(`${start}T12:00Z`) + i * 864e5).toISOString().slice(0, 10));
-      const byDay = (kind) => list.map((day) => tapSum(kind, (t) => t.day === day));
-      const seen = list.map((day) => add(data.visits.filter((v) => v.day === day).map((v) => v.n)));
-      const [books, calls] = [byDay('book'), byDay('call')];
-      trend = card('Day by day', '', `
+      // The long views leave out the time before counting began.
+      const [unit, spans] = split(days > 30 && first.taps > start ? first.taps : start, today);
+      const byDay = (rows) => {
+        const sums = {};
+        rows.forEach((r) => { sums[r.day] = (sums[r.day] ?? 0) + r.n; });
+        return spans.map((span) => add(span.days.map((day) => sums[day] ?? 0)));
+      };
+      const [books, calls] = ['book', 'call'].map((kind) => byDay(data.taps.filter((t) => t.kind === kind && t.day >= start)));
+      const seen = byDay(data.visits);
+      const title = { day: 'Day by day', week: 'Week by week', month: 'Month by month' }[unit];
+      const note = [
+        days > 30 && first.taps > start && `Counted from ${date(first.taps, { month: 'long', day: 'numeric', year: 'numeric' })}.`,
+        unit !== 'day' && (unit === 'month' ? 'The first and last month can be incomplete.' : 'The first week can be shorter.'),
+      ].filter(Boolean).join(' ');
+      trend = card(title, note, `
         <div class="legend"><span><span class="key book"></span>Booking taps</span><span><span class="key call"></span>Phone taps</span></div>
-        ${columns(list, [{ name: 'booking', tone: 'book', values: books }, { name: 'phone', tone: 'call', values: calls }])}
-        <h3>Visits</h3>${columns(list, [{ name: 'visits', tone: '', values: seen }], 'low')}
-        <details><summary>See every day as a list</summary><table><thead><tr><th scope="col">Day</th><th scope="col">Booking</th><th scope="col">Phone</th><th scope="col">Visits</th></tr></thead><tbody>${
-          list.map((day, i) => `<tr><th scope="row">${date(day, { weekday: 'short', month: 'short', day: 'numeric' })}</th><td>${books[i]}</td><td>${calls[i]}</td><td>${seen[i]}</td></tr>`).reverse().join('')}</tbody></table></details>`, 'wide');
+        ${columns(spans, [{ name: 'booking', tone: 'book', values: books }, { name: 'phone', tone: 'call', values: calls }])}
+        <h3>Visits</h3>${columns(spans, [{ name: 'visits', tone: '', values: seen }], 'low')}
+        <details><summary>See every ${unit} as a list</summary><table><thead><tr><th scope="col">${unit[0].toUpperCase() + unit.slice(1)}</th><th scope="col">Booking</th><th scope="col">Phone</th><th scope="col">Visits</th></tr></thead><tbody>${
+          spans.map((span, i) => `<tr><th scope="row">${span.name}</th><td>${num(books[i])}</td><td>${num(calls[i])}</td><td>${num(seen[i])}</td></tr>`).reverse().join('')}</tbody></table></details>`, 'wide');
     }
 
     const ledBy = Object.fromEntries(items('led').map((r) => [r.item, r.now]));
