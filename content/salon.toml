@@ -15,6 +15,8 @@ maps_embed_query = "26565 E University Dr Suite 500, Aubrey, TX 76227"
 site_url = "https://theonenailbaraubrey.com"
 # The closest towns, nearest first, all within 5 miles. Shown on /contact-us and told to search engines.
 nearby = ["Providence Village", "Paloma Creek", "Cross Roads", "Oak Point", "Savannah", "Krugerville", "Little Elm"]
+# Larger towns up to about 15 miles away, nearest first. Used in the same places.
+nearby_wider = ["Corinth", "Denton", "Frisco", "Prosper", "The Colony", "Pilot Point", "Lewisville", "Celina", "Flower Mound", "Sanger"]
 # Where the salon is on Google Maps: latitude, longitude.
 location = [33.2230725, -96.9678121]
 facebook = "https://www.facebook.com/TheOneNailBar/"
