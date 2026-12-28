@@ -114,7 +114,8 @@ struct MenuCategory {
 #[derive(Deserialize)]
 struct MenuItem {
     name: String,
-    price: String,
+    /// Like "45" or "45+". Without it, the menu says "Ask us".
+    price: Option<String>,
     text: Option<String>,
 }
 
@@ -122,6 +123,9 @@ struct MenuItem {
 struct Drink {
     name: String,
     text: String,
+    /// Served only to guests 21 and over.
+    #[serde(default)]
+    alcohol: bool,
 }
 
 /// A common question. One with an empty answer is left out of the site.
@@ -212,7 +216,7 @@ impl Photo {
     }
 }
 
-/// A menu row with both prices already formatted.
+/// A menu row with both prices already formatted. Both are empty when the salon gives the price on request.
 struct PriceRow<'a> {
     name: &'a str,
     text: Option<&'a str>,
@@ -316,7 +320,13 @@ fn count_names(c: &Content) -> String {
     let looks = c.gallery.iter().chain(c.ideas.iter().flat_map(|s| &s.look));
     format!(
         r#"{{"service":{},"group":{},"question":{},"look":{}}}"#,
-        list(c.menu.iter().map(|m| (m.id.clone(), json_str(&m.name))).collect()),
+        list(
+            c.menu
+                .iter()
+                .map(|m| (m.id.clone(), json_str(&m.name)))
+                .chain([("drinks".to_string(), json_str("Drinks"))])
+                .collect(),
+        ),
         list(c.collection.iter().map(|k| (k.id.clone(), json_str(&k.name))).collect()),
         list(c.question.iter().map(|q| (q.id(), json_str(&q.ask))).collect()),
         list(looks.map(|p| (p.id().to_string(), format!("[{},{}]", json_str(&p.name), json_str(&p.file)))).collect()),
@@ -380,7 +390,8 @@ fn fill_prices(text: &str, menu: &[MenuCategory]) -> Result<String, String> {
             .flat_map(|cat| &cat.items)
             .find(|item| item.name == name)
             .ok_or(format!("\"{name}\" is not in the menu"))?;
-        let (amount, _) = parse_price(&item.price)?;
+        let price = item.price.as_deref().ok_or(format!("\"{name}\" has no price"))?;
+        let (amount, _) = parse_price(price)?;
         out += before;
         out += &format_money(amount, amount.fract() != 0.0, false);
         rest = tail;
@@ -552,14 +563,18 @@ fn build(out_dir: &Path) -> Result<(), String> {
                 .items
                 .iter()
                 .map(|item| {
-                    let (cash, plus) = parse_price(&item.price)
-                        .map_err(|e| format!("{} / {}: {e}", cat.name, item.name))?;
-                    Ok(PriceRow {
-                        name: &item.name,
-                        text: item.text.as_deref(),
-                        cash: format_money(cash, cash.fract() != 0.0, plus),
-                        card: format_money(card_price(cash, fee), true, plus),
-                    })
+                    let (cash, card) = match &item.price {
+                        Some(price) => {
+                            let (cash, plus) = parse_price(price)
+                                .map_err(|e| format!("{} / {}: {e}", cat.name, item.name))?;
+                            (
+                                format_money(cash, cash.fract() != 0.0, plus),
+                                format_money(card_price(cash, fee), true, plus),
+                            )
+                        }
+                        None => Default::default(),
+                    };
+                    Ok(PriceRow { name: &item.name, text: item.text.as_deref(), cash, card })
                 })
                 .collect::<Result<Vec<_>, String>>()?;
             Ok(PricedCategory { id: &cat.id, name: &cat.name, title: cat.title.as_deref().unwrap_or(&cat.name), intro: cat.intro.as_deref(), rows })
@@ -641,10 +656,10 @@ fn build(out_dir: &Path) -> Result<(), String> {
             wax_menu
                 .rows
                 .iter()
-                .find(|row| row.name == name)
+                .find(|row| row.name == name && !row.cash.is_empty())
                 .map(|row| WaxPrice { name: row.name, cash: row.cash.clone() })
                 .ok_or(format!(
-                    "content/salon.toml: waxing highlight \"{name}\" is not in the waxing menu"
+                    "content/salon.toml: waxing highlight \"{name}\" is not in the waxing menu, or has no price"
                 ))
         })
         .collect::<Result<Vec<_>, String>>()?;
@@ -874,6 +889,15 @@ mod tests {
         let llms = fs::read_to_string(dir.join("llms.txt")).unwrap();
         assert!(llms.contains("- Heaven Touch Manicure: $57. ") && llms.contains("- Full set: $45+\n"));
         assert!(llms.contains("assets/gallery/nails-34.jpg") && llms.contains("- Sunday: 11:00 AM to 6:00 PM"));
+        // Drinks, with alcohol apart, and services whose price is given on request.
+        for page in [&html, &services] {
+            let (_, drinks) = page.split_once(r#"id="drinks""#).unwrap();
+            let (soft, bar) = drinks.split_once("21+ with ID").unwrap();
+            assert!(soft.contains("Vietnamese Ice Coffee") && !soft.contains("Champagne"));
+            assert!(bar.contains("Champagne") && bar.contains("Bahama Mama"));
+            assert!(page.contains(r#"Chrome / cat eye</span><span class="ask">Ask us</span>"#));
+        }
+        assert!(llms.contains("- Chrome / cat eye: ask the salon for the price\n") && llms.contains("- Champagne (21+ with ID): "));
         // Common questions show only when answered, with prices from the menu.
         let services = fs::read_to_string(dir.join("services.html")).unwrap();
         for text in [&services, &llms] {

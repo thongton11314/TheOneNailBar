@@ -139,7 +139,7 @@ text = "Fans of ultra-fine lashes on each natural lash, for a full, dramatic loo
 [waxing]
 highlights = ["Eyebrows", "Full face", "Underarms", "Full legs", "Brazilian"]
 
-# Menu. A price ending in "+" means "starting at". `intro` shows on the /services page.
+# Menu. A price ending in "+" means "starting at". Leave `price` out to show "Ask us" instead. `intro` shows on the /services page.
 [[menu]]
 id = "manicure"
 name = "Manicure"
@@ -237,10 +237,12 @@ items = [
 id = "lashes"
 name = "Lashes"
 title = "Eyelash Extensions"
-intro = "Eyelash extensions in classic, hybrid and volume styles, and eyelash clusters. To book online, choose Waxing on the booking page, then your lash service."
+intro = "Eyelash extensions in classic, hybrid, volume and mega volume styles, eyelash clusters, and lash lift and tint. To book online, choose Waxing on the booking page, then your lash service."
 items = [
   { name = "Eyelashes · 60 min", price = "150" },
   { name = "Eyelash clusters", price = "50" },
+  { name = "Mega volume set" },
+  { name = "Lash lift & tint" },
 ]
 
 [[menu]]
@@ -253,6 +255,20 @@ items = [
   { name = "Manicure", price = "15" },
   { name = "Toe polish", price = "12" },
   { name = "Nail polish", price = "8" },
+]
+
+[[menu]]
+id = "upgrades"
+name = "Upgrades"
+title = "Upgrade Your Experience"
+intro = "Small extras that turn a manicure or pedicure into a longer treat."
+items = [
+  { name = "Collagen socks", price = "10" },
+  { name = "Paraffin wax", price = "10" },
+  { name = "Hot stone massage", price = "10" },
+  { name = "Gel upgrade", price = "20" },
+  { name = "Chrome / cat eye" },
+  { name = "Nail art & design" },
 ]
 
 [[menu]]
@@ -270,18 +286,36 @@ items = [
   { name = "Dip soak-off with service", price = "10" },
 ]
 
+# Complimentary drinks, shown under the prices. `alcohol = true` lists a drink under "21+ with ID".
 [[drinks]]
-name = "Pain Killer"
-text = "coconut cream, pineapple, orange and dark rum with nutmeg"
+name = "Vietnamese Ice Coffee"
+text = "Bold and aromatic, brewed strong and sweetened with creamy condensed milk."
+[[drinks]]
+name = "Alkaline Water (pH 9.5+)"
+text = "Pure and refreshing for better hydration."
+[[drinks]]
+name = "Soda"
+text = "Coke, Diet Coke, Sprite or Dr Pepper."
 [[drinks]]
 name = "Bahama Mama"
-text = "rum, coconut, pineapple and orange with a splash of grenadine"
+text = "A tropical escape with rum, coconut, orange juice and grenadine."
+alcohol = true
 [[drinks]]
 name = "Blue Hawaiian"
-text = "rum, blue curaçao, pineapple and coconut cream"
+text = "A refreshing island blend of rum, blue curaçao and coconut cream."
+alcohol = true
 [[drinks]]
 name = "Strawberry Margarita"
-text = "tequila, triple sec, lime and fresh strawberries"
+text = "A fruity twist on the classic margarita, with fresh strawberry and a perfect balance of sweet and tart."
+alcohol = true
+[[drinks]]
+name = "Champagne"
+text = "Elegant and bubbly, perfect for celebrating any occasion."
+alcohol = true
+[[drinks]]
+name = "Red or White Wine"
+text = "A classic choice to relax and unwind."
+alcohol = true
 
 # The salon policy, shown at the bottom of the page in groups that open on a tap.
 # `show_with` also prints a group's lines under that menu category (its id).

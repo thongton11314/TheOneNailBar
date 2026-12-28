@@ -27,16 +27,22 @@ pub fn json_ld_fields(c: &Content) -> Result<String, String> {
                 .items
                 .iter()
                 .map(|item| {
-                    let (amount, starts_at) = parse_price(&item.price)?;
-                    // "45+" is a starting price, so it is a minimum, not the price.
-                    let field = if starts_at { "minPrice" } else { "price" };
+                    let price = match &item.price {
+                        Some(price) => {
+                            let (amount, starts_at) = parse_price(price)?;
+                            // "45+" is a starting price, so it is a minimum, not the price.
+                            let field = if starts_at { "minPrice" } else { "price" };
+                            format!(r#","priceSpecification":{{"@type":"PriceSpecification","{field}":{amount},"priceCurrency":"USD"}}"#)
+                        }
+                        None => String::new(),
+                    };
                     let text = item
                         .text
                         .as_deref()
                         .map(|t| format!(r#","description":{}"#, json_str(t)))
                         .unwrap_or_default();
                     Ok(format!(
-                        r#"{{"@type":"Offer","itemOffered":{{"@type":"Service","name":{}{text}}},"priceSpecification":{{"@type":"PriceSpecification","{field}":{amount},"priceCurrency":"USD"}}}}"#,
+                        r#"{{"@type":"Offer","itemOffered":{{"@type":"Service","name":{}{text}}}{price}}}"#,
                         json_str(&item.name)
                     ))
                 })
@@ -123,13 +129,24 @@ pub fn llms_txt(c: &Content) -> Result<String, String> {
     for cat in &c.menu {
         out += &format!("\n### {}\n\n", cat.name);
         for item in &cat.items {
-            out += &format!("- {}: {}", item.name, cash(&item.price)?);
+            let price = match &item.price {
+                Some(price) => cash(price)?,
+                None => "ask the salon for the price".into(),
+            };
+            out += &format!("- {}: {price}", item.name);
             if let Some(t) = &item.text {
                 out += &format!(". {t}");
             }
             out.push('\n');
         }
     }
+
+    out += "\n## Complimentary drinks\n\n";
+    for d in &c.drinks {
+        let id = if d.alcohol { " (21+ with ID)" } else { "" };
+        out += &format!("- {}{id}: {}\n", d.name, d.text);
+    }
+    out += "\nGift cards are available. Ask at the salon.\n";
 
     out += "\n## Common questions\n";
     for q in &c.question {

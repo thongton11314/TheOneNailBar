@@ -190,6 +190,8 @@ window.VI = {
   'Dip Powder': 'Dip Powder (bột nhúng)',
   'Waxing & Brows': 'Wax & chân mày',
   'Lashes': 'Nối mi',
+  'Upgrades': 'Dịch vụ nâng cấp',
+  'Drinks': 'Đồ uống',
   'Kids (under 10)': 'Trẻ em (dưới 10 tuổi)',
   'Add-ons & Polish': 'Dịch vụ thêm & sơn',
   'Wedding': 'Đám cưới',
