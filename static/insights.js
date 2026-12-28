@@ -13,22 +13,29 @@
     google: 'Google', search: 'Other search engines', instagram: 'Instagram', facebook: 'Facebook',
     assistant: 'AI assistants', qr: 'Your QR codes', ad: 'Ads', yelp: 'Yelp', other: 'Other websites', direct: 'Typed in or unknown',
   };
+  // The same inside a sentence.
+  const FROM_INLINE = { search: 'other search engines', qr: 'your QR codes', ad: 'your ads', other: 'other websites' };
   const OTHER = { map: 'Directions', review: 'Reviews', instagram: 'Instagram', facebook: 'Facebook', yelp: 'Yelp', email: 'Email' };
   const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const HOURS = [['Before 9 AM', 0, 9], ['9–12', 9, 12], ['12–3', 12, 15], ['3–6', 15, 18], ['6–9', 18, 21], ['After 9 PM', 21, 24]];
 
+  // The page's own text, in the language chosen at the top. {name} is filled in from `values`.
+  let lang = 'en';
+  try { lang = localStorage.getItem('insights-lang') === 'vi' ? 'vi' : 'en'; } catch { /* private browsing */ }
+  const t = (text, values = {}) => ((lang === 'vi' && window.VI?.[text]) || text).replace(/\{(\w+)\}/g, (_, name) => values[name]);
+
   const esc = (text) => String(text).replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
   const num = (n) => n.toLocaleString('en-US');
-  const many = (n, one, more = `${one}s`) => `${num(n)} ${n === 1 ? one : more}`;
-  const date = (day, options = { month: 'short', day: 'numeric' }) => new Date(`${day}T12:00Z`).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+  const many = (n, one, more = `${one}s`) => `${num(n)} ${lang === 'vi' ? t(one) : n === 1 ? one : more}`;
+  const date = (day, options = { month: 'short', day: 'numeric' }) => new Date(`${day}T12:00Z`).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', { ...options, timeZone: 'UTC' });
   const add = (rows) => rows.reduce((sum, row) => sum + row, 0);
-  const card = (title, note, body, wide = '') => `<section class="card ${wide}"><h2>${title}</h2>${note ? `<p class="note">${note}</p>` : ''}${body}</section>`;
+  const card = (title, note, body, wide = '') => `<section class="card ${wide}"><h2>${t(title)}</h2>${note ? `<p class="note">${t(note)}</p>` : ''}${body}</section>`;
 
   function ranked(head, rows, { empty = 'Nothing yet.', tone = '' } = {}) {
-    if (!rows.length) return `<p class="empty">${empty}</p>`;
+    if (!rows.length) return `<p class="empty">${t(empty)}</p>`;
     const most = Math.max(...rows.map((row) => row[1]));
-    return `<table><thead><tr>${head.map((h, i) => `<th scope="col"${i > 1 ? ' class="wrap"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([name, ...values]) =>
-      `<tr><th scope="row">${esc(name)}<span class="bar ${tone}" style="width:${most ? (values[0] / most) * 100 : 0}%"></span></th>${values.map((n) => `<td>${num(n)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    return `<table><thead><tr>${head.map((h, i) => `<th scope="col"${i > 1 ? ' class="wrap"' : ''}>${t(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(([name, ...values]) =>
+      `<tr><th scope="row">${esc(t(name))}<span class="bar ${tone}" style="width:${most ? (values[0] / most) * 100 : 0}%"></span></th>${values.map((n) => `<td>${num(n)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
 
   // Bars for `spans` of days, each { name, short } with its values in `series`.
@@ -36,7 +43,7 @@
     const sums = spans.map((_, i) => add(series.map((s) => s.values[i])));
     const most = Math.max(1, ...sums);
     const label = (i) => (spans.length <= 7 || i === sums.indexOf(most) ? num(sums[i]) : '');
-    const bars = spans.map((span, i) => `<div title="${span.name}: ${series.map((s) => `${s.values[i]} ${s.name}`).join(', ')}"><b>${label(i)}</b>${
+    const bars = spans.map((span, i) => `<div title="${span.name}: ${series.map((s) => `${s.values[i]} ${t(s.name)}`).join(', ')}"><b>${label(i)}</b>${
       [...series].reverse().filter((s) => s.values[i]).map((s) => `<i class="${s.tone}" style="height:${(s.values[i] / most) * 82}%"></i>`).join('')}</div>`).join('');
     const last = spans.length - 1;
     const marks = last < 7 ? spans : [0, last / 3, (last * 2) / 3, last].map((i) => spans[Math.round(i)]);
@@ -67,10 +74,10 @@
 
   function show(data) {
     const { days, today, start, first } = data;
-    const period = { 1: 'today', 7: 'in the last 7 days', 30: 'in the last 30 days', 90: 'in the last 90 days', 180: 'in the last 180 days', 365: 'in the last year' }[days];
-    const earlier = { 1: 'yesterday', 7: 'in the 7 days before', 30: 'in the 30 days before', 90: 'in the 90 days before', 180: 'in the 180 days before', 365: 'in the year before' }[days];
-    const tapSum = (kind, keep = () => true) => add(data.taps.filter((t) => t.kind === kind && t.day >= start && keep(t)).map((t) => t.n));
-    const tapBefore = (kind) => add(data.taps.filter((t) => t.kind === kind && t.day < start).map((t) => t.n));
+    const period = t({ 1: 'today', 7: 'in the last 7 days', 30: 'in the last 30 days', 90: 'in the last 90 days', 180: 'in the last 180 days', 365: 'in the last year' }[days]);
+    const earlier = t({ 1: 'yesterday', 7: 'in the 7 days before', 30: 'in the 30 days before', 90: 'in the 90 days before', 180: 'in the 180 days before', 365: 'in the year before' }[days]);
+    const tapSum = (kind, keep = () => true) => add(data.taps.filter((r) => r.kind === kind && r.day >= start && keep(r)).map((r) => r.n));
+    const tapBefore = (kind) => add(data.taps.filter((r) => r.kind === kind && r.day < start).map((r) => r.n));
     const items = (kind) => data.items.filter((r) => r.kind === kind);
     const sum = (kind, when) => add(items(kind).map((r) => r[when]));
     // Named and sorted; an id the site no longer has is left out.
@@ -83,9 +90,9 @@
     // An earlier period only compares when it was counted in full.
     const whole = (since) => since && data.before > since;
     const change = (now, then, since) => {
-      if (days === 1) return whole(since) ? `Yesterday: ${num(then)}` : '';
+      if (days === 1) return whole(since) ? t('Yesterday: {n}', { n: num(then) }) : '';
       if (!whole(since)) return '';
-      return now === then ? `Same as ${earlier}` : `${now > then ? 'Up' : 'Down'} from ${num(then)} ${earlier}`;
+      return t(now === then ? 'Same as {earlier}' : now > then ? 'Up from {n} {earlier}' : 'Down from {n} {earlier}', { n: num(then), earlier });
     };
     const rate = visits >= 20 ? Math.round((led / visits) * 100) : null;
     const from = top('from', FROM);
@@ -93,26 +100,29 @@
     const looks = top('look', names.look, 6);
 
     // The short version, in words
-    const say = [`<b>${many(book, 'booking tap')}</b> and <b>${many(call, 'phone tap')}</b> ${period}${visits && first.visits < start ? `, from ${many(visits, 'visit')}` : ''}.`];
+    let said = t(visits && first.visits < start ? '{book} and {call} {period}, from {visits}.' : '{book} and {call} {period}.', {
+      book: `<b>${many(book, 'booking tap')}</b>`, call: `<b>${many(call, 'phone tap')}</b>`, period, visits: many(visits, 'visit'),
+    });
     const then = tapBefore('book') + tapBefore('call');
     if (days > 1 && whole(first.taps)) {
-      say[0] += book + call === then ? ` That's the same as ${earlier}.` : ` That's ${num(Math.abs(book + call - then))} ${book + call > then ? 'more' : 'fewer'} than ${earlier}.`;
+      const now = book + call;
+      said += ` ${t(now === then ? "That's the same as {earlier}." : now > then ? "That's {n} more than {earlier}." : "That's {n} fewer than {earlier}.", { n: num(Math.abs(now - then)), earlier })}`;
     }
     const likes = [];
     if (visits >= 20) {
       const best = from.filter((r) => r.item !== 'direct')[0];
-      if (best) likes.push(`Most visitors we can trace came from ${FROM[best.item] === 'Ads' ? 'your ads' : FROM[best.item].replace('Your', 'your')}.`);
-      if (services[0]) likes.push(`${esc(names.service[services[0].item])} got the most attention on the price list.`);
-      if (looks[0]) likes.push(`The most opened photo was ${esc(names.look[looks[0].item][0])}.`);
-    } else likes.push('There are too few visits so far to say more. The picture gets clearer with time.');
-    const summary = `<section class="card summary wide"><p>${say[0]}</p><p>${likes.join(' ')}</p></section>`;
+      if (best) likes.push(t('Most visitors we can trace came from {from}.', { from: t(FROM_INLINE[best.item] ?? FROM[best.item]) }));
+      if (services[0]) likes.push(t('{service} got the most attention on the price list.', { service: esc(t(names.service[services[0].item])) }));
+      if (looks[0]) likes.push(t('The most opened photo was {photo}.', { photo: esc(names.look[looks[0].item][0]) }));
+    } else likes.push(t('There are too few visits so far to say more. The picture gets clearer with time.'));
+    const summary = `<section class="card summary wide"><p>${said}</p><p>${likes.join(' ')}</p></section>`;
 
-    const tile = (name, value, note, tone, big = '') => `<div class="card tile ${big}"><p>${tone ? `<span class="key ${tone}"></span>` : ''}${name}</p><strong>${value}</strong><p class="note">${note}</p></div>`;
+    const tile = (name, value, note, tone, big = '') => `<div class="card tile ${big}"><p>${tone ? `<span class="key ${tone}"></span>` : ''}${t(name)}</p><strong>${value}</strong><p class="note">${note}</p></div>`;
     const tiles = `<div class="tiles wide">${
       tile('Booking taps', num(book), change(book, tapBefore('book'), first.taps), 'book', 'main')}${
       tile('Phone taps', num(call), change(call, tapBefore('call'), first.taps), 'call', 'main')}${
       tile('Visits', num(visits), change(visits, sum('from', 'before'), first.visits))}${
-      tile('Visits that led to a tap', rate === null ? '–' : `${rate}%`, rate === null ? 'Shows after 20 visits' : `${rate} of every 100 visits tapped Reserve or the phone number`)}</div>`;
+      tile('Visits that led to a tap', rate === null ? '–' : `${rate}%`, t(rate === null ? 'Shows after 20 visits' : '{n} of every 100 visits tapped Reserve or the phone number', { n: rate }))}</div>`;
 
     // Interest, out of the visits counted since this began.
     const interest = (when) => {
@@ -126,12 +136,15 @@
     let stay = '';
     if (seen.all >= 20) {
       const [now, then] = [part(seen.stayed, seen.all), seenBefore.all >= 20 && whole(first.interest) ? part(seenBefore.stayed, seenBefore.all) : null];
-      stay = `${now}% of visits stayed 30 seconds or longer${then === null ? '' : now === then ? `, the same as ${earlier}` : `, ${now > then ? 'up' : 'down'} from ${then}% ${earlier}`}.`;
+      stay = t(then === null ? '{now}% of visits stayed 30 seconds or longer.'
+        : now === then ? '{now}% of visits stayed 30 seconds or longer, the same as {earlier}.'
+        : now > then ? '{now}% of visits stayed 30 seconds or longer, up from {then}% {earlier}.'
+        : '{now}% of visits stayed 30 seconds or longer, down from {then}% {earlier}.', { now, then, earlier });
     }
-    const interested = card('Are visitors interested?', `${first.interest > start ? `Counted from ${date(first.interest, { month: 'long', day: 'numeric' })}. ` : ''}A visit can be in both of the first two. “Left quickly” means under 30 seconds, one page, and no taps.`, seen.all ? `
+    const interested = card('Are visitors interested?', `${first.interest > start ? `${t('Counted from {date}.', { date: date(first.interest, { month: 'long', day: 'numeric' }) })} ` : ''}${t('A visit can be in both of the first two. “Left quickly” means under 30 seconds, one page, and no taps.')}`, seen.all ? `
       ${stay ? `<p class="lead">${stay}</p>` : ''}
-      <table><thead><tr><th scope="col">Out of ${many(seen.all, 'visit')}</th><th scope="col">Visits</th>${stay ? '<th scope="col">Share</th>' : ''}</tr></thead><tbody>${kinds.map(([name, n]) =>
-        `<tr><th scope="row">${name}<span class="bar" style="width:${Math.min(100, (n / seen.all) * 100)}%"></span></th><td>${num(n)}</td>${stay ? `<td>${part(n, seen.all)}%</td>` : ''}</tr>`).join('')}</tbody></table>` : '<p class="empty">Nothing yet.</p>', 'wide');
+      <table><thead><tr><th scope="col">${t('Out of {visits}', { visits: many(seen.all, 'visit') })}</th><th scope="col">${t('Visits')}</th>${stay ? `<th scope="col">${t('Share')}</th>` : ''}</tr></thead><tbody>${kinds.map(([name, n]) =>
+        `<tr><th scope="row">${t(name)}<span class="bar" style="width:${Math.min(100, (n / seen.all) * 100)}%"></span></th><td>${num(n)}</td>${stay ? `<td>${part(n, seen.all)}%</td>` : ''}</tr>`).join('')}</tbody></table>` : `<p class="empty">${t('Nothing yet.')}</p>`, 'wide');
 
     let trend = '';
     if (days > 1) {
@@ -142,18 +155,18 @@
         rows.forEach((r) => { sums[r.day] = (sums[r.day] ?? 0) + r.n; });
         return spans.map((span) => add(span.days.map((day) => sums[day] ?? 0)));
       };
-      const [books, calls] = ['book', 'call'].map((kind) => byDay(data.taps.filter((t) => t.kind === kind && t.day >= start)));
+      const [books, calls] = ['book', 'call'].map((kind) => byDay(data.taps.filter((r) => r.kind === kind && r.day >= start)));
       const seen = byDay(data.visits);
       const title = { day: 'Day by day', week: 'Week by week', month: 'Month by month' }[unit];
       const note = [
-        days > 30 && first.taps > start && `Counted from ${date(first.taps, { month: 'long', day: 'numeric', year: 'numeric' })}.`,
-        unit !== 'day' && (unit === 'month' ? 'The first and last month can be incomplete.' : 'The first week can be shorter.'),
+        days > 30 && first.taps > start && t('Counted from {date}.', { date: date(first.taps, { month: 'long', day: 'numeric', year: 'numeric' }) }),
+        unit !== 'day' && t(unit === 'month' ? 'The first and last month can be incomplete.' : 'The first week can be shorter.'),
       ].filter(Boolean).join(' ');
       trend = card(title, note, `
-        <div class="legend"><span><span class="key book"></span>Booking taps</span><span><span class="key call"></span>Phone taps</span></div>
+        <div class="legend"><span><span class="key book"></span>${t('Booking taps')}</span><span><span class="key call"></span>${t('Phone taps')}</span></div>
         ${columns(spans, [{ name: 'booking', tone: 'book', values: books }, { name: 'phone', tone: 'call', values: calls }])}
-        <h3>Visits</h3>${columns(spans, [{ name: 'visits', tone: '', values: seen }], 'low')}
-        <details><summary>See every ${unit} as a list</summary><table><thead><tr><th scope="col">${unit[0].toUpperCase() + unit.slice(1)}</th><th scope="col">Booking</th><th scope="col">Phone</th><th scope="col">Visits</th></tr></thead><tbody>${
+        <h3>${t('Visits')}</h3>${columns(spans, [{ name: 'visits', tone: '', values: seen }], 'low')}
+        <details><summary>${t(`See every ${unit} as a list`)}</summary><table><thead><tr><th scope="col">${t(unit[0].toUpperCase() + unit.slice(1))}</th><th scope="col">${t('Booking')}</th><th scope="col">${t('Phone')}</th><th scope="col">${t('Visits')}</th></tr></thead><tbody>${
           spans.map((span, i) => `<tr><th scope="row">${span.name}</th><td>${num(books[i])}</td><td>${num(calls[i])}</td><td>${num(seen[i])}</td></tr>`).reverse().join('')}</tbody></table></details>`, 'wide');
     }
 
@@ -171,7 +184,7 @@
     towns.filter((r) => r.item === 'Unknown').forEach((r) => cityRows.push(['Unknown', r.now, cityTaps.Unknown ?? 0]));
     const cities = card('Where visitors are', "Estimated from the internet connection. Phones often show a bigger city nearby, such as Dallas. “Tapped” means Reserve or the phone number.",
       ranked(['City', 'Visits', 'Tapped'], cityRows));
-    const tapPages = Object.entries(PAGES).map(([page, name]) => [name, tapSum('book', (t) => t.page === page), tapSum('call', (t) => t.page === page)])
+    const tapPages = Object.entries(PAGES).map(([page, name]) => [name, tapSum('book', (r) => r.page === page), tapSum('call', (r) => r.page === page)])
       .filter((r) => r[1] + r[2]).sort((a, b) => b[1] + b[2] - a[1] - a[2]);
     const where = card('Where they tap', 'The page people were on.', ranked(['Page', 'Booking', 'Phone'], tapPages, { empty: 'No booking or phone taps yet.', tone: 'book' }));
     const pages = card('Most viewed pages', '', ranked(['Page', 'Views'], top('page', PAGES).map((r) => [PAGES[r.item], r.now])));
@@ -180,8 +193,8 @@
     const photos = card('Nail sets they open', '', (looks.length ? `<ol class="looks">${looks.map((r) => {
       const [name, file] = names.look[r.item];
       return `<li><img src="assets/gallery/${esc(file)}" alt="" loading="lazy">${esc(name)}<b>${many(r.now, 'time')}</b></li>`;
-    }).join('')}</ol>` : '<p class="empty">No photos opened yet.</p>')
-      + `<h3>Groups they choose</h3>${ranked(['Group', 'Times'], top('group', names.group, 5).map((r) => [names.group[r.item], r.now]))}`);
+    }).join('')}</ol>` : `<p class="empty">${t('No photos opened yet.')}</p>`)
+      + `<h3>${t('Groups they choose')}</h3>${ranked(['Group', 'Times'], top('group', names.group, 5).map((r) => [names.group[r.item], r.now]))}`);
     const questions = card('Questions they open', '', ranked(['Question', 'Times'], top('question', names.question).map((r) => [names.question[r.item], r.now]), { empty: 'No questions opened yet.' }));
     const others = card('Other taps', '', ranked(['Tap', 'Times'], Object.entries(OTHER).map(([kind, name]) => [name, tapSum(kind)]).filter((r) => r[1]).sort((a, b) => b[1] - a[1]), { empty: 'No other taps yet.' }));
 
@@ -190,13 +203,13 @@
     const phone = add(items('device').filter((r) => r.item === 'phone').map((r) => r.now));
     const devices = sum('device', 'now');
     const times = card('Busy times', 'Visits by day and hour in Aubrey, over the last 30 days. Darker means busier.', `
-      <table class="hours"><thead><tr><th></th>${HOURS.map(([name]) => `<th scope="col">${name}</th>`).join('')}</tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 0].map((day) =>
-        `<tr><th scope="row">${WEEK[day]}</th>${HOURS.map((h) => {
+      <table class="hours"><thead><tr><th></th>${HOURS.map(([name]) => `<th scope="col">${t(name)}</th>`).join('')}</tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 0].map((day) =>
+        `<tr><th scope="row">${t(WEEK[day])}</th>${HOURS.map((h) => {
           const n = cell(day, h);
           const share = n / busiest;
           return `<td style="background:color-mix(in srgb, #a30d2d ${Math.round(4 + share * 86)}%, #fff);color:${share > 0.5 ? '#fff' : '#171012'}">${n || ''}</td>`;
         }).join('')}</tr>`).join('')}</tbody></table>
-      ${devices ? `<h3>Phone or computer</h3><p>${Math.round((phone / devices) * 100)}% of visits ${period} were on a phone or tablet.</p>` : ''}`);
+      ${devices ? `<h3>${t('Phone or computer')}</h3><p>${t('{n}% of visits {period} were on a phone or tablet.', { n: Math.round((phone / devices) * 100), period })}</p>` : ''}`);
 
     // Speed and failures, both counted from the day the first speed came in.
     const SPEEDS = { fast: 'Within 2 seconds', fair: '2 to 4 seconds', slow: 'Over 4 seconds' };
@@ -209,23 +222,23 @@
       return all >= 10 && views('fast', page) / all < 0.75;
     });
     const failed = top('failed', PAGES);
-    const health = card('Website health', first.speed > start ? `Counted from ${date(first.speed, { month: 'long', day: 'numeric' })}.` : '', opened || failed.length ? `
-      <h3>How fast pages start to show</h3>
-      ${opened >= 20 ? `<p>${fast >= 90 ? 'Fast. ' : fast >= 75 ? 'Mostly fast. ' : 'Slower than it should be. '}${fast}% of page views started to show within 2 seconds.</p>` : ''}
-      ${slowPages.length ? `<p>Slowest: ${slowPages.map((page) => PAGES[page]).join(', ')}.</p>` : ''}
+    const health = card('Website health', first.speed > start ? t('Counted from {date}.', { date: date(first.speed, { month: 'long', day: 'numeric' }) }) : '', opened || failed.length ? `
+      <h3>${t('How fast pages start to show')}</h3>
+      ${opened >= 20 ? `<p>${t(fast >= 90 ? 'Fast.' : fast >= 75 ? 'Mostly fast.' : 'Slower than it should be.')} ${t('{n}% of page views started to show within 2 seconds.', { n: fast })}</p>` : ''}
+      ${slowPages.length ? `<p>${t('Slowest: {pages}.', { pages: slowPages.map((page) => t(PAGES[page])).join(', ') })}</p>` : ''}
       ${ranked(['Time', 'Page views'], opened ? speeds : [])}
-      <h3>Pages that failed to open</h3>
-      ${ranked(['Page', 'Times'], failed.map((r) => [PAGES[r.item], r.now]), { empty: `None ${period}.` })}` : '<p class="empty">Nothing yet.</p>', 'wide');
+      <h3>${t('Pages that failed to open')}</h3>
+      ${ranked(['Page', 'Times'], failed.map((r) => [PAGES[r.item], r.now]), { empty: t('None {period}.', { period }) })}` : `<p class="empty">${t('Nothing yet.')}</p>`, 'wide');
 
     const ever = Object.fromEntries(data.ever.map((r) => [r.kind, r.n]));
     let off = false;
     try { off = Boolean(localStorage.getItem('count-off')); } catch { /* private browsing */ }
-    const about = `<section class="card about wide"><h2>About these numbers</h2>
-      ${first.taps ? `<p>Since ${date(first.taps, { month: 'long', day: 'numeric', year: 'numeric' })}: ${many(ever.book ?? 0, 'booking tap')} and ${many(ever.call ?? 0, 'phone tap')}.${first.visits ? ` Visits and everything else count from ${date(first.visits, { month: 'long', day: 'numeric', year: 'numeric' })}.` : ''}</p>` : ''}
-      <p>A tap opens the booking page or the phone. It doesn't show whether someone finished booking, so compare it with your bookings in ABC. The same person can visit and tap more than once.</p>
-      <p>“Typed in or unknown” also covers apps that don't say where a link came from.</p>
-      <p>${off ? 'Your own visits in this browser are not counted.' : 'Your own visits are counted too. You can leave out this browser.'}</p>
-      <button type="button" id="count-off">${off ? 'Count my visits again' : "Don't count my visits here"}</button></section>`;
+    const about = `<section class="card about wide"><h2>${t('About these numbers')}</h2>
+      ${first.taps ? `<p>${t('Since {date}: {book} and {call}.', { date: date(first.taps, { month: 'long', day: 'numeric', year: 'numeric' }), book: many(ever.book ?? 0, 'booking tap'), call: many(ever.call ?? 0, 'phone tap') })}${first.visits ? ` ${t('Visits and everything else count from {date}.', { date: date(first.visits, { month: 'long', day: 'numeric', year: 'numeric' }) })}` : ''}</p>` : ''}
+      <p>${t("A tap opens the booking page or the phone. It doesn't show whether someone finished booking, so compare it with your bookings in ABC. The same person can visit and tap more than once.")}</p>
+      <p>${t("“Typed in or unknown” also covers apps that don't say where a link came from.")}</p>
+      <p>${t(off ? 'Your own visits in this browser are not counted.' : 'Your own visits are counted too. You can leave out this browser.')}</p>
+      <button type="button" id="count-off">${t(off ? 'Count my visits again' : "Don't count my visits here")}</button></section>`;
 
     main.innerHTML = summary + tiles + interested + trend + `<div class="cards wide">${sources + cities + where + pages + menu + photos + questions + times + others}</div>` + health + about;
     document.getElementById('count-off').addEventListener('click', () => {
@@ -234,20 +247,42 @@
     });
   }
 
-  const say = (text) => { main.innerHTML = `<p class="card wide">${text}</p>`; };
+  const say = (text) => { main.innerHTML = `<p class="card wide">${t(text)}</p>`; };
+  // What is on the page now, to show it again in the other language.
+  let draw = () => say('Loading the numbers…');
+  const languages = [...document.querySelectorAll('.language button')];
+  function speak(choice) {
+    lang = choice;
+    document.documentElement.lang = lang;
+    languages.forEach((b) => b.setAttribute('aria-pressed', String(b.lang === lang)));
+    document.querySelectorAll('[data-text]').forEach((el) => { el.textContent = t(el.dataset.text); });
+    document.title = `${t('Website insights')} | The One Nail Bar`;
+    document.querySelector('.period').setAttribute('aria-label', t('Period'));
+    draw();
+  }
+  languages.forEach((b) => b.addEventListener('click', () => {
+    try { localStorage.setItem('insights-lang', b.lang); } catch { /* private browsing */ }
+    speak(b.lang);
+  }));
+
   async function load(days) {
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days)));
     main.classList.add('busy');
     try {
       const answer = await fetch(`/taps/data?key=${encodeURIComponent(key)}&days=${days}`);
-      show(await answer.json());
+      const data = await answer.json();
+      draw = () => show(data);
+      draw();
     } catch (error) {
       console.error(error);
-      say('The numbers could not be loaded. Please try again in a minute.');
+      draw = () => say('The numbers could not be loaded. Please try again in a minute.');
+      draw();
     }
     main.classList.remove('busy');
   }
-  if (!key) { say('Please open this page with your private link.'); return; }
+  if (!key) draw = () => say('Please open this page with your private link.');
+  speak(lang);
+  if (!key) return;
   buttons.forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.days))));
   load(7);
 })();
