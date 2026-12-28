@@ -140,7 +140,7 @@ h3 { font-variation-settings: "opsz" 16; line-height: 1.2; letter-spacing: 0; }
 .sig-badge { order: 3; }
 
 /* Menu */
-.menu-tabs { position: sticky; top: calc(84px + var(--notice, 0px)); z-index: 5; display: flex; gap: 0 2rem; padding: .6rem 0; margin-bottom: 3rem; background: #fff; border-block: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; justify-content: center; flex-wrap: wrap; }
+.menu-tabs { position: sticky; top: calc(84px + var(--notice, 0px)); z-index: 5; display: flex; gap: 0 1.3rem; padding: .6rem 0; margin-bottom: 3rem; background: #fff; border-block: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; justify-content: center; flex-wrap: wrap; }
 .menu-tabs::-webkit-scrollbar { display: none; }
 .menu-tabs a { flex: none; display: grid; place-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-size: 1rem; }
 .menu-tabs a:hover { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 1px; text-decoration-color: var(--leaf); }
@@ -162,7 +162,14 @@ h3 { font-variation-settings: "opsz" 16; line-height: 1.2; letter-spacing: 0; }
 .menu-care { list-style: none; margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--leaf); color: var(--soft); font-size: .95rem; }
 .menu-care li + li { margin-top: .7rem; }
 .menu-notes { margin-top: 4.5rem; }
-.menu-notes ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6rem; }
+.price-list .ask { grid-column: 2 / -1; text-align: right; color: var(--soft); font-size: .95rem; }
+.menu-notes .note-card { scroll-margin-top: 170px; }
+.drink-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 6rem; margin-top: 1.6rem; }
+.drink-groups h4 { font: 400 1.4rem/1.25 var(--serif); margin: 0; }
+.drink-groups h4 small { font: 400 .95rem "Rethink Sans", sans-serif; color: var(--soft); margin-left: .4rem; white-space: nowrap; }
+.gift-note { margin-top: 3.4rem; }
+.gift-note p { margin: .7rem 0 0; color: var(--soft); }
+.gift-note a { color: var(--ink); }
 .policy-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.4rem; align-items: start; margin-top: 4rem; }
 .policy .note-card { scroll-margin-top: 240px; }
 .menu-promise a { font-size: 1rem; }
@@ -331,7 +338,9 @@ address { font-style: normal; font-size: 1.3rem; line-height: 1.5; margin-bottom
   .ritual-steps { grid-template-columns: 1fr 1fr; }
   .signature-grid { grid-template-columns: 1fr; gap: 2.8rem; }
   .menu-grid { columns: 1; }
-  .menu-notes ul, .policy-groups { grid-template-columns: 1fr; gap: 0; }
+  .drink-groups { grid-template-columns: 1fr; }
+  .drink-groups h4 small { display: block; margin: .2rem 0 0; }
+  .policy-groups { grid-template-columns: 1fr; gap: 0; }
   .policy-groups { margin-top: 2.4rem; }
   .gallery-grid { grid-template-columns: repeat(3, 1fr); }
   .gift-card-art { max-width: 360px; }

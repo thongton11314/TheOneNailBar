@@ -2,6 +2,7 @@
           {%- for cat in menu %}
           <a href="#{{ cat.id }}">{{ cat.name }}</a>
           {%- endfor %}
+          <a href="#drinks">Drinks</a>
         </nav>
         <div class="menu-grid">
           {%- for cat in menu %}
@@ -13,7 +14,7 @@
             <div class="price-head"><span></span><span>Cash</span><span>Card</span></div>
             <ul class="price-list">
               {%- for row in cat.rows %}
-              <li><span class="item">{{ row.name }}{% if let Some(t) = row.text %}<small>{{ t }}</small>{% endif %}</span><span class="cash">{{ row.cash }}</span><span class="card">{{ row.card }}</span></li>
+              <li><span class="item">{{ row.name }}{% if let Some(t) = row.text %}<small>{{ t }}</small>{% endif %}</span>{% if row.cash.is_empty() %}<span class="ask">Ask us</span>{% else %}<span class="cash">{{ row.cash }}</span><span class="card">{{ row.card }}</span>{% endif %}</li>
               {%- endfor %}
             </ul>
             {%- if intros && cat.id == "lashes" %}
@@ -36,12 +37,29 @@
           {%- endfor %}
         </div>
         <div class="menu-notes">
-          <div class="note-card">
-            <h3>Drinks menu <small>21+ with ID</small></h3>
-            <ul>
-              {%- for d in c.drinks %}
-              <li><strong>{{ d.name }}</strong> {{ d.text }}</li>
-              {%- endfor %}
-            </ul>
+          <div class="note-card" id="drinks">
+            <h3>Complimentary drinks</h3>
+            <div class="drink-groups">
+              <div>
+                <h4>Coffee, water &amp; soda</h4>
+                <ul>
+                  {%- for d in c.drinks %}{% if !d.alcohol %}
+                  <li><strong>{{ d.name }}</strong> {{ d.text }}</li>
+                  {%- endif %}{% endfor %}
+                </ul>
+              </div>
+              <div>
+                <h4>Cocktails, champagne &amp; wine <small>21+ with ID</small></h4>
+                <ul>
+                  {%- for d in c.drinks %}{% if d.alcohol %}
+                  <li><strong>{{ d.name }}</strong> {{ d.text }}</li>
+                  {%- endif %}{% endfor %}
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="note-card gift-note">
+            <h3>Gift cards available</h3>
+            <p>The perfect gift for every occasion. Ask us at the salon or call <a href="tel:{{ c.salon.phone_tel }}">{{ c.salon.phone_display }}</a>.</p>
           </div>
         </div>

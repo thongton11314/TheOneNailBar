@@ -133,7 +133,7 @@
     clearTimeout(timers.get(target));
     if (isIntersecting) timers.set(target, setTimeout(() => once(`service ${target.id}`), 3000));
   }), { rootMargin: '-50% 0px -50% 0px' });
-  document.querySelectorAll('.menu-card').forEach((card) => middle.observe(card));
+  document.querySelectorAll('.menu-card, #drinks').forEach((card) => middle.observe(card));
   document.querySelectorAll('details[data-question]').forEach((box) => box.addEventListener('toggle', () => {
     if (box.open) once(`question ${box.dataset.question}`);
   }));
