@@ -9,9 +9,11 @@ h2 { font-size: 1.1rem; margin: 0 0 .2rem; }
 h3 { font-size: 1rem; margin: 1.4rem 0 .3rem; }
 p { margin: 0; }
 .note { color: var(--soft); font-size: .9rem; }
-.period { display: grid; grid-template-columns: repeat(3, 1fr); background: #e9e2df; border-radius: 10px; padding: 3px; }
-.period button { min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
-.period button[aria-pressed="true"] { background: #fff; font-weight: 600; box-shadow: 0 1px 3px #0002; }
+.period, .language { display: grid; grid-template-columns: repeat(3, 1fr); background: #e9e2df; border-radius: 10px; padding: 3px; }
+.language { grid-template-columns: 1fr 1fr; }
+.period button, .language button { min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.language button { padding: 0 .8rem; font-size: .95rem; white-space: nowrap; }
+.period button[aria-pressed="true"], .language button[aria-pressed="true"] { background: #fff; font-weight: 600; box-shadow: 0 1px 3px #0002; }
 main { display: grid; gap: 1rem; transition: opacity .2s; }
 main.busy { opacity: .5; }
 .card { background: #fff; border-radius: 12px; padding: 1.1rem 1.1rem 1.2rem; min-width: 0; }
@@ -76,7 +78,10 @@ summary { cursor: pointer; min-height: 32px; color: var(--soft); }
   .cards { display: block; columns: 2; column-gap: 1rem; }
   .cards .card { break-inside: avoid; margin-bottom: 1rem; }
   .cards .card:last-child { margin-bottom: 0; }
+  header { column-gap: 1.2rem; }
+  .language { margin-right: auto; }
   .period { grid-template-columns: repeat(6, auto); }
+  .period button { padding: 0 .9rem; }
   .tiles { grid-template-columns: repeat(4, 1fr); }
   .tile.main strong, .tile strong { font-size: 2.8rem; }
 }

@@ -13,18 +13,23 @@
 <body>
   {# Filled in by static/insights.js with the numbers from the Worker. #}
   <header>
-    <h1>Website insights</h1>
+    <h1 data-text="Website insights">Website insights</h1>
+    <div class="language" role="group" aria-label="Language / Ngôn ngữ">
+      <button type="button" lang="en">English</button>
+      <button type="button" lang="vi">Tiếng Việt</button>
+    </div>
     <nav class="period" aria-label="Period">
-      <button type="button" data-days="1">Today</button>
-      <button type="button" data-days="7">7 days</button>
-      <button type="button" data-days="30">30 days</button>
-      <button type="button" data-days="90">90 days</button>
-      <button type="button" data-days="180">180 days</button>
-      <button type="button" data-days="365">1 year</button>
+      <button type="button" data-days="1" data-text="Today">Today</button>
+      <button type="button" data-days="7" data-text="7 days">7 days</button>
+      <button type="button" data-days="30" data-text="30 days">30 days</button>
+      <button type="button" data-days="90" data-text="90 days">90 days</button>
+      <button type="button" data-days="180" data-text="180 days">180 days</button>
+      <button type="button" data-days="365" data-text="1 year">1 year</button>
     </nav>
   </header>
   <main id="insights" aria-live="polite"><p class="card">Loading the numbers…</p></main>
   <script type="application/json" id="names">{{ names|safe }}</script>
+  <script src="insights-vi.js?v={{ version }}"></script>
   <script src="insights.js?v={{ version }}"></script>
 </body>
 </html>
