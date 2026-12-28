@@ -297,6 +297,10 @@ text = "Pure and refreshing for better hydration."
 name = "Soda"
 text = "Coke, Diet Coke, Sprite or Dr Pepper."
 [[drinks]]
+name = "Pain Killer"
+text = "Coconut cream, pineapple, orange and dark rum with nutmeg."
+alcohol = true
+[[drinks]]
 name = "Bahama Mama"
 text = "A tropical escape with rum, coconut, orange juice and grenadine."
 alcohol = true
