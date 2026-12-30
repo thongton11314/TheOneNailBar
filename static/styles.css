@@ -109,8 +109,8 @@ h3 { font-variation-settings: "opsz" 16; line-height: 1.2; letter-spacing: 0; }
 /* Intro + 3D display */
 .intro-inner { display: grid; grid-template-columns: 1.1fr .9fr; gap: 5rem; align-items: center; }
 .intro-copy p { color: var(--soft); max-width: 34em; font-size: 1.15rem; }
-.stats { display: flex; gap: 3rem; list-style: none; margin: 3rem 0 0; padding: 1.8rem 0 0; border-top: 1px solid var(--leaf); }
-.stats li { display: grid; gap: .3rem; }
+.stats { display: flex; gap: 2.4rem; list-style: none; margin: 3rem 0 0; padding: 1.8rem 0 0; border-top: 1px solid var(--leaf); }
+.stats li { display: grid; gap: .3rem; align-content: start; }
 .stats strong { font-variation-settings: "opsz" 12; font-family: var(--serif); font-size: 3.2rem; font-weight: 400; line-height: 1; color: var(--ink); }
 .stats span { color: var(--soft); max-width: 9em; line-height: 1.25; }
 .nail-stage { position: relative; aspect-ratio: 1; display: grid; place-items: center; perspective: 1100px; }
@@ -371,7 +371,7 @@ address { font-style: normal; font-size: 1.3rem; line-height: 1.5; margin-bottom
   .shades { gap: 0; justify-content: space-between; max-width: 340px; }
   .hero-actions .btn { flex: 1 1 auto; padding-inline: 1rem; }
   .intro-copy br { display: none; }
-  .stats { gap: 1.4rem; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem 1.4rem; }
   .stats strong { font-variation-settings: "opsz" 12; font-size: 2.7rem; }
   .ritual-steps { grid-template-columns: 1fr; gap: 1.6rem; }
   .ritual-steps li { display: grid; grid-template-columns: 52px 1fr; column-gap: 1rem; }

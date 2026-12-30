@@ -78,12 +78,16 @@ closes = "18:00"
 # date = "2026-12-25"
 # notice = "Closed today, December 25. We reopen tomorrow at 9:00 AM."
 
+# The salon has more chairs than active nail artists, so keep the chairs at or above the artists.
 [[stats]]
-value = "20+"
+value = "30+"
 label = "Luxury chairs"
 [[stats]]
-value = "20+"
-label = "Nail artists"
+value = "30+"
+label = "Active nail artists"
+[[stats]]
+value = "VIP"
+label = "Rooms"
 [[stats]]
 value = "75"
 label = "Minute signature ritual"
@@ -374,6 +378,9 @@ answer = "It depends on the day, so please ask us when you book or call."
 [[question]]
 ask = "Can you take a group?"
 answer = "Yes, up to 25 people at a time. We recommend calling ahead so we can plan for you."
+[[question]]
+ask = "Do you have VIP rooms?"
+answer = "Yes, we have VIP rooms. Call us before your visit to ask about one."
 [[question]]
 ask = "Do you take walk-ins?"
 answer = "Yes, walk-ins are welcome."
