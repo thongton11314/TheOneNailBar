@@ -442,6 +442,14 @@ story = "White tips draw to a point, like an aisle seen from the doors. At the o
 shade_name = "Bridal white"
 shade = "#f7f2f0"
 [[gallery]]
+file = "nails-79.jpg"
+name = "Navy snowflakes and bows"
+shape = "Coffin"
+in = ["christmas", "french"]
+alt = "Navy blue winter nails with white snowflakes, a ribbon bow and a raised sweater knit"
+shade_name = "Winter navy"
+shade = "#141a6e"
+[[gallery]]
 file = "nails-32.jpg"
 name = "Rainbow butterfly"
 shape = "Almond"
